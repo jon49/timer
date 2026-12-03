@@ -39,6 +39,7 @@ export let apps = [
     ["stage-left", "/stage-left/"],
     ["vanilla", "/vanilla/"],
     ["malinajs", "/malinajs/"],
+    ["compiled-action", "/compiled-action/"],
 ]
 
 // Uncaught errors on any page of the check running now; any fails it.

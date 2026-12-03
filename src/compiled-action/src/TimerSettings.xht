@@ -1,0 +1,31 @@
+<script>
+    import { closeOnBackdrop } from "./dialog.ts"
+    import { soundOptions } from "./shared/sounds.ts"
+
+    export let sound
+
+    const choices = [["default", "Default"], ...soundOptions]
+
+    $onMount(() => dialog.showModal())
+
+    function changed(e) {
+        sound = e.target.value === "default" ? null : e.target.value
+        $emit("sound", sound)
+    }
+</script>
+
+<dialog #dialog @click={closeOnBackdrop} @close={$emit("close")}>
+    <article data-box>
+        <header>
+            <button form="timerSettingsForm" aria-label="Close" value="cancel" rel="prev"></button>
+            <h2 class="inline">Options</h2>
+        </header>
+        <fieldset @change={changed}>
+            <legend>Sound</legend>
+            {#each choices as [value, label]}
+                <label><input type="radio" name="sound" {value} checked={value === (sound ?? "default")}>{label}</label>
+            {/each}
+        </fieldset>
+    </article>
+    <form id="timerSettingsForm" method="dialog"></form>
+</dialog>

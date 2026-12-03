@@ -1,0 +1,47 @@
+<script>
+    import { closeOnBackdrop } from "./dialog.ts"
+    import { timerStore } from "./shared/data-store.ts"
+    import { soundOptions } from "./shared/sounds.ts"
+
+    const alarmSounds = soundOptions.slice(1)
+
+    let allowed = timerStore.data.allowedSounds
+
+    $onMount(() => dialog.showModal())
+
+    function allSelected() {
+        return allowed.length === alarmSounds.length
+    }
+
+    function setAllowed(sounds) {
+        allowed = sounds
+        timerStore.setAllowedSounds(sounds)
+    }
+
+    function toggleAll() {
+        setAllowed(allSelected() ? [] : alarmSounds.map(([value]) => value))
+    }
+
+    function changed(e) {
+        let checked = e.target.form.querySelectorAll("input[type=checkbox]:checked")
+        setAllowed(Array.from(checked, x => x.value))
+    }
+</script>
+
+<dialog #dialog @click={closeOnBackdrop} @close={$emit("close")}>
+    <article data-box>
+        <header>
+            <button form="appSettingsForm" aria-label="Close" value="cancel" rel="prev"></button>
+            <h2 class="inline">Options for All Timers</h2>
+        </header>
+        <h3>Allowed Sounds</h3>
+        <form @change={changed}>
+            <button type="button" @click={toggleAll}>{allSelected() ? "Deselect All" : "Select All"}</button>
+            <hr>
+            {#each alarmSounds as [value, label]}
+                <label><input type="checkbox" {value} checked={allowed.includes(value)}>{label}</label>
+            {/each}
+        </form>
+    </article>
+    <form id="appSettingsForm" method="dialog"></form>
+</dialog>
