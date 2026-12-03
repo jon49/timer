@@ -155,10 +155,13 @@ class Component {
         let dynamic = soleText || node.attrs.some(a => a.kind === "dynamic")
         let x = null
         if (!isRoot && (ref || dynamic)) {
-            x = ref ? ref.name : this.next("e")
-            let named = node.attrs.find(a => a.kind === "static" && a.name === "name")
-            if (!ref && named && identifier.test(named.value) && !this.named?.has(named.value)) x = named.value
-            ;(this.named ??= new Set()).add(x)
+            // Named by its ref, else its name attribute, else a number.
+            let named = node.attrs.find(a => a.kind === "static" && a.name === "name")?.value
+            this.named ??= new Set()
+            x = ref ? ref.name
+                : named && identifier.test(named) && !this.named.has(named) ? named
+                : this.next("e")
+            this.named.add(x)
         }
         let js = isRoot ? "$root" : ref ? ref.name : `$x.${x}`
         if (ref) f.refs.push(isRoot ? `${ref.name} = $root` : `${ref.name} = $x.${x}`)

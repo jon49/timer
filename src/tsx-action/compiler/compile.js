@@ -315,9 +315,11 @@ class Module {
         let dynamic = soleText || node.attrs.some(a => a.kind === "dynamic")
         let x = null
         if (!isRoot && (ref || dynamic)) {
-            x = ref ? ref.name : this.next("e")
-            let named = node.attrs.find(a => a.kind === "static" && a.name === "name")
-            if (!ref && named && identifier.test(named.value) && !f.named.has(named.value)) x = named.value
+            // Named by its ref, else its name attribute, else a number.
+            let named = node.attrs.find(a => a.kind === "static" && a.name === "name")?.value
+            x = ref ? ref.name
+                : named && identifier.test(named) && !f.named.has(named) ? named
+                : this.next("e")
             f.named.add(x)
         }
         let js = isRoot ? "$root" : `$x.${x}`
