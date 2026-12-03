@@ -192,7 +192,8 @@ async function measure(browser, [name, path, dir, framework, deps]) {
     }
 }
 
-let server = spawn("npx", ["serve", "-l", String(port), dist], { cwd: root, stdio: "ignore" })
+// Not through npx: killing npx would leave the server it started running.
+let server = spawn(join(root, "node_modules/.bin/serve"), ["-l", String(port), dist], { cwd: root, stdio: "ignore" })
 await new Promise(r => setTimeout(r, 1500))
 let browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] })
 let results = []

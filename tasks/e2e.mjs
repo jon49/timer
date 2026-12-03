@@ -431,7 +431,8 @@ let checks = {
 }
 
 export async function run(only) {
-    let server = spawn("npx", ["serve", "-l", String(port), join(root, "dist")], { cwd: root, stdio: "ignore" })
+    // Not through npx: killing npx would leave the server it started running.
+    let server = spawn(join(root, "node_modules/.bin/serve"), ["-l", String(port), join(root, "dist")], { cwd: root, stdio: "ignore" })
     await wait(1500)
     let browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] })
     let failures = 0
