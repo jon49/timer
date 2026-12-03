@@ -6,6 +6,8 @@ function handleKeyDown(e: KeyboardEvent) {
         return
     }
     if (!(e.target instanceof HTMLElement)) return
+    // Only the arrows are ours: every other key does what it always does.
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return
     let $article = e.target.closest("article")
     if (!$article) {
         $article = document.querySelector("article")

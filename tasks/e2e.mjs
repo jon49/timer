@@ -412,6 +412,20 @@ let checks = {
         expect(await focusedCard() === 0, "arrows inside an input stay in the input")
         await context.close()
     },
+
+    async "other keys outside the timers work as usual"(browser, path) {
+        let { context, page } = await open(browser, path, data([timer(1)]))
+        let addTimer = page.locator("header button", { hasText: "Add Timer" })
+        await addTimer.focus()
+        await page.keyboard.press("Tab")
+        let inHeader = await page.evaluate(() => !!document.activeElement?.closest("header:not(article header)"))
+        expect(inHeader, "Tab from Add Timer moves on along the header")
+        await addTimer.focus()
+        await page.keyboard.press("Enter")
+        await wait(100)
+        expect(await cards(page).count() === 2, `Enter on Add Timer adds a timer, saw ${await cards(page).count()}`)
+        await context.close()
+    },
 }
 
 export async function run(only) {

@@ -21,9 +21,11 @@ export default function App() {
         if (timer) timers.current.get(timer.id)?.focus()
     }
 
-    // A key pressed outside the timers (and outside a dialog or an input) moves
-    // the focus to the first one. Keys inside a timer are its own to handle.
+    // Left or right arrow pressed outside the timers (and outside a dialog or an
+    // input) moves the focus to the first one. Keys inside a timer are its own
+    // to handle, and every other key does what it always does.
     let onKeyDown = useEffectEvent((e: KeyboardEvent) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return
         if (!(e.target instanceof HTMLElement) || e.target instanceof HTMLInputElement) return
         if (e.target.closest("main, dialog") || data.timers.length === 0) return
         e.preventDefault()
