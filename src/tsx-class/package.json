@@ -1,0 +1,20 @@
+{
+  "name": "tsx-class-timer",
+  "version": "1.0.0",
+  "description": "Timer implementation written as typed .tsx class components, compiled into _action-style templates, x elements and _click actions",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "vite",
+    "build": "tsc --noEmit && vite build --emptyOutDir --outDir ../../dist/tsx-class --base /tsx-class/",
+    "check": "tsc --noEmit",
+    "show": "node compiler/print.js"
+  },
+  "author": "Jon Nyman",
+  "license": "ISC",
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^8.3.8",
+    "vite-plugin-compression2": "^2.5.4"
+  }
+}
