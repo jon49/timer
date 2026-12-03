@@ -40,6 +40,7 @@ export let apps = [
     ["vanilla", "/vanilla/"],
     ["malinajs", "/malinajs/"],
     ["compiled-action", "/compiled-action/"],
+    ["tsx-action", "/tsx-action/"],
 ]
 
 // Uncaught errors on any page of the check running now; any fails it.

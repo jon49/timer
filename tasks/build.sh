@@ -28,6 +28,8 @@ mkdir dist
 
 (cd src/compiled-action/ && npm run build) &
 
+(cd src/tsx-action/ && npm run build) &
+
 (cd src/van-timer/ && npm run build) &
 
 (cd src/html-tag-timer/ && npm run build:main) &
