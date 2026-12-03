@@ -13,7 +13,6 @@
   "author": "Jon Nyman",
   "license": "ISC",
   "dependencies": {
-    "@jon49/web": "file:../../../jon49-web",
     "html-template-tag": "4.0.1"
   },
   "devDependencies": {

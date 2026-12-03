@@ -1,6 +1,6 @@
 // The `_click` / `_change` / `_load` actions the markup names, registered on
 // `window.app` for @jon49/web's dispatcher. Each changes state, then renders.
-import type { AppActionContext } from "@jon49/web/app-actions.js"
+import type { AppActionContext } from "./lib/app-actions.ts"
 import { formatClock, playAlarm } from "./shared/alarm"
 import { timerStore } from "./shared/data-store"
 import { downloadData, uploadData } from "./shared/data-transfer"

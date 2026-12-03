@@ -1,4 +1,4 @@
-/// <reference path="../node_modules/@jon49/web/lib/idiomorph.d.ts" />
+/// <reference path="./lib/idiomorph.d.ts" />
 import { Idiomorph } from "idiomorph"
 import { appView } from "./views"
 
@@ -26,7 +26,7 @@ export function render() {
                 beforeAttributeUpdated: (name, node) => !(name === "open" && node.tagName === "DIALOG"),
             },
         })
-        // @jon49/web's "the DOM changed" signal: runs new `_load` components and
+        // lib/_action.lifecycle.ts's "the DOM changed" signal: runs new `_load` components and
         // disconnects the ones that left.
         document.dispatchEvent(new CustomEvent("hz:completed"))
     }).catch(x => console.error(x))

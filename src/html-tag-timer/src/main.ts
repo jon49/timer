@@ -1,5 +1,5 @@
-import "@jon49/web/app-actions.js"
-import "@jon49/web/_action.lifecycle.js"
+import "./lib/app-actions.ts"
+import "./lib/_action.lifecycle.ts"
 import "./timer-navigation"
 import { actions } from "./actions"
 import { renderTimers } from "./render"

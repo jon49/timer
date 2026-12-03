@@ -5,7 +5,7 @@ import { allowedSoundsView, clockView, dialogView, timersView, timeView, timerVi
 
 let $ = (id: string) => document.getElementById(id)
 
-// @jon49/web's "the DOM changed" signal: disconnects the `_load` components
+// lib/_action.lifecycle.ts's "the DOM changed" signal: disconnects the `_load` components
 // that left and runs the new ones.
 let changed = () => document.dispatchEvent(new CustomEvent("hz:completed"))
 

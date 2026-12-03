@@ -1,4 +1,4 @@
-/// <reference path="../node_modules/@jon49/web/lib/idiomorph.d.ts" />
+/// <reference path="./lib/idiomorph.d.ts" />
 import { Idiomorph } from "idiomorph"
 import { dialogView, timersView, timerView } from "./views"
 
@@ -17,7 +17,7 @@ async function text(view: Html) {
 function run(work: () => Promise<void>) {
     return rendering = rendering.then(async () => {
         await work()
-        // @jon49/web's "the DOM changed" signal: runs new `_load` components and
+        // lib/_action.lifecycle.ts's "the DOM changed" signal: runs new `_load` components and
         // disconnects the ones that left.
         document.dispatchEvent(new CustomEvent("hz:completed"))
     }).catch(x => console.error(x))
