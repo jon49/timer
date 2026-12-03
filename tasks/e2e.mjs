@@ -31,6 +31,7 @@ export let apps = [
     ["react-imperative-timer", "/react-imperative/"],
     ["svelte-timer", "/svelte/"],
     ["solid-timer", "/solid/"],
+    ["angular-timer", "/angular/"],
     ["morph-timer", "/morph/"],
     ["morph-scoped-timer", "/morph-scoped/"],
     ["html-tag-timer", "/html-tag/"],

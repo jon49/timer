@@ -18,6 +18,8 @@ mkdir dist
 
 (cd src/solid-timer/ && npm run build) &
 
+(cd src/angular-timer/ && npm run build) &
+
 (cd src/morph-timer/ && npm run build) &
 
 (cd src/morph-scoped-timer/ && npm run build) &

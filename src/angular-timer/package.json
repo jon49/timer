@@ -1,0 +1,28 @@
+{
+  "name": "angular-timer",
+  "version": "1.0.0",
+  "description": "Timer implementation using Angular",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "ng serve",
+    "build": "ng build && node postbuild.mjs ../../dist/angular",
+    "check": "ngc -p tsconfig.json --noEmit"
+  },
+  "author": "Jon Nyman",
+  "license": "ISC",
+  "dependencies": {
+    "@angular/common": "~21.2",
+    "@angular/compiler": "~21.2",
+    "@angular/core": "~21.2",
+    "@angular/platform-browser": "~21.2",
+    "rxjs": "^7.8.2",
+    "tslib": "^2.9.1"
+  },
+  "devDependencies": {
+    "@angular/build": "~21.2",
+    "@angular/cli": "~21.2",
+    "@angular/compiler-cli": "~21.2",
+    "typescript": "~5.9.3"
+  }
+}
