@@ -16,6 +16,7 @@ let base = `http://localhost:${port}`
 let apps = [
     ["van-timer", "/van/", "src/van-timer", "VanJS", "vanjs-core"],
     ["react-timer", "/react/", "src/react-timer", "React 19", "react, react-dom"],
+    ["react-imperative-timer", "/react-imperative/", "src/react-imperative-timer", "React 19, imperative", "react, react-dom"],
     ["svelte-timer", "/svelte/", "src/svelte-timer", "Svelte 5", "svelte (compiled in)"],
     ["solid-timer", "/solid/", "src/solid-timer", "SolidJS 2", "solid-js, @solidjs/web"],
     ["morph-timer", "/morph/", "src/morph-timer", "HTML template tags + idiomorph", "html-template-tag-stream, idiomorph, @jon49/web"],

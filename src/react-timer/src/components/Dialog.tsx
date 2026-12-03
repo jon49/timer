@@ -1,36 +1,32 @@
-import { useEffect, useRef, type ReactNode } from "react"
+import { type ReactNode, useEffect, useRef } from "react"
 
-/** Native modal `<dialog>`; mount it to open, `onClose` fires when it closes. */
-export function Dialog({ onClose, children }: { onClose: () => void, children: ReactNode }) {
+/**
+ * A modal `<dialog>`, open while it's rendered. `onClose` runs when the user
+ * closes it: with Close, Escape, or a click on the backdrop.
+ */
+export function Dialog({ title, onClose, children }: {
+    title: string
+    onClose: () => void
+    children: ReactNode
+}) {
     let dialog = useRef<HTMLDialogElement>(null)
-    let close = useRef(onClose)
-    close.current = onClose
 
     useEffect(() => {
-        let el = dialog.current!
-        let handleClose = () => close.current()
-        el.addEventListener("close", handleClose)
-        el.showModal()
-        return () => {
-            el.removeEventListener("close", handleClose)
-            if (el.open) el.close()
-        }
+        let el = dialog.current
+        // Guarded, since StrictMode runs this twice in development.
+        if (el && !el.open) el.showModal()
     }, [])
 
-    function handleClick(e: React.MouseEvent<HTMLDialogElement>) {
-        // Clicks inside the content box are ignored; clicks on the backdrop close.
-        if ((e.target as HTMLElement).closest("[data-box]")) return
-        dialog.current?.close()
-    }
-
     return (
-        <dialog ref={dialog} onClick={handleClick}>
-            {children}
-            <form id="modalClose" className="inline" method="dialog"></form>
+        // The article fills the dialog, so a click on the dialog itself is on the backdrop.
+        <dialog ref={dialog} onClose={onClose} onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close() }}>
+            <article>
+                <header>
+                    <button aria-label="Close" {...{ rel: "prev" }} onClick={() => dialog.current?.close()}></button>
+                    <h2 className="inline">{title}</h2>
+                </header>
+                {children}
+            </article>
         </dialog>
     )
-}
-
-export function CloseButton() {
-    return <button form="modalClose" aria-label="Close" value="cancel" {...{ rel: "prev" }}></button>
 }

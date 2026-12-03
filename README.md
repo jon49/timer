@@ -6,7 +6,7 @@ A timer page which allows multiple timers to run at the same time.
 
 ## Implementations
 
-The same app is written twelve times, once per directory in `src/`, to compare
+The same app is written thirteen times, once per directory in `src/`, to compare
 ways of building a front end. They look and behave the same. `./tasks/e2e.sh`
 runs one set of checks against every build to keep it that way: adding,
 editing and validating timers (the time takes a click to edit, and a running
@@ -18,7 +18,8 @@ switch between them without losing your timers.
 | Implementation | Path | How it's built |
 |---|---|---|
 | [van-timer](src/van-timer) | `/van/` | [VanJS](https://vanjs.org/) states and `van.tags`. |
-| [react-timer](src/react-timer) | `/react/` | [React 19](https://react.dev/) function components and hooks. |
+| [react-timer](src/react-timer) | `/react/` | [React 19](https://react.dev/) written the way React's docs teach: one reducer for the saved data, handed down through props and a context, controlled inputs, and effects for the countdown, the alarm and the focus. |
+| [react-imperative-timer](src/react-imperative-timer) | `/react-imperative/` | React 19 function components that reach past React: a shared mutable store, inputs that save on the native `change` event, and a module-level key listener that finds the cards with DOM queries. |
 | [svelte-timer](src/svelte-timer) | `/svelte/` | [Svelte 5](https://svelte.dev/) with runes. |
 | [solid-timer](src/solid-timer) | `/solid/` | [SolidJS 2.0](https://www.solidjs.com/) signals and split effects. |
 | [morph-timer](src/morph-timer) | `/morph/` | Every change renders the whole app with [html-template-tag-stream](https://github.com/jon49/html-template-tag-async) and [idiomorph](https://github.com/bigskysoftware/idiomorph) morphs it in. `_click`/`_change`/`_load` actions come from [@jon49/web](https://github.com/jon49/jon49-web). |
@@ -36,23 +37,24 @@ store, alarm, ticker and download/upload), so each one stands alone.
 
 ## Comparison
 
-Measured 2026-11-25 with Chromium 145 on an Intel Core i5-1235U laptop, with 20
+Measured 2026-12-02 with Chromium 145 on an Intel Core i5-1235U laptop, with 20
 saved timers. `./tasks/measure.sh` builds everything and prints this table.
 
 | Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add 20 timers, ms | JS heap idle / running, MB | DOM elements | Script time while running, ms/s |
 |---|---|---|---|---|---|---|---|
-| van-timer | 14.0 / 5.8 / 5.1 | 604 | 50 | 17 | 0.90 / 1.75 | $\color{#2da44e}\mathbf{359}$ | 0.49 |
-| react-timer | 193.3 / 61.5 / 52.9 | 573 | 104 | 57 | 1.42 / 2.67 | $\color{#2da44e}\mathbf{359}$ | 2.40 |
-| svelte-timer | 68.2 / 26.1 / 23.4 | 538 | 68 | 32 | 1.25 / 2.18 | $\color{#2da44e}\mathbf{359}$ | 1.05 |
-| solid-timer | 56.7 / 21.9 / 19.7 | 585 | 55 | 24 | 1.06 / 1.96 | $\color{#2da44e}\mathbf{359}$ | 0.63 |
-| morph-timer | 25.0 / 9.2 / 8.1 | 597 | 48 | 130 | 0.75 / 1.80 | 361 | 0.26 |
-| morph-scoped-timer | 25.5 / 9.3 / 8.2 | 618 | 51 | 13 | 0.75 / 1.76 | 362 | 0.31 |
-| html-tag-timer | 15.2 / 5.9 / 5.1 | 617 | 43 | 12 | $\color{#2da44e}\mathbf{0.66}$ / 1.60 | 361 | 0.34 |
-| malinajs | 17.9 / 7.3 / 6.5 | $\color{#2da44e}\mathbf{518}$ | $\color{#2da44e}\mathbf{41}$ | 15 | 0.85 / 1.71 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.20}$ |
-| _action | 14.3 / 5.3 / 4.6 | 650 | 83 | 12 | 0.69 / $\color{#2da44e}\mathbf{1.54}$ | 381 | 0.26 |
-| data-action | 14.5 / 5.3 / 4.6 | 648 | 47 | $\color{#2da44e}\mathbf{10}$ | 0.69 / $\color{#2da44e}\mathbf{1.54}$ | 381 | 0.33 |
-| stage-left | 15.6 / 5.8 / 5.0 | 757 | 48 | $\color{#2da44e}\mathbf{10}$ | 0.76 / 1.62 | 401 | 0.38 |
-| vanilla | $\color{#2da44e}\mathbf{13.9}$ / $\color{#2da44e}\mathbf{5.2}$ / $\color{#2da44e}\mathbf{4.5}$ | 620 | 43 | $\color{#2da44e}\mathbf{10}$ | 0.68 / $\color{#2da44e}\mathbf{1.54}$ | 400 | 0.35 |
+| van-timer | 14.1 / 5.8 / 5.2 | 611 | 50 | 18 | 0.90 / 1.76 | $\color{#2da44e}\mathbf{359}$ | 0.38 |
+| react-timer | 230.2 / 72.2 / 62.2 | 575 | 111 | 57 | 1.48 / 2.74 | $\color{#2da44e}\mathbf{359}$ | 1.56 |
+| react-imperative-timer | 193.5 / 61.6 / 53.0 | 580 | 104 | 59 | 1.42 / 2.65 | $\color{#2da44e}\mathbf{359}$ | 2.58 |
+| svelte-timer | 68.3 / 26.1 / 23.4 | 545 | 69 | 34 | 1.25 / 2.18 | $\color{#2da44e}\mathbf{359}$ | 1.19 |
+| solid-timer | 56.8 / 21.9 / 19.8 | 592 | 53 | 23 | 1.06 / 1.96 | $\color{#2da44e}\mathbf{359}$ | 0.65 |
+| morph-timer | 25.1 / 9.2 / 8.2 | 782 | 49 | 132 | 0.75 / 1.80 | 361 | 0.26 |
+| morph-scoped-timer | 25.6 / 9.3 / 8.2 | 803 | 71 | 15 | 0.75 / 1.76 | 362 | 0.31 |
+| html-tag-timer | 15.3 / 6.0 / 5.2 | 802 | 67 | 12 | $\color{#2da44e}\mathbf{0.66}$ / 1.60 | 361 | 0.36 |
+| malinajs | 17.9 / 7.4 / 6.5 | $\color{#2da44e}\mathbf{527}$ | $\color{#2da44e}\mathbf{41}$ | 15 | 0.85 / 1.71 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.18}$ |
+| _action | 14.4 / 5.4 / 4.6 | 657 | 45 | $\color{#2da44e}\mathbf{9}$ | 0.69 / $\color{#2da44e}\mathbf{1.54}$ | 381 | 0.31 |
+| data-action | 14.6 / 5.4 / 4.6 | 655 | 42 | $\color{#2da44e}\mathbf{9}$ | 0.69 / $\color{#2da44e}\mathbf{1.54}$ | 381 | 0.27 |
+| stage-left | 15.7 / 5.9 / 5.1 | 764 | 46 | $\color{#2da44e}\mathbf{9}$ | 0.77 / 1.62 | 401 | 0.31 |
+| vanilla | $\color{#2da44e}\mathbf{14.0}$ / $\color{#2da44e}\mathbf{5.3}$ / $\color{#2da44e}\mathbf{4.5}$ | 627 | 42 | $\color{#2da44e}\mathbf{9}$ | 0.68 / $\color{#2da44e}\mathbf{1.54}$ | 400 | 0.30 |
 
 Lower is better in every column, and the best in each is in bold green.
 
@@ -76,17 +78,24 @@ What each column measures:
 
 What stands out:
 
-- **React costs the most to load.** Its page is almost 12× the size of the
-  smallest (53 KB against 4.5 KB brotli), and it starts the slowest. Svelte and
+- **React costs the most to load.** Its page is 12–14× the size of the
+  smallest (53–62 KB against 4.5 KB brotli), and it starts the slowest. Svelte and
   Solid come to 20–23 KB. VanJS, Malina.js, morph-timer and the hand-written
   ones stay at 4–8 KB.
+- **Writing React the way its docs teach costs nothing at run time.**
+  react-timer keeps the saved data in one reducer, uses controlled inputs, and
+  counts down, rings and moves the focus in effects. react-imperative-timer
+  goes around React for the same things. They come to about the same lines
+  (575 against 580), add timers as fast (57 ms against 59) and use the same
+  heap. react-timer's extra 9 KB is React itself: `useEffectEvent` needs React
+  19.2 or later, and 19.3 is that much bigger than the 19.0 the other one is on.
 - **The dependency-free versions are the smallest and lightest**, but not by
   much. VanJS and Malina.js are within 1–2 KB of them, with about the same heap.
 - **Re-rendering everything has a cost, and scoping the render removes it.**
   morph-timer starts about as fast as any of them, but each new timer re-renders
   and morphs every timer, so adding 20 takes the longest of all, over twice as
-  long as React (130 ms against 57 ms). morph-scoped-timer renders only the new
-  card, and adds them about 10× faster (13 ms). It costs 21 lines of code and
+  long as React (132 ms against 57 ms). morph-scoped-timer renders only the new
+  card, and adds them about 9× faster (15 ms). It costs 21 lines of code and
   0.1 KB. Both change the same DOM
   nodes, because idiomorph leaves unchanged nodes alone. The time goes to
   rendering the HTML and diffing it.
@@ -110,7 +119,7 @@ What stands out:
   have a `<template>` or two. None keeps an `<audio>` element: they all play the
   alarm with `new Audio()`.
 - **A running timer costs next to nothing anywhere.** Every implementation shares
-  one ticker and updates only the time's text, so 20 running timers take 2.5 ms
+  one ticker and updates only the time's text, so 20 running timers take 2.6 ms
   or less of script time a second. The cheapest write the new time into the time's
   existing text node. VanJS replaces that node every second, and
   React, Svelte and Solid do more bookkeeping per update. This column is noisy:

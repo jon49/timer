@@ -28,6 +28,7 @@ let base = `http://localhost:${port}`
 export let apps = [
     ["van-timer", "/van/"],
     ["react-timer", "/react/"],
+    ["react-imperative-timer", "/react-imperative/"],
     ["svelte-timer", "/svelte/"],
     ["solid-timer", "/solid/"],
     ["morph-timer", "/morph/"],
