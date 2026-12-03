@@ -22,7 +22,7 @@ switch between them without losing your timers.
 | [react-imperative-timer](src/react-imperative-timer) | `/react-imperative/` | React 19 function components that reach past React: a shared mutable store, inputs that save on the native `change` event, and a module-level key listener that finds the cards with DOM queries. |
 | [svelte-timer](src/svelte-timer) | `/svelte/` | [Svelte 5](https://svelte.dev/) with runes. |
 | [solid-timer](src/solid-timer) | `/solid/` | [SolidJS 2.0](https://www.solidjs.com/) signals and split effects. |
-| [angular-timer](src/angular-timer) | `/angular/` | [Angular 21](https://angular.dev/) standalone components with signals, `model()` two-way bindings and effects, zoneless, built with the Angular CLI. |
+| [angular-timer](src/angular-timer) | `/angular/` | [Angular 22](https://angular.dev/) standalone components with signals, `model()` two-way bindings and effects, zoneless, built with the Angular CLI. |
 | [morph-timer](src/morph-timer) | `/morph/` | Every change renders the whole app with [html-template-tag-stream](https://github.com/jon49/html-template-tag-async) and [idiomorph](https://github.com/bigskysoftware/idiomorph) morphs it in. `_click`/`_change`/`_load` actions come from [@jon49/web](https://github.com/jon49/jon49-web). |
 | [morph-scoped-timer](src/morph-scoped-timer) | `/morph-scoped/` | The same, except each action renders and morphs only what it changed: one timer's card, or the open dialog. |
 | [html-tag-timer](src/html-tag-timer) | `/` and `/html-tag/` | The same actions as morph-scoped-timer, with no morphing. Each renders only what it changed (one timer's clock or time, or the dialog) with [html-template-tag](https://github.com/AntonioVdlC/html-template-tag) and swaps it in with `outerHTML`/`innerHTML`. The main site. |
@@ -51,7 +51,7 @@ saved timers. `./tasks/measure.sh` builds everything and prints this table.
 | react-imperative-timer | 193.6 / 61.6 / 53.0 | 582 | 105 | 61 | 1.42 / 2.66 | 8823 / 36358 | $\color{#2da44e}\mathbf{359}$ | 2.40 |
 | svelte-timer | 68.3 / 26.1 / 23.4 | 547 | 68 | 32 | 1.25 / 2.18 | 11499 / 34524 | $\color{#2da44e}\mathbf{359}$ | 1.11 |
 | solid-timer | 56.8 / 21.9 / 19.8 | 594 | 58 | 21 | 1.06 / 1.96 | 6958 / 34273 | $\color{#2da44e}\mathbf{359}$ | 0.61 |
-| angular-timer | 131.3 / 43.4 / 38.9 | 576 | 87 | 154 | 1.67 / 2.75 | 11730 / 36807 | 361 | 0.98 |
+| angular-timer | 133.8 / 44.3 / 39.7 | 576 | 85 | 163 | 1.74 / 2.73 | 11855 / 36805 | 361 | 0.77 |
 | morph-timer | 25.2 / 9.2 / 8.1 | 784 | 48 | 126 | 0.75 / 1.80 | 538 / 36527 | 361 | 0.32 |
 | morph-scoped-timer | 25.7 / 9.3 / 8.3 | 805 | 53 | 14 | 0.75 / 1.77 | 547 / 36533 | 362 | 0.30 |
 | html-tag-timer | 15.3 / 6.0 / 5.2 | 804 | 44 | 11 | $\color{#2da44e}\mathbf{0.66}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 36813 | 361 | 0.34 |
@@ -104,10 +104,10 @@ What stands out:
   19.2 or later, and 19.3 is that much bigger than the 19.0 the other one is on.
 - **Angular sits between Solid and React.** It's written the way Angular's
   docs teach now: signals, `model()` two-way bindings and effects, with no
-  zone.js. That's 576 lines, about React's. It loads 38.9 KB brotli, twice
-  Solid's and three quarters of React's, and starts in 87 ms, against Solid's
-  58 and React's 116. It keeps the most per timer, 11.7 KB of JS, about
-  Svelte's. It's the slowest to add 20 timers (154 ms), but most of that is
+  zone.js. That's 576 lines, about React's. It loads 39.7 KB brotli, twice
+  Solid's and three quarters of React's, and starts in 85 ms, against Solid's
+  58 and React's 116. It keeps the most per timer, 11.9 KB of JS, about
+  Svelte's. It's the slowest to add 20 timers (163 ms), but most of that is
   waiting: without zone.js, Angular renders a change on the next animation
   frame or timer task, not in the click, so each new card waits for one. Its
   script time for the 20 adds is about 55 ms, the same as React's.

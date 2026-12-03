@@ -19,7 +19,7 @@ let apps = [
     ["react-imperative-timer", "/react-imperative/", "src/react-imperative-timer", "React 19, imperative", "react, react-dom"],
     ["svelte-timer", "/svelte/", "src/svelte-timer", "Svelte 5", "svelte (compiled in)"],
     ["solid-timer", "/solid/", "src/solid-timer", "SolidJS 2", "solid-js, @solidjs/web"],
-    ["angular-timer", "/angular/", "src/angular-timer", "Angular 21", "@angular/core, @angular/common, @angular/platform-browser"],
+    ["angular-timer", "/angular/", "src/angular-timer", "Angular 22", "@angular/core, @angular/common, @angular/platform-browser"],
     ["morph-timer", "/morph/", "src/morph-timer", "HTML template tags + idiomorph", "html-template-tag-stream, idiomorph, @jon49/web"],
     ["morph-scoped-timer", "/morph-scoped/", "src/morph-scoped-timer", "HTML template tags + idiomorph, one element at a time", "html-template-tag-stream, idiomorph, @jon49/web"],
     ["html-tag-timer", "/html-tag/", "src/html-tag-timer", "HTML template tags, no morphing", "html-template-tag, @jon49/web"],
