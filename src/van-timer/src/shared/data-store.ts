@@ -76,8 +76,12 @@ export function useAllowedSounds() {
 
 export function useTimer(id: number) {
     let timer = state(timerStore.getTimer(id))
+    // Saves on change only: the first run is the timer as it was loaded.
+    let loaded = false
     van.derive(() => {
-        timerStore.updateTimer(timer.val)
+        let value = timer.val
+        if (loaded) timerStore.updateTimer(value)
+        loaded = true
     })
     return timer
 }

@@ -7,61 +7,70 @@ import type { State } from "vanjs-core"
 import type { TimerData } from "../shared/types"
 
 let { button } = van.tags
-let { state, derive } = van
+let { derive } = van
 
 // The Start/Stop button, and the countdown behind it, kept in `timeLeft` for
 // the card's time to show.
 export function CountDownTimer(id: number, timer: State<TimerData>, timerState: State<TimerState>, timeLeft: State<number>) {
-    let audioEl = new Audio()
-    audioEl.loop = true
-    let clockStartedTime = state(0)
-    let totalTime = state(0)
-    let timeoutId = state<number | null>(null)
+    // Made when the alarm first rings, not for every card on the page.
+    let audioEl: HTMLAudioElement | undefined
+    let alarmTitle = ""
+    let clockStartedTime = 0
+    let totalTime = 0
+    let timeoutId: number | null = null
     let alarmTimeoutId: number | null = null
 
     function tick(now: number) {
-        let timeElapsed = Math.floor(now - clockStartedTime.rawVal)
-        let newTimeLeft = totalTime.rawVal - timeElapsed
-        timeLeft.val = newTimeLeft
+        timeLeft.val = totalTime - Math.floor(now - clockStartedTime)
+    }
+
+    function clearTimeouts() {
+        if (timeoutId) clearTimeout(timeoutId)
+        timeoutId = null
+        if (alarmTimeoutId) clearTimeout(alarmTimeoutId)
+        alarmTimeoutId = null
     }
 
     derive(() => {
-        if (timerState.val !== "running") return
-        let now = Math.floor(Date.now() / 1e3)
-        totalTime.val = timerStore.getTotalTime(id)
-        clockStartedTime.val = now
-        timeLeft.val = totalTime.rawVal
-        tickCoordinator.subscribe(id, tick)
-        timeoutId.val = setTimeout(() => timerState.val = "alarm", totalTime.rawVal * 1e3)
-    })
-
-    derive(() => {
-        if (timerState.val !== "deleting") return
-        tickCoordinator.unsubscribe(id)
-        clearTimeout(timeoutId.val ?? 0)
-    })
-
-    derive(() => {
-        if (timerState.val !== "alarm") return
-        tickCoordinator.unsubscribe(id)
-
-        let info = timerStore.data
-        let soundInfo = getAlarm(timer.rawVal.sound, info.allowedSounds)
-        if (!soundInfo) return
-
-        if (timeoutId.val) {
-            clearTimeout(timeoutId.val)
+        switch (timerState.val) {
+            case "running":
+                totalTime = timerStore.getTotalTime(id)
+                clockStartedTime = Math.floor(Date.now() / 1e3)
+                timeLeft.val = totalTime
+                tickCoordinator.subscribe(id, tick)
+                timeoutId = setTimeout(() => timerState.val = "alarm", totalTime * 1e3)
+                break
+            case "alarm":
+                tickCoordinator.unsubscribe(id)
+                ringAlarm()
+                break
+            case "stopped":
+            case "deleting":
+                clearTimeouts()
+                audioEl?.pause()
+                tickCoordinator.unsubscribe(id)
+                break
         }
-        timeoutId.val = null
+    })
 
-        audioEl.title = soundInfo.title
-        audioEl.src = soundInfo.url
+    function ringAlarm() {
+        let soundInfo = getAlarm(timer.rawVal.sound, timerStore.data.allowedSounds)
+        if (!soundInfo) return
+        clearTimeouts()
+
+        if (!audioEl) {
+            audioEl = new Audio()
+            audioEl.loop = true
+        }
+        let audio = audioEl
+        alarmTitle = soundInfo.title
+        audio.src = soundInfo.url
         let volume = 1
-        audioEl.volume = volume / 100
+        audio.volume = volume / 100
         let audioFadeIn = setInterval(() => {
-            if (audioEl && volume < 100) {
+            if (volume < 100) {
                 volume += 1
-                audioEl.volume = volume / 100
+                audio.volume = volume / 100
             } else {
                 clearInterval(audioFadeIn)
             }
@@ -70,22 +79,9 @@ export function CountDownTimer(id: number, timer: State<TimerData>, timerState: 
         // Stop audio after 2 minutes
         alarmTimeoutId = setTimeout(() => timerState.val = "stopped", 12e4)
 
-        audioEl.play()
+        audio.play()
             .catch(x => console.error("Audio failed to start.", x))
-    })
-
-    derive(() => {
-        if (timerState.val !== "stopped") return
-        if (timeoutId.val) {
-            clearTimeout(timeoutId.val)
-        }
-        if (alarmTimeoutId) {
-            clearTimeout(alarmTimeoutId)
-            alarmTimeoutId = null
-        }
-        audioEl.pause()
-        tickCoordinator.unsubscribe(id)
-    })
+    }
 
     let $timer: HTMLButtonElement
 
@@ -94,7 +90,7 @@ export function CountDownTimer(id: number, timer: State<TimerData>, timerState: 
             onclick: () => timerState.val = timerState.val === "stopped" ? "running" : "stopped",
             class: "clock",
             style: "width: 140px",
-            title: () => timerState.val === "alarm" ? audioEl.title : "Click to stop.",
+            title: () => timerState.val === "alarm" ? alarmTitle : "Click to stop.",
             ariaLabel: () => timerState.val === "running" ? "Click to stop." : "Click to start."
         }, () => {
             if (timerState.val === "alarm") {

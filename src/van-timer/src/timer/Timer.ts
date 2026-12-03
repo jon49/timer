@@ -25,9 +25,9 @@ export function Timer(id: number) {
     let showEntry = () => editing.val || total() === 0
 
     let $timeEntry = fieldset({ class: "nc-join time-entry", hidden: () => !showEntry() },
-        input({ onchange: setValue("hours"), value: () => formatTime(hours.val), name: "hours", type: "number", placeholder: "h" }),
-        input({ onchange: setValue("minutes"), value: () => formatTime(minutes.val), name: "minutes", type: "number", placeholder: "m" }),
-        input({ onchange: setValue("seconds"), value: () => formatTime(seconds.val), name: "seconds", type: "number", placeholder: "s" }),
+        input({ onchange: setValue("hours"), value: formatTime(hours.val), name: "hours", type: "number", placeholder: "h" }),
+        input({ onchange: setValue("minutes"), value: formatTime(minutes.val), name: "minutes", type: "number", placeholder: "m" }),
+        input({ onchange: setValue("seconds"), value: formatTime(seconds.val), name: "seconds", type: "number", placeholder: "s" }),
     )
     $timeEntry.addEventListener("focusin", () => editing.val = true)
     $timeEntry.addEventListener("focusout", e => {
@@ -75,6 +75,7 @@ export function Timer(id: number) {
                     seconds.val = value
                     break
             }
+            e.target.value = formatTime(value)
             timer.val = {
                 ...timer.val,
                 [name]: value
@@ -84,13 +85,13 @@ export function Timer(id: number) {
 
     return [
         header({ class: "timer-title" },
-            label({ for: `timerTitle${id}`, "aria-label": "Timer Title", innerHTML: "&#9998;" }),
+            label({ for: `timerTitle${id}`, "aria-label": "Timer Title" }, "✎"),
             input({ id: `timerTitle${id}`, class: "plain", onchange: e => timer.val = { ...timer.val, title: e.target.value }, value: timer.val.title, name: "title", type: "text", placeholder: "Title" }),
             button({ class: "plain", onclick: () => timerState.val = "deleting", ariaLabel: "Delete timer" }, "❌"),
         ),
 
         button({ class: "plain time", onclick: editTime, title: "Edit time", hidden: showEntry },
-            span({ "aria-hidden": "true", innerHTML: "&#9998;" }), " ", () => formatClock(
+            span({ "aria-hidden": "true" }, "✎"), " ", () => formatClock(
                 timerState.val === "running" ? timeLeft.val : timerState.val === "alarm" ? 0 : total())),
         $timeEntry,
 
@@ -100,9 +101,8 @@ export function Timer(id: number) {
                 button({
                     onclick: () => {timerState.val = "stopped"; setTimeout(() => timerState.val = "running", 1)},
                     hidden: () => timerState.val === "stopped",
-                    ariaLabel: "Restart",
-                    innerHTML: "&#8635;" }),
-                button({ onclick: () => dialogState.val = "opened", ariaLabel: "Timer options", innerHTML: "&#9881;" }),
+                    ariaLabel: "Restart" }, "↻"),
+                button({ onclick: () => dialogState.val = "opened", ariaLabel: "Timer options" }, "⚙"),
             ),
             () => dialogState.val === "opened" ? TimerSettings(id, dialogState) : "",
         ),
