@@ -35,13 +35,18 @@ let apps = [
 let TIMERS = 20
 let STARTUP_RUNS = 7
 let CPU_SLOWDOWN = 4
+// Heap per timer: the idle heap with this many saved timers, less with none.
+// Enough that the difference isn't lost in the noise of a 20-timer reading.
+let HEAP_TIMERS = 500
+let HEAP_RUNS = 3
 
-let seed = JSON.stringify({
+let seedOf = count => JSON.stringify({
     sound: "random",
     allowedSounds: [],
-    timers: Array.from({ length: TIMERS }, (_, i) =>
+    timers: Array.from({ length: count }, (_, i) =>
         ({ id: i + 1, hours: 0, minutes: 5, seconds: 0, title: `Timer ${i + 1}`, sound: null })),
 })
+let seed = seedOf(TIMERS)
 
 let median = xs => xs.slice().sort((a, b) => a - b)[xs.length >> 1]
 let kb = n => (n / 1024).toFixed(1)
@@ -106,6 +111,23 @@ async function heap(cdp) {
     return usedSize
 }
 
+// The idle heap after GC with `count` saved timers on the page, median of
+// HEAP_RUNS loads.
+async function idleHeap(browser, path, count) {
+    let runs = []
+    for (let i = 0; i < HEAP_RUNS; i++) {
+        let { context, page, cdp } = await newPage(browser, { data: seedOf(count) })
+        await page.goto(base + path)
+        await page.waitForFunction(count => document.querySelector("header button")
+            && Math.max(document.querySelectorAll("main article:not(article article)").length, document.querySelectorAll("x-timer").length) === count,
+            count, { timeout: 30_000 })
+        await page.waitForTimeout(300)
+        runs.push(await heap(cdp))
+        await context.close()
+    }
+    return median(runs)
+}
+
 async function scriptSeconds(cdp) {
     let { metrics } = await cdp.send("Performance.getMetrics")
     return metrics.find(m => m.name === "ScriptDuration").value
@@ -148,6 +170,9 @@ async function measure(browser, [name, path, dir, framework, deps]) {
     let scriptPerSecond = (await scriptSeconds(cdp) - s0) * 1000 / 10
     await context.close()
 
+    let heapPerTimer = (await idleHeap(browser, path, HEAP_TIMERS) - await idleHeap(browser, path, 0)) / HEAP_TIMERS
+    step(`heap per timer ${Math.round(heapPerTimer)} bytes`)
+
     step("memory and running CPU done")
     // Startup: navigation to all timers on screen, CPU slowed down.
     let startups = []
@@ -188,7 +213,7 @@ async function measure(browser, [name, path, dir, framework, deps]) {
         name, framework, path, rendered, started: n,
         size, files: files.map(f => f.slice(dist.length)),
         lines: sourceLines(dir), deps,
-        domNodes, heapIdle, heapRunning, scriptPerSecond,
+        domNodes, heapIdle, heapRunning, heapPerTimer, scriptPerSecond,
         startup: median(startups), add: median(adds),
     }
 }
@@ -226,14 +251,15 @@ let columns = [
     r => [r.startup.toFixed(0)],
     r => [r.add.toFixed(0)],
     r => [mb(r.heapIdle), mb(r.heapRunning)],
+    r => [String(Math.round(r.heapPerTimer))],
     r => [String(r.domNodes)],
     r => [r.scriptPerSecond.toFixed(2)],
 ]
 let cells = results.map(r => columns.map(column => column(r)))
 let mark = v => `$\\color{#2da44e}\\mathbf{${v}}$`
 let best = columns.map((_, i) => cells[0][i].map((_, j) => Math.min(...cells.map(row => +row[i][j]))))
-console.log("| Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add 20 timers, ms | JS heap idle / running, MB | DOM elements | Script time while running, ms/s |")
-console.log("|---|---|---|---|---|---|---|---|")
+console.log("| Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add 20 timers, ms | JS heap idle / running, MB | Heap per timer, bytes | DOM elements | Script time while running, ms/s |")
+console.log("|---|---|---|---|---|---|---|---|---|")
 results.forEach((r, k) => {
     let row = cells[k].map((values, i) => values.map((v, j) => +v === best[i][j] ? mark(v) : v).join(" / "))
     console.log(`| ${r.name} | ${row.join(" | ")} |`)
