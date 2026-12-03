@@ -156,12 +156,12 @@ nav :where(button) {
 }
 
 .timer-cards {
-    grid-template-columns: repeat(auto-fit, 420px);
+    grid-template-columns: repeat(auto-fit, 386px);
 }
 
 @media only screen and (max-width: 600px) {
     .timer-cards {
-        grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(386px, 100%), 1fr));
     }
 }
 
