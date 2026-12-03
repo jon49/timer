@@ -106,7 +106,7 @@ export let actions = {
     },
 
     setAllowedSounds({ form }: AppActionContext) {
-        let checked = Array.from(form?.querySelectorAll<HTMLInputElement>("input[type=checkbox]:checked") ?? [])
+        let checked = Array.from(form?.querySelectorAll<HTMLInputElement>("input[type=checkbox]:checked") ?? []) as HTMLInputElement[]
         timerStore.setAllowedSounds(checked.map(x => x.value))
         renderAllowedSounds()
     },
