@@ -112,9 +112,10 @@ async function heap(cdp) {
 }
 
 // The idle heap after GC with `count` saved timers on the page, median of
-// HEAP_RUNS loads.
+// HEAP_RUNS loads: the JS heap, and the DOM's (Blink's objects, which V8 calls
+// its embedder's).
 async function idleHeap(browser, path, count) {
-    let runs = []
+    let js = [], dom = []
     for (let i = 0; i < HEAP_RUNS; i++) {
         let { context, page, cdp } = await newPage(browser, { data: seedOf(count) })
         await page.goto(base + path)
@@ -122,10 +123,13 @@ async function idleHeap(browser, path, count) {
             && Math.max(document.querySelectorAll("main article:not(article article)").length, document.querySelectorAll("x-timer").length) === count,
             count, { timeout: 30_000 })
         await page.waitForTimeout(300)
-        runs.push(await heap(cdp))
+        await heap(cdp)
+        let usage = await cdp.send("Runtime.getHeapUsage")
+        js.push(usage.usedSize)
+        dom.push(usage.embedderHeapUsedSize)
         await context.close()
     }
-    return median(runs)
+    return { js: median(js), dom: median(dom) }
 }
 
 async function scriptSeconds(cdp) {
@@ -170,8 +174,9 @@ async function measure(browser, [name, path, dir, framework, deps]) {
     let scriptPerSecond = (await scriptSeconds(cdp) - s0) * 1000 / 10
     await context.close()
 
-    let heapPerTimer = (await idleHeap(browser, path, HEAP_TIMERS) - await idleHeap(browser, path, 0)) / HEAP_TIMERS
-    step(`heap per timer ${Math.round(heapPerTimer)} bytes`)
+    let [full, empty] = [await idleHeap(browser, path, HEAP_TIMERS), await idleHeap(browser, path, 0)]
+    let heapPerTimer = { js: (full.js - empty.js) / HEAP_TIMERS, dom: (full.dom - empty.dom) / HEAP_TIMERS }
+    step(`heap per timer: JS ${Math.round(heapPerTimer.js)} bytes, DOM ${Math.round(heapPerTimer.dom)}`)
 
     step("memory and running CPU done")
     // Startup: navigation to all timers on screen, CPU slowed down.
@@ -251,14 +256,14 @@ let columns = [
     r => [r.startup.toFixed(0)],
     r => [r.add.toFixed(0)],
     r => [mb(r.heapIdle), mb(r.heapRunning)],
-    r => [String(Math.round(r.heapPerTimer))],
+    r => [String(Math.round(r.heapPerTimer.js)), String(Math.round(r.heapPerTimer.dom))],
     r => [String(r.domNodes)],
     r => [r.scriptPerSecond.toFixed(2)],
 ]
 let cells = results.map(r => columns.map(column => column(r)))
 let mark = v => `$\\color{#2da44e}\\mathbf{${v}}$`
 let best = columns.map((_, i) => cells[0][i].map((_, j) => Math.min(...cells.map(row => +row[i][j]))))
-console.log("| Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add 20 timers, ms | JS heap idle / running, MB | Heap per timer, bytes | DOM elements | Script time while running, ms/s |")
+console.log("| Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add 20 timers, ms | JS heap idle / running, MB | Heap per timer, JS / DOM, bytes | DOM elements | Script time while running, ms/s |")
 console.log("|---|---|---|---|---|---|---|---|---|")
 results.forEach((r, k) => {
     let row = cells[k].map((values, i) => values.map((v, j) => +v === best[i][j] ? mark(v) : v).join(" / "))
