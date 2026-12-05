@@ -34,6 +34,8 @@ mkdir dist
 
 (cd src/tsx-class/ && npm run build) &
 
+(cd src/tsx-signal/ && npm run build) &
+
 (cd src/van-timer/ && npm run build) &
 
 (cd src/html-tag-timer/ && npm run build:main) &
