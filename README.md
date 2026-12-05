@@ -22,16 +22,16 @@ switch between them without losing your timers.
 | [react-imperative-timer](src/react-imperative-timer) | `/react-imperative/` | React 19 function components that reach past React: a shared mutable store, inputs that save on the native `change` event, and a module-level key listener that finds the cards with DOM queries. |
 | [svelte-timer](src/svelte-timer) | `/svelte/` | [Svelte 5](https://svelte.dev/) with runes. |
 | [solid-timer](src/solid-timer) | `/solid/` | [SolidJS 2.0](https://www.solidjs.com/) signals and split effects. |
-| [angular-timer](src/angular-timer) | `/angular/` | [Angular 22](https://angular.dev/) standalone components with signals, `model()` two-way bindings and effects, zoneless, built with the Angular CLI. |
+| [angular-timer](src/angular-timer) | `/angular/` | [Angular 22](https://angular.dev/) standalone components with signals, `model()` two-way bindings and effects, with zone.js, built with the Angular CLI. |
 | [morph-timer](src/morph-timer) | `/morph/` | Every change renders the whole app with [html-template-tag-stream](https://github.com/jon49/html-template-tag-async) and [idiomorph](https://github.com/bigskysoftware/idiomorph) morphs it in. `_click`/`_change`/`_load` actions come from [@jon49/web](https://github.com/jon49/jon49-web). |
 | [morph-scoped-timer](src/morph-scoped-timer) | `/morph-scoped/` | The same, except each action renders and morphs only what it changed: one timer's card, or the open dialog. |
-| [html-tag-timer](src/html-tag-timer) | `/` and `/html-tag/` | The same actions as morph-scoped-timer, with no morphing. Each renders only what it changed (one timer's clock or time, or the dialog) with [html-template-tag](https://github.com/AntonioVdlC/html-template-tag) and swaps it in with `outerHTML`/`innerHTML`. The main site. |
+| [html-tag-timer](src/html-tag-timer) | `/html-tag/` | The same actions as morph-scoped-timer, with no morphing. Each renders only what it changed (one timer's clock or time, or the dialog) with [html-template-tag](https://github.com/AntonioVdlC/html-template-tag) and swaps it in with `outerHTML`/`innerHTML`. |
 | [malinajs](src/malinajs) | `/malinajs/` | [Malina.js](https://malinajs.github.io/) components, compiled with Rollup. |
 | [compiled-action](src/compiled-action) | `/compiled-action/` | Malina-like `.xht` components, compiled by [its own small compiler](src/compiled-action/compiler) into what _action is written as by hand: a `<template>`, `x` elements and `_click` actions, plus one list of bindings per component that writes only what changed. |
 | [tsx-action](src/tsx-action) | `/tsx-action/` | The same compiled code, written as typed `.tsx` components: TypeScript checks the markup against the DOM's own element types, and [the compiler](src/tsx-action/compiler) reads it with TypeScript's parser. |
 | [tsx-class](src/tsx-class) | `/tsx-class/` | The same, with class components: state in fields, handlers as methods, and every binding [compiled](src/tsx-class/compiler) to a function made once per class, so an instance carries no closures. |
 | [tsx-signal](src/tsx-signal) | `/tsx-signal/` | The same classes with their state in signals: each binding [follows](src/tsx-signal/compiler) the signals it reads and runs again on its own when one changes, so nothing calls `update()`. |
-| [tsx-closure](src/tsx-closure) | `/tsx-closure/` | tsx-action's own source, [compiled](src/tsx-closure/compiler) so that an instance holds no closures: each of a component's functions is lifted to module level as `(context) => (...args) => ...`, and its variables become fields of one context object. |
+| [tsx-closure](src/tsx-closure) | `/` and `/tsx-closure/` | tsx-action's own source, [compiled](src/tsx-closure/compiler) so that an instance holds no closures: each of a component's functions is lifted to module level as `(context) => (...args) => ...`, and its variables become fields of one context object. The main site. |
 | [_action](src/_action) | `/_action/` | `<template>` clones and a small `_click="method"` attribute dispatcher. |
 | [data-action](src/data-action) | `/data-action/` | The same, with `data-action="method"` attributes. |
 | [stage-left](src/stage-left) | `/stage-left/` | Custom elements rendered with the `stage-left` template library in the directory. |
@@ -48,25 +48,25 @@ saved timers. `./tasks/measure.sh` builds everything and prints this table.
 
 | Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add 100 timers, ms | JS heap idle / running, MB | Heap per timer, JS / DOM, bytes | DOM elements | Script time while running, ms/s |
 |---|---|---|---|---|---|---|---|---|
-| van-timer | $\color{#2da44e}\mathbf{13.9}$ / 5.8 / 5.1 | 597 | 98 | 56 | 0.85 / 1.70 | 5227 / 36526 | $\color{#2da44e}\mathbf{359}$ | 0.59 |
-| react-timer | 230.3 / 72.2 / 62.3 | 535 | 171 | 354 | 1.49 / 2.75 | 9546 / 35942 | $\color{#2da44e}\mathbf{359}$ | 3.12 |
-| react-imperative-timer | 193.6 / 61.6 / 53.0 | 558 | 157 | 345 | 1.42 / 2.66 | 8822 / 36359 | $\color{#2da44e}\mathbf{359}$ | 2.72 |
-| svelte-timer | 68.3 / 26.1 / 23.4 | 526 | 122 | 119 | 1.26 / 2.18 | 11501 / 34523 | $\color{#2da44e}\mathbf{359}$ | 1.03 |
-| solid-timer | 56.8 / 21.9 / 19.8 | 572 | 120 | 80 | 1.07 / 1.96 | 6956 / 34280 | $\color{#2da44e}\mathbf{359}$ | 0.81 |
-| angular-timer | 133.8 / 44.3 / 39.7 | 553 | 144 | 2008 | 1.75 / 2.74 | 11855 / 36807 | 361 | 0.94 |
-| morph-timer | 25.2 / 9.2 / 8.1 | 570 | 103 | 2350 | 0.75 / 1.81 | 538 / 36539 | 361 | 0.37 |
-| morph-scoped-timer | 25.7 / 9.3 / 8.3 | 586 | 101 | 81 | 0.76 / 1.77 | 547 / 36535 | 362 | 0.39 |
-| html-tag-timer | 15.4 / 6.0 / 5.2 | 580 | 90 | 47 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 36819 | 361 | 0.34 |
-| malinajs | 18.0 / 7.4 / 6.5 | 512 | 99 | 67 | 0.86 / 1.71 | 4883 / 36072 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.24}$ |
-| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 92 | 44 | 0.76 / 1.61 | 2836 / 35483 | 360 | 0.50 |
-| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 92 | 39 | 0.77 / 1.62 | 2927 / 33697 | 360 | 0.51 |
-| tsx-class | 17.8 / 6.4 / 5.6 | 513 | 93 | 45 | 0.75 / 1.60 | 1185 / $\color{#2da44e}\mathbf{33694}$ | 360 | 0.48 |
-| tsx-signal | 19.9 / 7.1 / 6.2 | 508 | 96 | 42 | 0.79 / 1.64 | 1858 / 33695 | 360 | 0.64 |
-| tsx-closure | 17.1 / 6.3 / 5.6 | 490 | $\color{#2da44e}\mathbf{86}$ | 40 | 0.74 / 1.60 | 1149 / 33699 | 360 | 0.51 |
-| _action | 14.2 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 641 | 91 | $\color{#2da44e}\mathbf{36}$ | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 798 / 36167 | 379 | 0.34 |
-| data-action | 14.4 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 642 | 91 | 37 | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 795 / 36166 | 379 | 0.43 |
-| stage-left | 15.8 / 5.9 / 5.1 | 568 | 97 | 48 | 0.77 / 1.62 | 2004 / 36829 | 401 | 0.38 |
-| vanilla | 14.1 / $\color{#2da44e}\mathbf{5.3}$ / $\color{#2da44e}\mathbf{4.5}$ | 603 | 94 | 39 | 0.69 / $\color{#2da44e}\mathbf{1.54}$ | 729 / 37370 | 400 | 0.40 |
+| van-timer | $\color{#2da44e}\mathbf{13.9}$ / 5.8 / 5.1 | 597 | 100 | 54 | 0.85 / 1.70 | 5227 / 36528 | $\color{#2da44e}\mathbf{359}$ | 0.46 |
+| react-timer | 230.3 / 72.2 / 62.3 | 535 | 169 | 347 | 1.48 / 2.74 | 9546 / 35944 | $\color{#2da44e}\mathbf{359}$ | 2.55 |
+| react-imperative-timer | 193.6 / 61.6 / 53.0 | 558 | 156 | 341 | 1.42 / 2.65 | 8822 / 36359 | $\color{#2da44e}\mathbf{359}$ | 2.83 |
+| svelte-timer | 68.3 / 26.1 / 23.4 | 526 | 123 | 118 | 1.26 / 2.18 | 11501 / 34521 | $\color{#2da44e}\mathbf{359}$ | 1.12 |
+| solid-timer | 56.8 / 21.9 / 19.8 | 572 | 108 | 83 | 1.07 / 1.96 | 6958 / 34275 | $\color{#2da44e}\mathbf{359}$ | 0.79 |
+| angular-timer | 171.6 / 57.5 / 51.7 | 554 | 162 | 127 | 2.32 / 3.35 | 16479 / 36803 | 362 | 1.85 |
+| morph-timer | 25.2 / 9.2 / 8.1 | 570 | 101 | 2303 | 0.75 / 1.81 | 538 / 36541 | 361 | 0.34 |
+| morph-scoped-timer | 25.7 / 9.3 / 8.3 | 586 | 101 | 78 | 0.76 / 1.77 | 547 / 36539 | 362 | 0.35 |
+| html-tag-timer | 15.4 / 6.0 / 5.2 | 580 | 99 | 44 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 36819 | 361 | 0.43 |
+| malinajs | 18.0 / 7.4 / 6.5 | 512 | 100 | 67 | 0.86 / 1.72 | 4882 / 36078 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.23}$ |
+| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 96 | 44 | 0.76 / 1.61 | 2836 / 35479 | 360 | 0.44 |
+| tsx-action | 14.5 / 5.7 / 5.0 | 490 | $\color{#2da44e}\mathbf{90}$ | 39 | 0.77 / 1.62 | 2927 / 33697 | 360 | 0.46 |
+| tsx-class | 17.8 / 6.4 / 5.6 | 513 | 104 | 46 | 0.75 / 1.61 | 1184 / 33700 | 360 | 0.33 |
+| tsx-signal | 19.9 / 7.1 / 6.2 | 508 | 96 | 45 | 0.79 / 1.64 | 1858 / $\color{#2da44e}\mathbf{33694}$ | 360 | 0.59 |
+| tsx-closure | 17.1 / 6.3 / 5.6 | 490 | 93 | 44 | 0.74 / 1.60 | 1148 / 33695 | 360 | 0.53 |
+| _action | 14.2 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 641 | 91 | $\color{#2da44e}\mathbf{36}$ | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 798 / 36174 | 379 | 0.43 |
+| data-action | 14.4 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 642 | 94 | 38 | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 795 / 36165 | 379 | 0.34 |
+| stage-left | 15.8 / 5.9 / 5.1 | 568 | 95 | 43 | 0.77 / 1.62 | 2006 / 36827 | 401 | 0.45 |
+| vanilla | 14.1 / $\color{#2da44e}\mathbf{5.3}$ / $\color{#2da44e}\mathbf{4.5}$ | 603 | 95 | 40 | 0.69 / $\color{#2da44e}\mathbf{1.54}$ | 729 / 37370 | 400 | 0.49 |
 
 Lower is better in every column, and the best in each is in bold green.
 
@@ -111,32 +111,38 @@ What stands out:
   react-timer keeps the saved data in one reducer, uses controlled inputs, and
   counts down, rings and moves the focus in effects. react-imperative-timer
   goes around React for the same things. They come to about the same lines
-  (535 against 558), add 100 timers in about the same time (354 ms against 345) and use
+  (535 against 558), add 100 timers in about the same time (347 ms against 341) and use
   the same heap. react-timer's extra 9 KB is React itself: `useEffectEvent` needs React
   19.2 or later, and 19.3 is that much bigger than the 19.0 the other one is on.
-- **Angular sits between Solid and React.** It's written the way Angular's
-  docs teach now: signals, `model()` two-way bindings and effects, with no
-  zone.js. That's 553 lines, about React's. It loads 39.7 KB brotli, twice
-  Solid's and three quarters of React's, and starts in 144 ms, against Solid's
-  120 and React's 157–171. It keeps the most per timer, 11.9 KB of JS, about
-  Svelte's. It takes 2 seconds to add 100 timers, but most of that is
-  waiting: without zone.js, Angular renders a change on the next animation
-  frame or timer task, not in the click, so each new card waits for one, and
-  100 frames at 60 a second come to 1.7 seconds.
-- **Startup is mostly the browser's own work.** Everything but Svelte, Solid,
-  Angular and React draws its 20 timers in 86–103 ms. About half of that is the
+- **Angular loads about what React does, and zone.js is a quarter of it.** It's
+  written the way Angular's docs teach now: signals, `model()` two-way bindings
+  and effects. That's 554 lines, about React's. It runs with zone.js, which
+  Angular 22 leaves out by default: zone.js patches the browser's async APIs, so
+  Angular hears when each task (a click, a timeout) ends and renders then.
+  Without it, Angular rendered a change on the next animation frame or timer
+  task, so each new card waited for a frame, and adding 100 timers took 2
+  seconds, 1.7 of them the 100 frames. With it, that takes 127 ms, about
+  Svelte's (118), against React's 341–347. The rest costs more. It loads 51.7 KB
+  brotli, 12 more than without zone.js and about React-imperative's 53.0, and
+  starts in 162 ms, against 144 without it, Solid's 108 and React's 156–169. It
+  keeps the most per timer, 16.5 KB of JS, against 11.9 without zone.js and
+  Svelte's 11.5, most likely the task object zone.js keeps for each listener it
+  wraps. And since each tick of the shared ticker is a task, each one ends in
+  change detection over the whole app: 1.85 ms of script a second with 20
+  running, against 0.94 without it, the most after React.
+- **Startup is mostly the browser's own work.** Everything but Svelte,
+  Angular and React draws its 20 timers in 90–108 ms. About half of that is the
   frame's style, layout and paint, which every page pays alike, so the
-  scripts differ by only a few milliseconds. Svelte and Solid take 120–122 ms
-  in this run (Solid took 109 in the one before), Angular 144 and React
-  157–171.
+  scripts differ by only a few milliseconds. Svelte takes 123 ms, Angular 162
+  and React 156–169.
 - **The dependency-free versions are the smallest and lightest**, but not by
   much. VanJS and Malina.js are within 1–2 KB of them, with about the same heap.
 - **Re-rendering everything has a cost, and scoping the render removes it.**
   morph-timer starts about as fast as any of them, but each new timer re-renders
   and morphs every timer, so the time to add one grows with the number there
-  already are. Adding 100 takes 2.4 seconds, the slowest of all and about 7×
-  React (345–354 ms); adding 20 took 120 ms. morph-scoped-timer renders only the
-  new card, and adds 100 about 29× faster (81 ms). It costs 16 lines of code and
+  already are. Adding 100 takes 2.3 seconds, the slowest of all and about 7×
+  React (341–347 ms); adding 20 took 120 ms. morph-scoped-timer renders only the
+  new card, and adds 100 about 30× faster (78 ms). It costs 16 lines of code and
   0.1 KB. Both change the same DOM
   nodes, because idiomorph leaves unchanged nodes alone. The time goes to
   rendering the HTML and diffing it.
@@ -146,7 +152,7 @@ What stands out:
   `id`. A start, stop or ring changes only the clock button, so that's all it
   replaces. Without idiomorph or the streaming templates, it's 5.2 KB brotli
   against 8.1, about the size of the hand-written ones, and it adds 100 timers
-  about as fast as they do (47 ms against 36–48). It stays on html-template-tag 4.0.1: from 4.1 on, the
+  about as fast as they do (44 ms against 36–43). It stays on html-template-tag 4.0.1: from 4.1 on, the
   tag checks the HTML so far against 444 attribute names for every value it
   fills in. That costs about 1 ms per card with the CPU slowed 4×, and tripled
   the time to add 20 timers (34 ms).
@@ -183,13 +189,14 @@ What stands out:
   to module level as `(context) => (...args) => ...`, made once, and makes each
   variable those functions or the markup read a field of one context object:
   `toggle()` becomes `toggle($)()`, and `state` becomes `$.state`. A closure is
-  made only while a handler runs. That's 1,149 bytes per timer, against
-  tsx-class's 1,185 and tsx-action's 2,927, with none of tsx-class's `this.`:
+  made only while a handler runs. That's 1,148 bytes per timer, against
+  tsx-class's 1,184 and tsx-action's 2,927, with none of tsx-class's `this.`:
   490 lines, the same as tsx-action. A timer keeps one context object in place
   of a class instance, and a `Bound` as tsx-class's does, less the label `for`
   and title `id`: the compiler can see that nothing reassigns the `id` they
   read, so it writes them once and doesn't keep them. It's 5.6 KB brotli, like
-  tsx-class, and adds 100 timers as fast as tsx-action (40 ms against 39).
+  tsx-class, and adds 100 timers about as fast as tsx-action and tsx-class
+  (44 ms against 39 and 46).
   The compiler is the cost: it asks TypeScript's checker what each name refers
   to, and comes to about 850 lines against tsx-action's 440. And a component's
   functions can't use `this`, since they become arrow functions.
@@ -203,19 +210,20 @@ What stands out:
   and a signal read by one effect holds that one, with an array only once there
   are more: the first version put every link in an array and kept 3.2 KB per
   timer. Each second, a running timer runs only its time's binding, where
-  tsx-class checks all 13, but the script time doesn't show it (0.64 ms a
-  second against 0.48 in this run, and 0.66 against 0.51 and 0.54 against 0.53
-  in the two before, within that column's noise). Startup and adding timers are the same.
+  tsx-class checks all 13, but the script time doesn't show it. tsx-signal
+  has measured higher in the last three runs (0.59 ms a second against 0.33,
+  0.64 against 0.48, 0.66 against 0.51), but 0.54 against 0.53 in the one
+  before, and this column can measure twice as much from one run to the next. Startup and adding timers are the same.
 - **The DOM is most of a timer's memory, and it's about the same everywhere.**
-  The JS each timer keeps varies twentyfold. html-tag-timer keeps the least,
+  The JS each timer keeps varies sixtyfold. html-tag-timer keeps the least,
   253 bytes, not much more than its saved data: it has no object per timer, and
   it builds cards from HTML strings and finds elements by `id` when it needs
   them, so it never holds one. The morph versions keep about 540 bytes, the
-  hand-written ones 0.7–2 KB, VanJS and Malina about 5, React 9–10, and Svelte
-  the most, 11.5. But each card's elements cost the browser 34–37 KB in every
-  implementation, 3 to 100 times what the JS differs by. Counting both, a timer
+  hand-written ones 0.7–2 KB, VanJS and Malina about 5, React 9–10, Svelte
+  11.5, and Angular the most, 16.5. But each card's elements cost the browser 34–37 KB in every
+  implementation, 2 to 100 times what the JS differs by. Counting both, a timer
   takes 34–38 KB in the template and hand-written versions, 40–41 KB in VanJS,
-  Solid and Malina, and 44–45 KB in React and Svelte. The JSX versions keep the
+  Solid and Malina, 44–45 KB in React and Svelte, and 53 KB in Angular. The JSX versions keep the
   least DOM (33.7 KB): JSX drops the whitespace between tags, which leaves 9
   text nodes in a card instead of 26.
 - **Dialogs that wait in the page add up.** _action and data-action used to keep

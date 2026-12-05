@@ -202,5 +202,5 @@ export default function Counter(props: { title: string }) {
   explicit, `event.currentTarget` is the document, props are read once, a block
   holds one element or one component, and a `let` that changes needs widening
   (`let state = "stopped" as TimerState`).
-- **An instance keeps about 1.1 KB of JavaScript per timer** (1,149 bytes),
+- **An instance keeps about 1.1 KB of JavaScript per timer** (1,148 bytes),
   against 2.9 KB for tsx-action's closures and 1.2 KB for tsx-class's classes.
