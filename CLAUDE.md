@@ -41,7 +41,7 @@ Repo-root commands:
 
 - `./tasks/build.sh` (or `npm run build` at root) — builds **all** implementations in parallel into `dist/`. Then `tasks/version-assets.mjs` adds `?v=<content hash>` to every `.css`/`.js` URL whose file name has no hash (the shared `/css` files, malinajs's `bundle.js`), in each `index.html` and in `main.css`'s `@import`, and rewrites their `.gz`/`.br` copies. The server (`~/Documents/Jon-docs/pi-server`, nginx) caches all `.css`/`.js` for a year as `immutable`, so without it a changed stylesheet never reaches anyone. Building one implementation on its own skips this step.
 - `./tasks/e2e.sh [--no-build] [names...]` (or `npm run e2e`) — builds, then checks that every implementation (or the named ones) behaves the same, in headless Chromium against `dist/`.
-- `./tasks/measure.sh [--no-build]` (or `npm run measure`) — builds, then measures every implementation in headless Chromium (Playwright, pinned to `~1.58.2`). It prints the comparison table in README.md. Rerun it and paste the new table after changing an implementation.
+- `./tasks/measure.sh [--no-build]` (or `npm run measure`) — builds, then measures every implementation in headless Chromium (Playwright, pinned to `~1.58.2`). It prints the comparison table in README.md. Rerun it and paste the new table after changing an implementation. Its source-line count leaves out blank lines, comment-only lines, and `src/lib/`, so a library an implementation keeps a copy of (the `@jon49/web` actions, stage-left's template library) goes there.
 - `./tasks/deploy.sh <host> <path>` — builds, then `rsync`s `dist/` to the server. Uses `rsync --checksum` deliberately so unchanged files keep their mtime and nginx ETags stay stable; preserve that flag.
 
 ## Architecture (van-timer)

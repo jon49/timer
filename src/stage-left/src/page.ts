@@ -24,7 +24,7 @@ document.body.insertAdjacentHTML("afterbegin", `
 
     <footer>
         <a href="https://github.com/jon49/timer/tree/master/src/stage-left">Source Code</a>
-        <br><small>Created with <a href="https://github.com/jon49/timer/blob/master/src/stage-left/src/stage-left.ts">stage-left</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components">Custom
+        <br><small>Created with <a href="https://github.com/jon49/timer/blob/master/src/stage-left/src/lib/stage-left.ts">stage-left</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components">Custom
                 Elements</a>.</small>
         <br><small>Created with <a href="https://www.freesoundeffects.com/">Sounds</a>.</small>
     </footer>

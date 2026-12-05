@@ -3,7 +3,7 @@
 // `key` on update(). A `data-action` attribute names the method a click or
 // change on that element calls.
 import "./page"
-import html from "./stage-left.js"
+import html from "./lib/stage-left.js"
 import { formatClock, getAlarm, playAlarm } from "./shared/alarm"
 import { timerStore } from "./shared/data-store"
 import { downloadData, uploadData } from "./shared/data-transfer"

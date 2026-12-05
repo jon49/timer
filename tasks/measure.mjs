@@ -63,21 +63,47 @@ function sizes(files) {
     return { raw, gz, br }
 }
 
-// Non-blank lines of the app's own source: src/** and index.html.
+// Lines with code on them: not blank, and not only a comment. A comment counts
+// here when it starts the line (`//`, or `/* … */` or `<!-- … -->`, which may
+// run over several lines); one after code leaves the line counted.
+function codeLines(text) {
+    let lines = 0
+    let close = null
+    for (let line of text.split("\n")) {
+        let rest = line.trim()
+        while (rest) {
+            if (close) {
+                let i = rest.indexOf(close)
+                rest = i < 0 ? "" : rest.slice(i + close.length).trim()
+                if (i >= 0) close = null
+            }
+            else if (rest.startsWith("//")) rest = ""
+            else if (rest.startsWith("/*")) { close = "*/"; rest = rest.slice(2) }
+            else if (rest.startsWith("<!--")) { close = "-->"; rest = rest.slice(4) }
+            else break
+        }
+        if (rest) lines++
+    }
+    return lines
+}
+
+// Lines of code in the app's own source: src/** and index.html. Library code
+// an implementation keeps a copy of (src/lib/) is left out, like the
+// frameworks in node_modules and the compilers in compiler/.
 function sourceLines(dir) {
     let lines = 0
     let walk = d => {
         for (let name of readdirSync(d)) {
             let p = join(d, name)
-            if (name === "node_modules" || name === "public" || name.startsWith(".")) continue
+            if (name === "node_modules" || name === "public" || name === "lib" || name.startsWith(".")) continue
             if (statSync(p).isDirectory()) walk(p)
             else if ([".ts", ".tsx", ".js", ".jsx", ".svelte", ".xht"].includes(extname(p)) && !p.endsWith(".d.ts"))
-                lines += readFileSync(p, "utf8").split("\n").filter(l => l.trim()).length
+                lines += codeLines(readFileSync(p, "utf8"))
         }
     }
     walk(join(root, dir, "src"))
     let html = [join(root, dir, "index.html"), join(root, dir, "static", "index.html")].find(existsSync)
-    if (html) lines += readFileSync(html, "utf8").split("\n").filter(l => l.trim()).length
+    if (html) lines += codeLines(readFileSync(html, "utf8"))
     return lines
 }
 
