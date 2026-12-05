@@ -8,11 +8,11 @@ functions, so that an instance carries no closures. Its state is fields, its
 handlers are methods, and everything else is made once per class.
 
 The compiler is in [`compiler/`](compiler):
-- [`compile.js`](compiler/compile.js) (about 420 lines) reads each file with
+- [`compile.js`](compiler/compile.js) (about 450 lines) reads each file with
   TypeScript's parser.
 - [`vite-plugin.js`](compiler/vite-plugin.js) runs it before Vite's own TSX
   transform.
-- [`runtime.ts`](compiler/runtime.ts) (about 300) holds `Component` and the
+- [`runtime.ts`](compiler/runtime.ts) (about 360) holds `Component` and the
   code the compiled components call.
 - [`jsx.d.ts`](compiler/jsx.d.ts) holds the types the markup is checked against.
 
@@ -76,6 +76,8 @@ export default class Counter extends Component<{ title: string }> {
 | `{cond && <X/>}`, `{cond ? <X/> : <Y/>}` | Shows one side or the other. A side can also be `null`. |
 | `{list.map(item => <li key={item.id}>…</li>)}` | One per item. Without `key`, an item is its own key. |
 | `<Options prop={expr} onClose={() => ...} />` | A child component. A prop named `onSomething` updates this component after it runs. |
+| `<Dialog title="Options">…</Dialog>` | A child component with content: markup that's still this component's, with its bindings and handlers, shown where Dialog's `render()` puts `{this.props.children}`. Dialog declares `children?: JSX.Children` in its props. |
+| `render() { return <Dialog>…</Dialog> }` | A component that wraps another: its root is Dialog's, and its `update()` updates the content it gave it. |
 | `this.props` | The props, read once when the component is made. |
 | `this.update()` | Writes what changed into the DOM. |
 | `onMount()`, `onDestroy()` | Methods that run once the component is in the page, and when it's removed. |
@@ -167,6 +169,13 @@ export default class Counter extends Component<{ title: string }> {
   document per event type (`on("click")`), in the capture phase, so events
   that don't bubble (a dialog's `close`) work too. The root's `app` is the
   component itself.
+- **Content between a component's tags is made by the component that wrote
+  it** (`new Content(this, $t0, $b1)`, passed as the `children` prop): a
+  template and spec of its own, which the child moves in at its `slot` entry.
+  The content's bindings are called with the writer as `this`, and update when
+  the writer does. Its elements with handlers carry an `owner` entry: the
+  writer, set as the element's `owner`, which the listener calls in place of the
+  nearest `[data-root]`.
 - **The rest of the file comes through as written,** types and all. Vite strips
   the types afterwards.
 
@@ -199,8 +208,10 @@ a time. Fields aren't narrowed to their first value the way a `let` is, so
 - **Props are read once,** when the component is made. To change what a child
   shows, recreate it (put it in a condition, or give its list item a new key).
 - **JSX goes only in what `render()` returns.** JSX anywhere else is an error,
-  since nothing would compile it. So are `{...spread}` attributes and content
-  inside a child component.
+  since nothing would compile it. So are `{...spread}` attributes.
+- **`{this.props.children}` goes in once, outside any block,** since the
+  content is made once and moves in where it goes. The content can't hold a
+  ref, and like a block, it reads its writer's fields, not the child's.
 - **A block holds one element or one component,** and so does `render()`,
   unless the component is only ever mounted: `mount(document.body, App)` lets
   App return a `<>fragment</>`.

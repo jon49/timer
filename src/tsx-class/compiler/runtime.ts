@@ -15,13 +15,17 @@
 declare global {
     interface Element {
         app?: any
+        // The component whose handlers an element in another's content calls.
+        owner?: any
     }
 }
 
 // A component. Its fields are its state, its methods its handlers, and its
 // render() returns the JSX the compiler turns into its template.
 export class Component<P = {}> {
-    $bound?: Bound
+    $bound?: Bound | Content
+    // The component whose root is this one's, if any.
+    $outer?: Component<any>
     constructor(readonly props: P) { }
 
     render(): JSX.Element {
@@ -63,6 +67,13 @@ function dispatch(e: Event) {
     let el = e.target.closest(`[_${e.type}]`)
     if (!el) return
     let name = el.getAttribute(`_${e.type}`)!
+    let owner = el.owner
+    if (owner) {
+        if (typeof owner[name] !== "function") return console.warn(`No action ${name} for`, el)
+        owner[name](e, el)
+        owner.$update?.()
+        return
+    }
     for (let root = el.closest("[data-root]"); root; root = root.parentElement?.closest("[data-root]") ?? null) {
         let app = root.app
         if (typeof app?.[name] !== "function") continue
@@ -110,6 +121,7 @@ export function getXElements(root: ParentNode) {
 // --- Bindings ---
 
 type Get = (this: any, item?: any, index?: number) => unknown
+// A component (a function that makes it) or a template and its spec.
 type Make = Get | { t: HTMLTemplateElement, b: Spec }
 
 interface BlockSpec {
@@ -117,11 +129,14 @@ interface BlockSpec {
 }
 
 // What a template's elements show, made once per template: [x name, what,
-// value], [x name, "child", make] or [x name, block]. The name "" is the root.
-// `what` is an attribute, a property (`value`, `checked`, `hidden`, ...),
-// "text" for an element's text, or "data" for a `{value}` that shares its
-// element with other content.
-export type Spec = ([string, string, Get] | [string, BlockSpec])[]
+// value], [x name, "child", make], [x name, "slot", get], [x name, "owner"]
+// or [x name, block]. The name "" is the root. `what` is an attribute, a
+// property (`value`, `checked`, `hidden`, ...), "text" for an element's text,
+// or "data" for a `{value}` that shares its element with other content. A
+// "slot" is where the content given to the component goes, and an "owner" an
+// element of that content with a handler, which calls the component that
+// wrote the content.
+export type Spec = ([string, string, Get] | [string, "owner"] | [string, BlockSpec])[]
 
 let unset = {}
 
@@ -130,12 +145,23 @@ export class Bound {
     nodes: any[] = []
     last: unknown[] = []
 
-    constructor(readonly c: Component<any>, root: Element, x: Record<string, any>, readonly spec: Spec, item?: unknown, index?: number) {
+    constructor(readonly c: Component<any>, root: Element | null, x: Record<string, any>, readonly spec: Spec, item?: unknown, index?: number) {
         for (let entry of spec) {
             let el = entry[0] ? x[entry[0]] : root
-            if (entry.length === 2) this.nodes.push(entry[1].create(c, swap(el, document.createComment(""))))
+            if (entry[1] === "owner") {
+                el.owner = c
+                this.nodes.push(el)
+            } else if (entry[1] === "slot") {
+                let content = entry[2].call(c) as Content | undefined
+                content ? el.replaceWith(content.nodes) : el.remove()
+                this.nodes.push(null)
+            } else if (entry.length === 2) this.nodes.push(entry[1].create(c, swap(el, document.createComment(""))))
             else if (entry[1] === "data") this.nodes.push(swap(el, document.createTextNode("")))
-            else if (entry[1] === "child") this.nodes.push(swap(el, entry[2].call(c, item, index) as Element))
+            else if (entry[1] === "child") {
+                let child = entry[2].call(c, item, index) as Component<any>
+                swap(el, child.render())
+                this.nodes.push(contentOf(child))
+            }
             else this.nodes.push(el)
             this.last.push(unset)
         }
@@ -145,17 +171,45 @@ export class Bound {
         let { c, spec, nodes, last } = this
         for (let i = 0; i < spec.length; i++) {
             let entry = spec[i]
+            if (entry[1] === "owner" || entry[1] === "slot") continue
             if (entry.length === 2) {
                 nodes[i].update(item, index)
                 continue
             }
-            if (entry[1] === "child") continue
+            if (entry[1] === "child") {
+                nodes[i]?.update(item, index)
+                continue
+            }
             let value = entry[2].call(c, item, index)
             if (value === last[i]) continue
             last[i] = value
             set(nodes[i], entry[1], value)
         }
     }
+}
+
+// The markup between a component's tags, made by the component that wrote it,
+// with that component's bindings and handlers: the child shows it at
+// `{this.props.children}`, and the writer updates it.
+export class Content {
+    nodes: DocumentFragment
+    bound: Bound
+
+    constructor(owner: Component<any>, t: HTMLTemplateElement, spec: Spec, item?: unknown, index?: number) {
+        this.nodes = document.importNode(t.content, true)
+        this.bound = new Bound(owner, null, getXElements(this.nodes), spec, item, index)
+        this.bound.update(item, index)
+    }
+
+    update(item?: unknown, index?: number) {
+        this.bound.update(item, index)
+    }
+}
+
+// The content given to a component, if any.
+export function contentOf(c: Component<any>) {
+    let content = (c.props as any)?.children
+    return content instanceof Content ? content : undefined
 }
 
 // Puts `node` in place of a placeholder <template>.
@@ -187,11 +241,14 @@ function set(node: Node, what: string, value: unknown) {
 
 interface Made {
     root: Element
-    bound?: Bound
+    bound?: Bound | Content
 }
 
 function build(c: Component<any>, make: Make, item?: unknown, index?: number): Made {
-    if (typeof make === "function") return { root: make.call(c, item, index) as Element }
+    if (typeof make === "function") {
+        let child = make.call(c, item, index) as Component<any>
+        return { root: child.render(), bound: contentOf(child) }
+    }
     let [root, x] = clone(make.t)
     let bound = new Bound(c, root, x, make.b, item, index)
     bound.update(item, index)
@@ -201,16 +258,19 @@ function build(c: Component<any>, make: Make, item?: unknown, index?: number): M
 // Calls `$mount` on the components in `root` (once), now that it's in the page.
 export function mounted(root: Element) {
     for (let el of [root, ...root.querySelectorAll("[data-root]")]) {
-        let app = el.app
-        let mount = app?.$mount
-        if (typeof mount !== "function") continue
-        app.$mount = null
-        mount.call(app)
+        for (let app = el.app; app; app = app.$outer) {
+            let mount = app.$mount
+            if (typeof mount !== "function") continue
+            app.$mount = null
+            mount.call(app)
+        }
     }
 }
 
 function remove(made: Made) {
-    for (let el of [made.root, ...made.root.querySelectorAll("[data-root]")]) el.app?.$destroy?.()
+    for (let el of [made.root, ...made.root.querySelectorAll("[data-root]")]) {
+        for (let app = el.app; app; app = app.$outer) app.$destroy?.()
+    }
     made.root.remove()
 }
 

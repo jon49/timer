@@ -58,7 +58,7 @@ saved timers. `./tasks/measure.sh` builds everything and prints this table.
 | malinajs | 18.0 / 7.4 / 6.5 | 512 | 98 | 14 | 0.86 / 1.71 | 4882 / 36071 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.18}$ |
 | compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 94 | 10 | 0.76 / 1.61 | 2836 / 35481 | 360 | 0.49 |
 | tsx-action | 14.5 / 5.7 / 5.0 | 490 | 94 | 10 | 0.77 / 1.62 | 2927 / $\color{#2da44e}\mathbf{33697}$ | 360 | 0.42 |
-| tsx-class | 16.9 / 6.1 / 5.3 | 509 | 98 | 9 | 0.74 / 1.59 | 1181 / $\color{#2da44e}\mathbf{33697}$ | 360 | 0.34 |
+| tsx-class | 16.9 / 6.1 / 5.3 | 513 | 98 | 9 | 0.74 / 1.59 | 1181 / $\color{#2da44e}\mathbf{33697}$ | 360 | 0.34 |
 | _action | 14.2 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 641 | 95 | $\color{#2da44e}\mathbf{8}$ | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 798 / 36169 | 379 | 0.41 |
 | data-action | 14.4 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 642 | $\color{#2da44e}\mathbf{92}$ | 9 | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 795 / 36167 | 379 | 0.34 |
 | stage-left | 15.8 / 5.9 / 5.1 | 568 | 102 | 9 | 0.77 / 1.62 | 2005 / 36830 | 401 | 0.32 |
