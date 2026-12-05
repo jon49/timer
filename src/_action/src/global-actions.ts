@@ -1,7 +1,8 @@
 import { timerStore } from "./shared/data-store.js"
 import { downloadData, uploadData } from "./shared/data-transfer.js"
 import { soundOptions } from "./shared/sounds.js"
-import { cloneDialog, getXElements, showDialog } from "./shared/utils.js"
+import { cloneDialog } from "./page.js"
+import { getXElements, showDialog } from "./shared/utils.js"
 import { Timer } from "./Timer.js"
 
 let w = window

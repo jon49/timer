@@ -3,6 +3,7 @@
 // through a proxy: `$.name` reads or writes an input's value or an element's
 // text, `$.$name` is the element. A `data-action` attribute names the method
 // a click or change on that element calls.
+import "./page"
 import { formatClock, getAlarm, playAlarm } from "./shared/alarm"
 import { timerStore } from "./shared/data-store"
 import { downloadData, uploadData } from "./shared/data-transfer"

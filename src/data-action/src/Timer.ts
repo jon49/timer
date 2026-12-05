@@ -3,9 +3,9 @@ import { timerStore } from "./shared/data-store.js"
 import { soundOptions } from "./shared/sounds.js"
 import { tickCoordinator } from "./shared/tick-coordinator.js"
 import type { TimerData } from "./shared/types.js"
-import { cloneDialog, formatTime, getXElements, showDialog, type TimerState } from "./shared/utils.js"
+import { cloneDialog, timerTemplate, timers } from "./page.js"
+import { formatTime, getXElements, showDialog, type TimerState } from "./shared/utils.js"
 
-let w = window
 let limits = { hours: 23, minutes: 59, seconds: 59 }
 
 let soundRadiosHTML = [["default", "Default"], ...soundOptions].map(([value, text]) =>
@@ -24,7 +24,7 @@ export class Timer {
   stopAudio = () => { }
 
   constructor(timer: TimerData) {
-    let root = (w.timerTemplate.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement
+    let root = (timerTemplate.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement
     let $ = this.$ = getXElements<TimerElements>(root)
     this.id = timer.id
 
@@ -43,7 +43,7 @@ export class Timer {
     this.root = root
     root.app = this
     this.showTime()
-    w.timers.append(root)
+    timers.append(root)
   }
 
   get timer() {

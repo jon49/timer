@@ -2,6 +2,7 @@
 // to reach with getNodes(), and `#attr=key` (or `#text=key`) is set from
 // `key` on update(). A `data-action` attribute names the method a click or
 // change on that element calls.
+import "./page"
 import html from "./stage-left.js"
 import { formatClock, getAlarm, playAlarm } from "./shared/alarm"
 import { timerStore } from "./shared/data-store"

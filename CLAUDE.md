@@ -22,6 +22,8 @@ This repo holds **multiple independent implementations of the same multi-timer w
 
 `src/html-tag-timer` is the **primary, actively maintained** implementation (html-template-tag + `@jon49/web` actions + TypeScript + Vite) and is what gets deployed to the main site path. Default work here unless told otherwise. `van-timer` used to be the main site; it's now one of the others, at `/van/`.
 
+Every `index.html` has an empty `<body>` and its module script in `<head>`: each implementation draws the header, `<main>` and footer from its script (where the markup would otherwise sit in the page, from a `src/page.ts` that `main.ts` imports first), so that startup times compare the same work. Vite doesn't add the base path to URLs inside JS, so images there are relative (`images/timer.svg`).
+
 Shared, framework-agnostic assets (sounds, CSS, images, `manifest.json`) live in the top-level `static/` directory — not inside any implementation. Vite serves it via `publicDir: '../../static'`, so asset URLs are root-relative (e.g. `/media/forest.wav`, `/css/main.css`).
 
 ## Commands

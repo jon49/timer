@@ -51,12 +51,6 @@ export function getXElements<T>(fragment: Element) {
     return new Proxy(o, elHandler) as T
 }
 
-// A copy of the dialog with this id from <template id="dialogTemplates">.
-export function cloneDialog(id: string) {
-    let templates = document.getElementById("dialogTemplates") as HTMLTemplateElement
-    return templates.content.getElementById(id)!.cloneNode(true) as HTMLDialogElement
-}
-
 // Shows a cloned dialog as a modal, with `app` handling its actions. Clicking
 // the backdrop (outside the [data-box] content) closes it; closing removes it.
 export function showDialog(dialog: HTMLDialogElement, app: object) {

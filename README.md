@@ -41,28 +41,28 @@ store, alarm, ticker and download/upload), so each one stands alone.
 
 ## Comparison
 
-Measured 2026-12-03 with Chromium 145 on an Intel Core i5-1235U laptop, with 20
+Measured 2026-12-05 with Chromium 145 on an Intel Core i5-1235U laptop, with 20
 saved timers. `./tasks/measure.sh` builds everything and prints this table.
 
 | Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add 20 timers, ms | JS heap idle / running, MB | Heap per timer, JS / DOM, bytes | DOM elements | Script time while running, ms/s |
 |---|---|---|---|---|---|---|---|---|
-| van-timer | $\color{#2da44e}\mathbf{13.9}$ / 5.8 / 5.1 | 616 | 53 | 19 | 0.86 / 1.72 | 5227 / 36528 | $\color{#2da44e}\mathbf{359}$ | 0.49 |
-| react-timer | 230.3 / 72.2 / 62.3 | 577 | 116 | 60 | 1.48 / 2.74 | 9545 / 35942 | $\color{#2da44e}\mathbf{359}$ | 2.23 |
-| react-imperative-timer | 193.6 / 61.6 / 53.0 | 582 | 105 | 61 | 1.42 / 2.66 | 8823 / 36358 | $\color{#2da44e}\mathbf{359}$ | 2.40 |
-| svelte-timer | 68.3 / 26.1 / 23.4 | 547 | 68 | 32 | 1.25 / 2.18 | 11499 / 34524 | $\color{#2da44e}\mathbf{359}$ | 1.11 |
-| solid-timer | 56.8 / 21.9 / 19.8 | 594 | 58 | 21 | 1.06 / 1.96 | 6958 / 34273 | $\color{#2da44e}\mathbf{359}$ | 0.61 |
-| angular-timer | 133.8 / 44.3 / 39.7 | 576 | 85 | 163 | 1.74 / 2.73 | 11855 / 36805 | 361 | 0.77 |
-| morph-timer | 25.2 / 9.2 / 8.1 | 784 | 48 | 126 | 0.75 / 1.80 | 538 / 36527 | 361 | 0.32 |
-| morph-scoped-timer | 25.7 / 9.3 / 8.3 | 805 | 53 | 14 | 0.75 / 1.77 | 547 / 36533 | 362 | 0.30 |
-| html-tag-timer | 15.3 / 6.0 / 5.2 | 804 | 44 | 11 | $\color{#2da44e}\mathbf{0.66}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 36813 | 361 | 0.34 |
-| malinajs | 18.0 / 7.4 / 6.5 | 530 | 41 | 15 | 0.85 / 1.71 | 4882 / 36077 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.21}$ |
-| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{497}$ | 43 | 10 | 0.75 / 1.61 | 2836 / 35481 | 360 | 0.44 |
-| tsx-action | 14.5 / 5.7 / 5.0 | 507 | 41 | 11 | 0.76 / 1.62 | 2927 / $\color{#2da44e}\mathbf{33695}$ | 360 | 0.32 |
-| tsx-class | 16.9 / 6.1 / 5.3 | 526 | $\color{#2da44e}\mathbf{40}$ | $\color{#2da44e}\mathbf{9}$ | 0.74 / 1.60 | 1182 / 33697 | 360 | 0.44 |
-| _action | 14.5 / 5.4 / 4.6 | 659 | 62 | $\color{#2da44e}\mathbf{9}$ | 0.69 / $\color{#2da44e}\mathbf{1.54}$ | 794 / 36174 | 381 | 0.37 |
-| data-action | 14.7 / 5.4 / 4.6 | 657 | 51 | $\color{#2da44e}\mathbf{9}$ | 0.69 / $\color{#2da44e}\mathbf{1.54}$ | 791 / 36172 | 381 | 0.31 |
-| stage-left | 15.7 / 5.9 / 5.1 | 766 | 57 | $\color{#2da44e}\mathbf{9}$ | 0.77 / 1.62 | 2001 / 36825 | 401 | 0.36 |
-| vanilla | 14.1 / $\color{#2da44e}\mathbf{5.3}$ / $\color{#2da44e}\mathbf{4.5}$ | 629 | 42 | $\color{#2da44e}\mathbf{9}$ | 0.68 / $\color{#2da44e}\mathbf{1.54}$ | 729 / 37378 | 400 | 0.39 |
+| van-timer | $\color{#2da44e}\mathbf{13.9}$ / 5.8 / 5.1 | 616 | 105 | 15 | 0.85 / 1.70 | 5227 / 36525 | $\color{#2da44e}\mathbf{359}$ | 0.47 |
+| react-timer | 230.3 / 72.2 / 62.3 | 577 | 167 | 71 | 1.49 / 2.75 | 9546 / 35942 | $\color{#2da44e}\mathbf{359}$ | 1.97 |
+| react-imperative-timer | 193.6 / 61.6 / 53.0 | 582 | 160 | 55 | 1.42 / 2.65 | 8822 / 36359 | $\color{#2da44e}\mathbf{359}$ | 1.94 |
+| svelte-timer | 68.3 / 26.1 / 23.4 | 547 | 123 | 32 | 1.26 / 2.18 | 11501 / 34526 | $\color{#2da44e}\mathbf{359}$ | 1.05 |
+| solid-timer | 56.8 / 21.9 / 19.8 | 594 | 108 | 22 | 1.07 / 1.96 | 6958 / 34275 | $\color{#2da44e}\mathbf{359}$ | 0.58 |
+| angular-timer | 133.8 / 44.3 / 39.7 | 576 | 143 | 141 | 1.75 / 2.74 | 11855 / 36807 | 361 | 0.88 |
+| morph-timer | 25.2 / 9.2 / 8.1 | 788 | 101 | 122 | 0.75 / 1.81 | 538 / 36536 | 361 | 0.29 |
+| morph-scoped-timer | 25.7 / 9.3 / 8.3 | 809 | 100 | 13 | 0.76 / 1.77 | 547 / 36537 | 362 | 0.23 |
+| html-tag-timer | 15.4 / 6.0 / 5.2 | 808 | 95 | 12 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 36819 | 361 | 0.31 |
+| malinajs | 18.0 / 7.4 / 6.5 | 530 | 99 | 15 | 0.86 / 1.71 | 4883 / 36072 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.21}$ |
+| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{497}$ | 95 | 10 | 0.76 / 1.61 | 2836 / 35481 | 360 | 0.39 |
+| tsx-action | 14.5 / 5.7 / 5.0 | 507 | 96 | $\color{#2da44e}\mathbf{9}$ | 0.77 / 1.62 | 2927 / $\color{#2da44e}\mathbf{33696}$ | 360 | 0.39 |
+| tsx-class | 16.9 / 6.1 / 5.3 | 526 | $\color{#2da44e}\mathbf{92}$ | 10 | 0.74 / 1.59 | 1181 / 33701 | 360 | 0.41 |
+| _action | 14.2 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 668 | $\color{#2da44e}\mathbf{92}$ | $\color{#2da44e}\mathbf{9}$ | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 798 / 36170 | 379 | 0.26 |
+| data-action | 14.4 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 666 | 95 | $\color{#2da44e}\mathbf{9}$ | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 795 / 36165 | 379 | 0.31 |
+| stage-left | 15.8 / 5.9 / 5.1 | 769 | 100 | $\color{#2da44e}\mathbf{9}$ | 0.77 / 1.62 | 2003 / 36829 | 401 | 0.30 |
+| vanilla | 14.1 / $\color{#2da44e}\mathbf{5.3}$ / $\color{#2da44e}\mathbf{4.5}$ | 632 | 95 | $\color{#2da44e}\mathbf{9}$ | 0.69 / $\color{#2da44e}\mathbf{1.54}$ | 729 / 37371 | 400 | 0.38 |
 
 Lower is better in every column, and the best in each is in bold green.
 
@@ -73,9 +73,12 @@ What each column measures:
   and brotli 11.
 - **Source lines**: non-blank lines of the app's own code and `index.html`. About
   200 of them are the shared modules every implementation copies.
-- **Startup**: from navigation until all 20 timers are on the page, with the CPU
-  slowed 4× to stand in for a phone. Median of 7 runs. Runs vary by about
-  ±20 ms, so smaller differences are noise.
+- **Startup**: from navigation until the browser has drawn all 20 timers (the
+  end of the frame's style, layout and paint), with the CPU slowed 4× to stand
+  in for a phone. Median of 7 runs. Every page starts from the same empty
+  `<body>` and draws its header and footer from its script, so each one does
+  the same work before its first frame. Runs vary by about ±10 ms, so smaller
+  differences are noise.
 - **Add 20 timers**: clicking Add Timer 20 times on an empty page, waiting for
   each new timer to appear. CPU slowed 4×, median of 3 runs.
 - **JS heap**: used heap after garbage collection, first with all timers
@@ -99,25 +102,31 @@ What stands out:
   react-timer keeps the saved data in one reducer, uses controlled inputs, and
   counts down, rings and moves the focus in effects. react-imperative-timer
   goes around React for the same things. They come to about the same lines
-  (577 against 582), add timers about as fast (60 ms against 61) and use the same
-  heap. react-timer's extra 9 KB is React itself: `useEffectEvent` needs React
-  19.2 or later, and 19.3 is that much bigger than the 19.0 the other one is on.
+  (577 against 582), add timers in about the same time (71 ms against 55, within
+  that column's noise) and use the same heap. react-timer's extra 9 KB is React
+  itself: `useEffectEvent` needs React 19.2 or later, and 19.3 is that much
+  bigger than the 19.0 the other one is on.
 - **Angular sits between Solid and React.** It's written the way Angular's
   docs teach now: signals, `model()` two-way bindings and effects, with no
   zone.js. That's 576 lines, about React's. It loads 39.7 KB brotli, twice
-  Solid's and three quarters of React's, and starts in 85 ms, against Solid's
-  58 and React's 116. It keeps the most per timer, 11.9 KB of JS, about
-  Svelte's. It's the slowest to add 20 timers (163 ms), but most of that is
+  Solid's and three quarters of React's, and starts in 143 ms, against Solid's
+  108 and React's 167. It keeps the most per timer, 11.9 KB of JS, about
+  Svelte's. It's the slowest to add 20 timers (141 ms), but most of that is
   waiting: without zone.js, Angular renders a change on the next animation
   frame or timer task, not in the click, so each new card waits for one. Its
   script time for the 20 adds is about 55 ms, the same as React's.
+- **Startup is mostly the browser's own work.** Everything but Svelte,
+  Angular and React draws its 20 timers in 92–108 ms. About half of that is the
+  frame's style, layout and paint, which every page pays alike, so the
+  scripts differ by only a few milliseconds. Svelte takes 123 ms, Angular 143
+  and React 160–167.
 - **The dependency-free versions are the smallest and lightest**, but not by
   much. VanJS and Malina.js are within 1–2 KB of them, with about the same heap.
 - **Re-rendering everything has a cost, and scoping the render removes it.**
   morph-timer starts about as fast as any of them, but each new timer re-renders
-  and morphs every timer, so adding 20 takes over twice as long as React
-  (126 ms against 60 ms). morph-scoped-timer renders only the new card, and
-  adds them about 9× faster (14 ms). It costs 21 lines of code and
+  and morphs every timer, so adding 20 takes 1.7 times as long as React
+  (122 ms against 71 ms). morph-scoped-timer renders only the new card, and
+  adds them about 9× faster (13 ms). It costs 21 lines of code and
   0.1 KB. Both change the same DOM
   nodes, because idiomorph leaves unchanged nodes alone. The time goes to
   rendering the HTML and diffing it.
@@ -127,7 +136,7 @@ What stands out:
   `id`. A start, stop or ring changes only the clock button, so that's all it
   replaces. Without idiomorph or the streaming templates, it's 5.2 KB brotli
   against 8.1, about the size of the hand-written ones, and it adds 20 timers
-  about as fast as they do (11 ms against 9). It stays on html-template-tag 4.0.1: from 4.1 on, the
+  about as fast as they do (12 ms against 9). It stays on html-template-tag 4.0.1: from 4.1 on, the
   tag checks the HTML so far against 444 attribute names for every value it
   fills in. That costs about 1 ms per card with the CPU slowed 4×, and tripled
   the time to add 20 timers (34 ms).
@@ -146,7 +155,7 @@ What stands out:
   compiled-action, from `.tsx` components that TypeScript checks: a misspelled
   attribute, a prop of the wrong type, or a `ref` on the wrong kind of element
   fails `tsc`. It's 507 lines against 497, and the same size and speed (5.0 KB
-  brotli, 11 ms to add 20 timers). In place of `{#if}` and `{#each}`, it
+  brotli, 9 ms to add 20 timers). In place of `{#if}` and `{#each}`, it
   compiles `{open && <X/>}` and `{list.map(x => <X/>)}`.
 - **Closures cost memory; classes don't.** compiled-action and tsx-action make
   each component a function, so every timer gets its own copy of every function
@@ -174,14 +183,16 @@ What stands out:
 - **Dialogs that wait in the page add up.** _action and data-action used to keep
   each timer's settings dialog (12 sound choices) and the all-timers dialog in
   the page, 1,048 elements in all. Now, like the others, they create a dialog
-  when it opens. That brings them to 378, and adding timers got about a third
-  faster. VanJS kept two empty `<div>`s for each place a dialog goes (419); it
-  now has 359, like most of the others. What's left comes from the approach:
-  the custom-element versions wrap each card in an `<x-timer>`, and a few pages
-  have a `<template>` or two. None keeps an `<audio>` element: they all play the
+  when it opens, and their card and dialog `<template>`s are made in their
+  script rather than kept in the page. That brings them to 379, and adding
+  timers got about a third faster. VanJS kept two empty `<div>`s for each place
+  a dialog goes (419); it now has 359, like most of the others. What's left
+  comes from the approach: the hand-written versions put each card's time in a
+  `<span>` of its own, and the custom-element ones also wrap each card in an
+  `<x-timer>`. None keeps an `<audio>` element: they all play the
   alarm with `new Audio()`.
 - **A running timer costs next to nothing anywhere.** Every implementation shares
-  one ticker and updates only the time's text, so 20 running timers take 2.8 ms
+  one ticker and updates only the time's text, so 20 running timers take 2 ms
   or less of script time a second. The cheapest write the new time into the time's
   existing text node. VanJS replaces that node every second, and
   React, Svelte and Solid do more bookkeeping per update. This column is noisy:

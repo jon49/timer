@@ -81,15 +81,27 @@ function sourceLines(dir) {
     return lines
 }
 
-// Resolves once `count` timers are on the page; records the time in __ready.
+// Once `count` timers are on the page, waits for the frame that draws them:
+// the requestAnimationFrame callback runs at its start, and a task posted from
+// there runs once its style, layout and paint are done. Records that time in
+// __ready and logs READY. Timing the paint, not just the DOM, counts the work
+// each page's DOM costs the browser. Every index.html has an empty <body>, so
+// no page gets a paint in before its script runs.
+const READY = "timers painted"
 function readyScript(count) {
     return `
         window.__ready = null
         new MutationObserver((_, o) => {
-            if (window.__ready == null && Math.max(document.querySelectorAll("main article:not(article article)").length, document.querySelectorAll("x-timer").length) >= ${count}) {
-                window.__ready = performance.now()
-                o.disconnect()
-            }
+            if (Math.max(document.querySelectorAll("main article:not(article article)").length, document.querySelectorAll("x-timer").length) < ${count}) return
+            o.disconnect()
+            requestAnimationFrame(() => {
+                let c = new MessageChannel()
+                c.port1.onmessage = () => {
+                    window.__ready = performance.now()
+                    console.debug(${JSON.stringify(READY)})
+                }
+                c.port2.postMessage(0)
+            })
         }).observe(document, { childList: true, subtree: true })`
 }
 
@@ -180,13 +192,17 @@ async function measure(browser, [name, path, dir, framework, deps]) {
     step(`heap per timer: JS ${Math.round(heapPerTimer.js)} bytes, DOM ${Math.round(heapPerTimer.dom)}`)
 
     step("memory and running CPU done")
-    // Startup: navigation to all timers on screen, CPU slowed down.
+    // Startup: navigation to all timers painted, CPU slowed down. It waits for
+    // the page's console message rather than with waitForFunction, which runs
+    // Playwright's own script in the page (18 ms at this slowdown) and can land
+    // between the paint and the time being taken.
     let startups = []
     for (let i = 0; i < STARTUP_RUNS; i++) {
         let { context, page } = await newPage(browser, { data: seed, slowdown: CPU_SLOWDOWN })
         await page.addInitScript(readyScript(TIMERS))
+        let painted = page.waitForEvent("console", { predicate: m => m.text() === READY, timeout: 15_000 })
         await page.goto(base + path)
-        await page.waitForFunction(() => window.__ready != null, null, { timeout: 15_000 }).catch(async e => { throw new Error(`${name} never showed ${TIMERS} timers: ${await page.evaluate(() => JSON.stringify({ articles: document.querySelectorAll("main article:not(article article)").length, xTimers: document.querySelectorAll("x-timer").length, ready: window.__ready }))}`) })
+        await painted.catch(async e => { throw new Error(`${name} never showed ${TIMERS} timers: ${await page.evaluate(() => JSON.stringify({ articles: document.querySelectorAll("main article:not(article article)").length, xTimers: document.querySelectorAll("x-timer").length, ready: window.__ready }))}`) })
         startups.push(await page.evaluate(() => window.__ready))
         await context.close()
     }

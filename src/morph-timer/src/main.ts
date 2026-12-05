@@ -1,3 +1,4 @@
+import "./page"
 import "./lib/app-actions.ts"
 import "./lib/_action.lifecycle.ts"
 import "./timer-navigation"
