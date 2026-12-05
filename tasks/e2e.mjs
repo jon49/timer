@@ -44,6 +44,7 @@ export let apps = [
     ["tsx-action", "/tsx-action/"],
     ["tsx-class", "/tsx-class/"],
     ["tsx-signal", "/tsx-signal/"],
+    ["tsx-closure", "/tsx-closure/"],
 ]
 
 // Uncaught errors on any page of the check running now; any fails it.

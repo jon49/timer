@@ -1,0 +1,20 @@
+{
+  "name": "tsx-closure-timer",
+  "version": "1.0.0",
+  "description": "Timer implementation written as typed .tsx function components, whose functions the compiler lifts out to module level as (context) => (...args) => closures",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "vite",
+    "build": "tsc --noEmit && vite build --emptyOutDir --outDir ../../dist/tsx-closure --base /tsx-closure/",
+    "check": "tsc --noEmit",
+    "show": "node compiler/print.js"
+  },
+  "author": "Jon Nyman",
+  "license": "ISC",
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^8.3.8",
+    "vite-plugin-compression2": "^2.5.4"
+  }
+}

@@ -28,6 +28,7 @@ let apps = [
     ["tsx-action", "/tsx-action/", "src/tsx-action", "Typed .tsx compiled to `_action` templates", "none (own compiler)"],
     ["tsx-class", "/tsx-class/", "src/tsx-class", "Typed .tsx classes compiled to `_action` templates", "none (own compiler)"],
     ["tsx-signal", "/tsx-signal/", "src/tsx-signal", "Typed .tsx classes with signals compiled to `_action` templates", "none (own compiler)"],
+    ["tsx-closure", "/tsx-closure/", "src/tsx-closure", "Typed .tsx functions lifted into `(context) => ...` closures, compiled to `_action` templates", "none (own compiler)"],
     ["_action", "/_action/", "src/_action", "`_action` attributes", "none"],
     ["data-action", "/data-action/", "src/data-action", "`data-action` attributes", "none"],
     ["stage-left", "/stage-left/", "src/stage-left", "stage-left templates + custom elements", "none"],
@@ -35,6 +36,8 @@ let apps = [
 ]
 
 let TIMERS = 20
+// Adding timers: how many Add Timer clicks, from an empty page.
+let ADD_TIMERS = 100
 let STARTUP_RUNS = 7
 let CPU_SLOWDOWN = 4
 // Heap per timer: the idle heap with this many saved timers, less with none.
@@ -254,7 +257,7 @@ async function measure(browser, [name, path, dir, framework, deps]) {
                 await shown(i)
             }
             return performance.now() - t0
-        }, TIMERS))
+        }, ADD_TIMERS))
         await context.close()
     }
 
@@ -307,7 +310,7 @@ let columns = [
 let cells = results.map(r => columns.map(column => column(r)))
 let mark = v => `$\\color{#2da44e}\\mathbf{${v}}$`
 let best = columns.map((_, i) => cells[0][i].map((_, j) => Math.min(...cells.map(row => +row[i][j]))))
-console.log("| Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add 20 timers, ms | JS heap idle / running, MB | Heap per timer, JS / DOM, bytes | DOM elements | Script time while running, ms/s |")
+console.log(`| Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add ${ADD_TIMERS} timers, ms | JS heap idle / running, MB | Heap per timer, JS / DOM, bytes | DOM elements | Script time while running, ms/s |`)
 console.log("|---|---|---|---|---|---|---|---|---|")
 results.forEach((r, k) => {
     let row = cells[k].map((values, i) => values.map((v, j) => +v === best[i][j] ? mark(v) : v).join(" / "))
