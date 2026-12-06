@@ -2,13 +2,20 @@
 // are cloned from. They're made here, not in index.html, so that every
 // implementation starts from the same empty <body>.
 
+// The markup without the whitespace between its tags (where it breaks the
+// line), which would otherwise be text nodes the browser keeps: 17 in each
+// card. A space on the line, as after the time's pencil, stays.
+function compact(html: string) {
+  return html.replace(/>\s*\n\s*</g, "><").trim()
+}
+
 function template(html: string) {
   let t = document.createElement("template")
-  t.innerHTML = html
+  t.innerHTML = compact(html)
   return t
 }
 
-document.body.insertAdjacentHTML("afterbegin", `
+document.body.insertAdjacentHTML("afterbegin", compact(`
   <header>
     <nav>
       <ul>
@@ -40,7 +47,7 @@ document.body.insertAdjacentHTML("afterbegin", `
     <br>
     <small>Created with <a href="https://www.freesoundeffects.com/">Sounds</a>.</small>
   </footer>
-`)
+`))
 
 export let timers = document.getElementById("timers") as HTMLElement
 
@@ -52,11 +59,11 @@ export let timerTemplate = template(`
       <button _click="deleteTimer" class="plain" aria-label="Delete timer">❌</button>
     </header>
     <button x="timeButton" _click="editTime" class="plain time" title="Edit time"
-      ><span aria-hidden="true">&#9998;</span> <span x="time"></span></button>
-    <fieldset x="timeEntry" class="nc-join time-entry">
-      <input x="hours" _change="saveTime" name="hours" type="number" placeholder="h">
-      <input x="minutes" _change="saveTime" name="minutes" type="number" placeholder="m">
-      <input x="seconds" _change="saveTime" name="seconds" type="number" placeholder="s">
+      ><span aria-hidden="true">&#9998; </span>00:00:00</button>
+    <fieldset x="timeEntry" _focusin="startEditing" _focusout="stopEditing" class="nc-join time-entry">
+      <input _change="saveTime" name="hours" type="number" placeholder="h">
+      <input _change="saveTime" name="minutes" type="number" placeholder="m">
+      <input _change="saveTime" name="seconds" type="number" placeholder="s">
     </fieldset>
     <div class="flex justify-between">
       <div class="flex">

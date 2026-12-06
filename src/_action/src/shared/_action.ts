@@ -1,4 +1,4 @@
-for (let event of ["click", "change"]) {
+for (let event of ["click", "change", "focusin", "focusout"]) {
   document.addEventListener(event, e => {
     let target = e.target
     let action = findAttr(target, event)

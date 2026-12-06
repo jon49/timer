@@ -13,14 +13,14 @@ let checkboxesHTML = alarmSounds.map(([value, text]) =>
 
 function openAppSettings() {
   let dialog = cloneDialog("appSettings")
-  let $ = getXElements<{ $allowedSounds: HTMLFormElement, toggle: string }>(dialog)
-  $.$allowedSounds.insertAdjacentHTML("beforeend", checkboxesHTML)
-  let checkboxes = Array.from($.$allowedSounds.querySelectorAll<HTMLInputElement>("input[type=checkbox]"))
+  let $ = getXElements<{ allowedSounds: HTMLFormElement, toggle: HTMLButtonElement }>(dialog)
+  $.allowedSounds.insertAdjacentHTML("beforeend", checkboxesHTML)
+  let checkboxes = Array.from($.allowedSounds.querySelectorAll<HTMLInputElement>("input[type=checkbox]"))
 
   let show = () => {
     let allowed = timerStore.data.allowedSounds
     for (let input of checkboxes) input.checked = allowed.includes(input.value)
-    $.toggle = allowed.length === alarmSounds.length ? "Deselect All" : "Select All"
+    $.toggle.textContent = allowed.length === alarmSounds.length ? "Deselect All" : "Select All"
   }
   show()
 

@@ -8,38 +8,46 @@ import { formatTime, getXElements, showDialog, type TimerState } from "./shared/
 
 let limits = { hours: 23, minutes: 59, seconds: 59 }
 
+// What stopAudio is when there's nothing to stop: one function for every timer.
+let noop = () => { }
+
 let soundRadiosHTML = [["default", "Default"], ...soundOptions].map(([value, text]) =>
   `<label><input type="radio" name="sound" value="${value}">${text}</label>`).join("")
 
 export class Timer {
   id: number
   root: HTMLElement
-  $: TimerElements
+  // Only the elements it changes after it's made. The time is the text after
+  // the pencil, which it rewrites in place.
+  time: Text
+  timeButton: HTMLButtonElement
+  timeEntry: HTMLFieldSetElement
+  clock: HTMLButtonElement
+  restart: HTMLButtonElement
   state: TimerState = "stopped"
   editing = false
   startedAt = 0
   totalTime = 0
   clockTimeoutId = 0
   alarmTimeoutId = 0
-  stopAudio = () => { }
+  stopAudio = noop
 
   constructor(timer: TimerData) {
     let root = (timerTemplate.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement
-    let $ = this.$ = getXElements<TimerElements>(root)
+    let $ = getXElements<TimerElements>(root)
     this.id = timer.id
 
-    $.$title.id = `timerTitle${timer.id}`
-    $.$titleLabel.htmlFor = $.$title.id
-    $.title = timer.title
-    for (let name of ["hours", "minutes", "seconds"] as const) $[name] = formatTime(timer[name])
+    $.title.id = $.titleLabel.htmlFor = `timerTitle${timer.id}`
+    $.title.value = timer.title
+    for (let input of $.timeEntry.querySelectorAll("input")) {
+      input.value = formatTime(timer[input.name as keyof typeof limits])
+    }
 
-    $.$timeEntry.addEventListener("focusin", () => this.editing = true)
-    $.$timeEntry.addEventListener("focusout", e => {
-      if ($.$timeEntry.contains(e.relatedTarget as Node | null)) return
-      this.editing = false
-      this.showTime()
-    })
-
+    this.time = $.timeButton.lastChild as Text
+    this.timeButton = $.timeButton
+    this.timeEntry = $.timeEntry
+    this.clock = $.clock
+    this.restart = $.restart
     this.root = root
     root.app = this
     this.showTime()
@@ -54,8 +62,8 @@ export class Timer {
     timerStore.updateTimer({ ...this.timer, ...patch })
   }
 
-  saveTitle() {
-    this.update({ title: this.$.title })
+  saveTitle(e: Event) {
+    this.update({ title: (e.target as HTMLInputElement).value })
   }
 
   saveTime(e: Event) {
@@ -73,12 +81,11 @@ export class Timer {
   // The time's inputs show while it's being edited, and while it's zero (as a
   // new timer's is), since there's nothing to show then.
   showTime() {
-    let $ = this.$
     let total = timerStore.getTotalTime(this.id)
     let entry = this.editing || total === 0
-    $.time = this.timeText()
-    $.$timeButton.hidden = entry
-    $.$timeEntry.hidden = !entry
+    this.time.data = this.timeText()
+    this.timeButton.hidden = entry
+    this.timeEntry.hidden = !entry
   }
 
   // The countdown while running, 00:00:00 while ringing, else the set time.
@@ -90,15 +97,26 @@ export class Timer {
   editTime() {
     this.editing = true
     this.showTime()
-    this.$.$hours.focus()
+    this.timeEntry.querySelector("input")!.focus()
+  }
+
+  // The inputs stay while the focus is in them.
+  startEditing() {
+    this.editing = true
+  }
+
+  stopEditing(e: FocusEvent) {
+    if (this.timeEntry.contains(e.relatedTarget as Node | null)) return
+    this.editing = false
+    this.showTime()
   }
 
   openSettings() {
     let dialog = cloneDialog("timerSettings")
-    let { $sounds } = getXElements<{ $sounds: HTMLFieldSetElement }>(dialog)
-    $sounds.insertAdjacentHTML("beforeend", soundRadiosHTML)
+    let { sounds } = getXElements<{ sounds: HTMLFieldSetElement }>(dialog)
+    sounds.insertAdjacentHTML("beforeend", soundRadiosHTML)
     let sound = this.timer.sound ?? "default"
-    for (let radio of $sounds.querySelectorAll<HTMLInputElement>("input")) {
+    for (let radio of sounds.querySelectorAll<HTMLInputElement>("input")) {
       radio.checked = radio.value === sound
     }
     showDialog(dialog, this)
@@ -126,27 +144,25 @@ export class Timer {
   // Also restarts a running or ringing timer.
   start() {
     this.clear()
-    let $ = this.$
     this.state = "running"
     this.startedAt = Math.floor(Date.now() / 1e3)
     this.totalTime = timerStore.getTotalTime(this.id)
-    $.clock = "Stop"
+    this.clock.textContent = "Stop"
     this.showTime()
-    $.$clock.title = "Click to stop."
-    $.$clock.ariaLabel = "Click to stop."
-    $.$restart.hidden = false
+    this.clock.title = "Click to stop."
+    this.clock.ariaLabel = "Click to stop."
+    this.restart.hidden = false
     tickCoordinator.subscribe(this)
     this.clockTimeoutId = setTimeout(() => this.startAlarm(), this.totalTime * 1e3)
   }
 
   stop() {
     this.clear()
-    let $ = this.$
     this.state = "stopped"
-    $.clock = "Start"
-    $.$clock.title = "Click to stop."
-    $.$clock.ariaLabel = "Click to start."
-    $.$restart.hidden = true
+    this.clock.textContent = "Start"
+    this.clock.title = "Click to stop."
+    this.clock.ariaLabel = "Click to start."
+    this.restart.hidden = true
     this.showTime()
   }
 
@@ -155,47 +171,39 @@ export class Timer {
     clearTimeout(this.clockTimeoutId)
     clearTimeout(this.alarmTimeoutId)
     this.stopAudio()
-    this.stopAudio = () => { }
+    this.stopAudio = noop
   }
 
   startAlarm() {
     this.clear()
-    let $ = this.$
     this.state = "alarm"
-    $.clock = "Stop"
-    $.$clock.ariaLabel = "Click to start."
+    this.clock.textContent = "Stop"
+    this.clock.ariaLabel = "Click to start."
     // With the focus ring, even after a mouse click (a plain focus() has none
     // then). Blurred first, since focusing the button that already has the
     // focus (Start was clicked) changes nothing.
-    $.$clock.blur()
-    $.$clock.focus({ focusVisible: true })
+    this.clock.blur()
+    this.clock.focus({ focusVisible: true })
     this.showTime()
 
     let sound = getAlarm(this.timer.sound, timerStore.data.allowedSounds)
     if (!sound) return
-    $.$clock.title = sound.title
+    this.clock.title = sound.title
     this.stopAudio = playAlarm(new Audio(), sound)
     // Stop the alarm after 2 minutes.
     this.alarmTimeoutId = setTimeout(() => this.stop(), 12e4)
   }
 
   tick(now: number) {
-    this.$.time = formatClock(this.totalTime - (now - this.startedAt))
+    this.time.data = formatClock(this.totalTime - (now - this.startedAt))
   }
 }
 
 interface TimerElements {
-  title: string
-  $title: HTMLInputElement
-  $titleLabel: HTMLLabelElement
-  time: string
-  $timeButton: HTMLButtonElement
-  $timeEntry: HTMLFieldSetElement
-  hours: number | string
-  $hours: HTMLInputElement
-  minutes: number | string
-  seconds: number | string
-  clock: string
-  $clock: HTMLButtonElement
-  $restart: HTMLButtonElement
+  title: HTMLInputElement
+  titleLabel: HTMLLabelElement
+  timeButton: HTMLButtonElement
+  timeEntry: HTMLFieldSetElement
+  clock: HTMLButtonElement
+  restart: HTMLButtonElement
 }
