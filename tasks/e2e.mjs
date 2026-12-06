@@ -35,6 +35,7 @@ export let apps = [
     ["morph-timer", "/morph/"],
     ["morph-scoped-timer", "/morph-scoped/"],
     ["html-tag-timer", "/html-tag/"],
+    ["html-tag-async-timer", "/html-tag-async/"],
     ["_action", "/_action/"],
     ["data-action", "/data-action/"],
     ["stage-left", "/stage-left/"],

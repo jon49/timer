@@ -26,6 +26,8 @@ mkdir dist
 
 (cd src/html-tag-timer/ && npm run build) &
 
+(cd src/html-tag-async-timer/ && npm run build) &
+
 (cd src/malinajs/ && npm run build) &
 
 (cd src/compiled-action/ && npm run build) &

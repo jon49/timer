@@ -1,0 +1,23 @@
+{
+  "name": "html-tag-async-timer",
+  "version": "1.0.0",
+  "description": "html-tag-timer with html-template-tag-stream's async templates: renders only the clock or dialog that changed, with @jon49/web actions, and no morphing",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "vite",
+    "build": "tsc --noEmit && vite build --emptyOutDir --outDir ../../dist/html-tag-async --base /html-tag-async/",
+    "check": "tsc --noEmit",
+    "show": "node compiler/print.js"
+  },
+  "author": "Jon Nyman",
+  "license": "ISC",
+  "dependencies": {
+    "html-template-tag-stream": "file:../../../html-template-tag-async"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^8.3.8",
+    "vite-plugin-compression2": "^2.5.4"
+  }
+}

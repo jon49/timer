@@ -6,7 +6,7 @@ A timer page which allows multiple timers to run at the same time.
 
 ## Implementations
 
-The same app is written nineteen times, once per directory in `src/`, to compare
+The same app is written twenty-one times, once per directory in `src/`, to compare
 ways of building a front end. They look and behave the same. `./tasks/e2e.sh`
 runs one set of checks against every build to keep it that way: adding,
 editing and validating timers (the time takes a click to edit, and a running
@@ -26,6 +26,7 @@ switch between them without losing your timers.
 | [morph-timer](src/morph-timer) | `/morph/` | Every change renders the whole app with [html-template-tag-stream](https://github.com/jon49/html-template-tag-async) and [idiomorph](https://github.com/bigskysoftware/idiomorph) morphs it in. `_click`/`_change`/`_load` actions come from [@jon49/web](https://github.com/jon49/jon49-web). |
 | [morph-scoped-timer](src/morph-scoped-timer) | `/morph-scoped/` | The same, except each action renders and morphs only what it changed: one timer's card, or the open dialog. |
 | [html-tag-timer](src/html-tag-timer) | `/html-tag/` | The same actions as morph-scoped-timer, with no morphing. Each renders only what it changed (one timer's clock or time, or the dialog) with [html-template-tag](https://github.com/AntonioVdlC/html-template-tag) and swaps it in with `outerHTML`/`innerHTML`. |
+| [html-tag-async-timer](src/html-tag-async-timer) | `/html-tag-async/` | html-tag-timer with [html-template-tag-stream](https://github.com/jon49/html-template-tag-async)'s async generator templates in place of strings, so each render is awaited and renders queue one after another. |
 | [malinajs](src/malinajs) | `/malinajs/` | [Malina.js](https://malinajs.github.io/) components, compiled with Rollup. |
 | [compiled-action](src/compiled-action) | `/compiled-action/` | Malina-like `.xht` components, compiled by [its own small compiler](src/compiled-action/compiler) into what _action is written as by hand: a `<template>`, `x` elements and `_click` actions, plus one list of bindings per component that writes only what changed. |
 | [tsx-action](src/tsx-action) | `/tsx-action/` | The same compiled code, written as typed `.tsx` components: TypeScript checks the markup against the DOM's own element types, and [the compiler](src/tsx-action/compiler) reads it with TypeScript's parser. |
@@ -44,31 +45,32 @@ store, alarm, ticker and download/upload), so each one stands alone.
 
 ## Comparison
 
-Measured 2026-12-05 with Chromium 145 on an Intel Core i5-1235U laptop, with 20
+Measured 2026-12-06 with Chromium 145 on an Intel Core i5-1235U laptop, with 20
 saved timers. `./tasks/measure.sh` builds everything and prints this table.
 
 | Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add 100 timers, ms | JS heap idle / running, MB | Heap per timer, JS / DOM, bytes | DOM elements | Script time while running, ms/s |
 |---|---|---|---|---|---|---|---|---|
-| van-timer | $\color{#2da44e}\mathbf{13.9}$ / 5.8 / 5.1 | 597 | 105 | 54 | 0.87 / 1.72 | 5227 / 36527 | $\color{#2da44e}\mathbf{359}$ | 0.58 |
-| react-timer | 230.3 / 72.2 / 62.3 | 535 | 167 | 349 | 1.48 / 2.74 | 9546 / 35948 | $\color{#2da44e}\mathbf{359}$ | 2.21 |
-| react-imperative-timer | 193.6 / 61.6 / 53.0 | 558 | 164 | 347 | 1.42 / 2.67 | 8823 / 36358 | $\color{#2da44e}\mathbf{359}$ | 3.22 |
-| svelte-timer | 68.3 / 26.1 / 23.4 | 526 | 122 | 124 | 1.26 / 2.18 | 11500 / 34526 | $\color{#2da44e}\mathbf{359}$ | 1.14 |
-| solid-timer | 56.8 / 21.9 / 19.8 | 572 | 113 | 77 | 1.07 / 1.96 | 6958 / 34276 | $\color{#2da44e}\mathbf{359}$ | 0.69 |
-| angular-timer | 171.6 / 57.5 / 51.7 | 554 | 176 | 126 | 2.32 / 3.35 | 16478 / 36803 | 362 | 1.62 |
-| morph-timer | 25.2 / 9.2 / 8.1 | 570 | 101 | 2475 | 0.75 / 1.81 | 538 / 36545 | 361 | 0.29 |
-| morph-scoped-timer | 25.7 / 9.3 / 8.3 | 586 | 102 | 78 | 0.76 / 1.77 | 547 / 36536 | 362 | 0.34 |
-| html-tag-timer | 15.1 / 5.9 / 5.1 | 580 | 94 | 43 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 35032 | 361 | 0.30 |
-| malinajs | 18.0 / 7.4 / 6.5 | 512 | 99 | 69 | 0.86 / 1.71 | 4882 / 36070 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.19}$ |
-| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 97 | 46 | 0.76 / 1.61 | 2836 / 35481 | 360 | 0.40 |
-| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 112 | 43 | 0.77 / 1.62 | 2927 / 33697 | 360 | 0.48 |
-| tsx-class | 17.8 / 6.4 / 5.6 | 513 | $\color{#2da44e}\mathbf{93}$ | 39 | 0.75 / 1.61 | 1184 / 33695 | 360 | 0.50 |
-| tsx-signal | 19.9 / 7.1 / 6.2 | 508 | 97 | 52 | 0.79 / 1.64 | 1858 / 33697 | 360 | 0.59 |
-| tsx-context | 17.2 / 6.4 / 5.6 | 490 | 96 | 40 | 0.74 / 1.60 | 1133 / 33698 | 360 | 0.41 |
-| tsx-context-dom-traversal | 18.1 / 6.7 / 5.9 | 490 | 94 | 38 | 0.73 / 1.58 | 939 / $\color{#2da44e}\mathbf{33619}$ | 360 | 0.23 |
-| _action | 14.2 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 641 | $\color{#2da44e}\mathbf{93}$ | $\color{#2da44e}\mathbf{36}$ | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 798 / 36170 | 379 | 0.39 |
-| data-action | 14.4 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 642 | 95 | 41 | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 795 / 36166 | 379 | 0.38 |
-| stage-left | 15.8 / 5.9 / 5.1 | 568 | 98 | 45 | 0.77 / 1.62 | 2005 / 36830 | 401 | 0.28 |
-| vanilla | 14.1 / $\color{#2da44e}\mathbf{5.3}$ / $\color{#2da44e}\mathbf{4.5}$ | 603 | 98 | 42 | 0.69 / $\color{#2da44e}\mathbf{1.54}$ | 729 / 37370 | 400 | 0.41 |
+| van-timer | $\color{#2da44e}\mathbf{13.9}$ / 5.8 / 5.1 | 597 | 102 | 57 | 0.85 / 1.70 | 5227 / 36527 | $\color{#2da44e}\mathbf{359}$ | 0.57 |
+| react-timer | 230.3 / 72.2 / 62.3 | 535 | 165 | 346 | 1.48 / 2.74 | 9546 / 35948 | $\color{#2da44e}\mathbf{359}$ | 3.01 |
+| react-imperative-timer | 193.6 / 61.6 / 53.0 | 558 | 158 | 348 | 1.42 / 2.66 | 8822 / 36359 | $\color{#2da44e}\mathbf{359}$ | 3.09 |
+| svelte-timer | 68.3 / 26.1 / 23.4 | 526 | 121 | 135 | 1.26 / 2.18 | 11500 / 34522 | $\color{#2da44e}\mathbf{359}$ | 1.19 |
+| solid-timer | 56.8 / 21.9 / 19.8 | 572 | 108 | 77 | 1.07 / 1.96 | 6958 / 34280 | $\color{#2da44e}\mathbf{359}$ | 0.86 |
+| angular-timer | 171.6 / 57.5 / 51.7 | 554 | 169 | 124 | 2.32 / 3.35 | 16479 / 36801 | 362 | 1.66 |
+| morph-timer | 25.2 / 9.2 / 8.1 | 570 | 100 | 2409 | 0.75 / 1.81 | 538 / 36542 | 361 | 0.33 |
+| morph-scoped-timer | 25.7 / 9.3 / 8.3 | 586 | 99 | 79 | 0.76 / 1.77 | 547 / 36535 | 362 | 0.35 |
+| html-tag-timer | 15.1 / 5.9 / 5.1 | 580 | 92 | 41 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 35036 | 361 | 0.26 |
+| html-tag-async-timer | 16.7 / 6.5 / 5.6 | 601 | $\color{#2da44e}\mathbf{91}$ | 50 | 0.69 / 1.63 | 279 / 35032 | 361 | 0.33 |
+| malinajs | 18.0 / 7.4 / 6.5 | 512 | 100 | 67 | 0.86 / 1.72 | 4882 / 36071 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.16}$ |
+| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 93 | 44 | 0.76 / 1.61 | 2836 / 35481 | 360 | 0.52 |
+| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 94 | 40 | 0.77 / 1.62 | 2927 / 33696 | 360 | 0.52 |
+| tsx-class | 17.8 / 6.4 / 5.6 | 513 | 94 | 42 | 0.75 / 1.60 | 1185 / 33697 | 360 | 0.51 |
+| tsx-signal | 19.9 / 7.1 / 6.2 | 508 | 96 | 44 | 0.79 / 1.64 | 1858 / 33695 | 360 | 0.74 |
+| tsx-context | 17.2 / 6.4 / 5.6 | 490 | 95 | 40 | 0.74 / 1.60 | 1133 / 33699 | 360 | 0.41 |
+| tsx-context-dom-traversal | 18.1 / 6.7 / 5.9 | 490 | 98 | 40 | 0.73 / 1.58 | 939 / $\color{#2da44e}\mathbf{33618}$ | 360 | 0.47 |
+| _action | 14.2 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 641 | 95 | 43 | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 798 / 36171 | 379 | 0.35 |
+| data-action | 14.4 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 642 | 93 | $\color{#2da44e}\mathbf{37}$ | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 795 / 36169 | 379 | 0.33 |
+| stage-left | 15.8 / 5.9 / 5.1 | 568 | 94 | 45 | 0.77 / 1.62 | 2005 / 36829 | 401 | 0.46 |
+| vanilla | 14.1 / $\color{#2da44e}\mathbf{5.3}$ / $\color{#2da44e}\mathbf{4.5}$ | 603 | 94 | 41 | 0.69 / $\color{#2da44e}\mathbf{1.54}$ | 729 / 37371 | 400 | 0.41 |
 
 Lower is better in every column, and the best in each is in bold green.
 

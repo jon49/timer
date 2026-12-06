@@ -23,6 +23,7 @@ let apps = [
     ["morph-timer", "/morph/", "src/morph-timer", "HTML template tags + idiomorph", "html-template-tag-stream, idiomorph, @jon49/web"],
     ["morph-scoped-timer", "/morph-scoped/", "src/morph-scoped-timer", "HTML template tags + idiomorph, one element at a time", "html-template-tag-stream, idiomorph, @jon49/web"],
     ["html-tag-timer", "/html-tag/", "src/html-tag-timer", "HTML template tags, no morphing", "html-template-tag, @jon49/web"],
+    ["html-tag-async-timer", "/html-tag-async/", "src/html-tag-async-timer", "Async HTML template tags, no morphing", "html-template-tag-stream, @jon49/web"],
     ["malinajs", "/malinajs/", "src/malinajs", "Malina.js", "malinajs (compiled in)"],
     ["compiled-action", "/compiled-action/", "src/compiled-action", "Malina-like .xht compiled to `_action` templates", "none (own compiler)"],
     ["tsx-action", "/tsx-action/", "src/tsx-action", "Typed .tsx compiled to `_action` templates", "none (own compiler)"],
