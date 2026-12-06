@@ -38,6 +38,7 @@ mkdir dist
 
 # The main site too, after: Vite won't run two builds of one project at once.
 (cd src/tsx-context/ && npm run build && npm run build:main) &
+(cd src/tsx-context-dom-traversal/ && npm run build) &
 
 (cd src/van-timer/ && npm run build) &
 

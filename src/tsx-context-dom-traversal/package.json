@@ -1,0 +1,20 @@
+{
+  "name": "tsx-context-dom-traversal-timer",
+  "version": "1.0.0",
+  "description": "tsx-context, with each component's own markup compiled to an update function that writes nodes it finds by traversing the template",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "vite",
+    "build": "tsc --noEmit && vite build --emptyOutDir --outDir ../../dist/tsx-context-dom-traversal --base /tsx-context-dom-traversal/",
+    "check": "tsc --noEmit",
+    "show": "node compiler/print.js"
+  },
+  "author": "Jon Nyman",
+  "license": "ISC",
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^8.3.8",
+    "vite-plugin-compression2": "^2.5.4"
+  }
+}

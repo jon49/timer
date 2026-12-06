@@ -45,6 +45,7 @@ export let apps = [
     ["tsx-class", "/tsx-class/"],
     ["tsx-signal", "/tsx-signal/"],
     ["tsx-context", "/tsx-context/"],
+    ["tsx-context-dom-traversal", "/tsx-context-dom-traversal/"],
 ]
 
 // Uncaught errors on any page of the check running now; any fails it.

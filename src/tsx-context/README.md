@@ -10,11 +10,11 @@ the same saving by making the components classes. This gets it with functions,
 without changing what you write.
 
 The compiler is in [`compiler/`](compiler):
-- [`compile.js`](compiler/compile.js) (about 1,100 lines) reads each file with
+- [`compile.js`](compiler/compile.js) (about 950 lines) reads each file with
   TypeScript's parser, and asks its checker what each name refers to.
 - [`vite-plugin.js`](compiler/vite-plugin.js) runs it before Vite's own TSX
   transform.
-- [`runtime.ts`](compiler/runtime.ts) (about 400) is the code the compiled
+- [`runtime.ts`](compiler/runtime.ts) (about 370) is the code the compiled
   components call.
 - [`jsx.d.ts`](compiler/jsx.d.ts) holds the types the markup is checked against.
 
@@ -75,26 +75,33 @@ The markup means what it does in [tsx-action](../tsx-action#what-you-write).
 import type { Life } from "../compiler/runtime.ts"
 import Options from "./Options.tsx"
 
-import { after, clone, each, on, template, unset, when } from "../compiler/runtime.ts"
+import { Bound, after, clone, each, on, once, template, update, when } from "../compiler/runtime.ts"
 
 on("click")
 
 let $t0 = template(`<section data-root>\
-<h2 x="e0">: </h2>\
+<h2><template x="t0"></template>: <template x="t1"></template></h2>\
 <button x="addButton" _click="add">Add</button>\
 <button _click="click0">Options</button>\
-<ul x="e1">\
-<!---->\
+<ul>\
+<template x="b0"></template>\
 </ul>\
-<!---->\
+<template x="b1"></template>\
 </section>`)
 let $t1 = template(`<li></li>`)
 
 let $b0 = [
     ["", "text", ($, item) => item.name],
 ]
-let $w0 = each($ => $.items, ($, item) => item.id, { t: $t1, b: $b0 })
-let $w1 = when($ => $.open, $ => Options({ onClose: after(() => $.open = false, $) }))
+let $b1 = [
+    ["t1", "data", $ => $.count],
+    ["addButton", "disabled", $ => $.count >= 10],
+    ["b0", each($ => $.items, ($, item) => item.id, { t: $t1, b: $b0 })],
+    ["b1", when($ => $.open, $ => Options({ onClose: after(() => $.open = false, $) }))],
+]
+let $o0 = [
+    ["t0", "data", $ => $.props.title],
+]
 
 function add($) {
     $.count++
@@ -106,7 +113,7 @@ function add($) {
 function later($) {
     setTimeout(() => {
         $.count = 0
-        $update0($)
+        update($)
         $.addButton.focus()
     }, 5000)
 }
@@ -115,23 +122,7 @@ function click0($) {
     return $.open = true
 }
 
-function $update0($) {
-    let $v
-    $v = "" + (($.props.title) ?? "") + ": " + (($.count) ?? "")
-    if ($v !== $.$v0) {
-        $.$v0 = $v
-        $.$t0.data = $v ?? ""
-    }
-    $v = $.count >= 10
-    if ($v !== $.$v1) {
-        $.$v1 = $v
-        $.addButton.disabled = !!$v
-    }
-    $.$b0.update()
-    $.$b1.update()
-}
-
-let $on0 = { $update: $update0, add, click0 }
+let $on0 = { add, click0 }
 
 export default function Counter(props: { title: string }) {
     let $ = {
@@ -141,11 +132,7 @@ export default function Counter(props: { title: string }) {
         open: undefined,
         items: undefined,
         addButton: undefined,
-        $v0: unset,
-        $t0: undefined,
-        $v1: false,
-        $b0: undefined,
-        $b1: undefined,
+        $bound: undefined,
     }
     $.props = props
     $.count = 0
@@ -153,13 +140,10 @@ export default function Counter(props: { title: string }) {
     $.items = []
     let [$root, $x] = clone($t0)
     $.addButton = $x.addButton
-    $.$t0 = $x.e0.childNodes[0]
-    let $n0 = $x.e1.childNodes[0]
-    let $n1 = $root.childNodes[4]
-    $.$b0 = $w0.create($, $n0)
-    $.$b1 = $w1.create($, $n1)
+    once($, $root, $x, $o0)
+    $.$bound = new Bound($, $root, $x, $b1)
     $root.app = $
-    $update0($)
+    $.$bound.update()
     return $root
 }
 ```
@@ -181,34 +165,21 @@ export default function Counter(props: { title: string }) {
   `(...$a) => ring($, ...$a)`: a closure, made only there. A lifted function
   whose name the module already uses (an import, a global, another
   component's function) is renamed: `total$1`.
-- **The markup is written by code of its own.** `$update0($)` works out
-  each value the markup shows, compares it with the one it last wrote (`$v0`,
-  a field of the context), and writes it straight to its node: `.data` for
-  text, `.value`, `.disabled`, or `setAttr` for an attribute. The nodes are
-  fields of the context too, found once, when the instance is made. A text
-  node and a block's anchor (`<!---->`) are in the template, found by their
-  place in their parent (`$x.e1.childNodes[0]`), so nothing is swapped in;
-  the text around a value goes into its node, and two values in one run of
-  text are written as one string. Under a `<p>`, a `<select>`, a table and the
-  like, whose children the parser may move, or beside an entity (`&amp;`),
-  they're placeholders swapped for the node instead. A block is `when(...)` or
-  `each(...)`, made once at module level, and its markup, made for each item
-  or each time it shows, is written by a spec through the runtime's `Bound`,
-  as tsx-class's is.
-- **Handlers are lifted too.** A handler is an entry in the component's table
-  (`$on0`), which the context holds; `onclick={add}` uses `add`, and code
-  written in place becomes a function the compiler names (`click0`). One
-  listener on the document per event type looks the name up, calls
-  `$on0.add($, event, element)`, then `$on0.$update($)`.
+- **The markup's code is lifted too.** Each binding's getter is `$ => ...`,
+  made once, in a spec like tsx-class's. A handler is an entry in the
+  component's table (`$on0`), which the context holds; `onclick={add}` uses
+  `add`, and code written in place becomes a function the compiler names
+  (`click0`). One listener on the document per event type looks the name up and
+  calls `$on0.add($, event, element)`.
 - **What can't change is written once.** A binding that reads only literals,
   module constants and variables of the component that are never reassigned
-  (`props`, here) is written when the instance is made, and nothing of it is
-  kept. So is a binding in a list without a `key`, of what it reads only from
-  the item, since an item there is its own key. The timer's label `for` and
-  the title's `id` are written this way.
-- **`update` is the component's own.** `update()` becomes `$update0($)`.
-  `onMount(fn)` and `onDestroy(fn)` become the `$mount` and `$destroy` entries
-  of the table.
+  (`props`, here) goes in `$o0`, which `once(...)` writes and the instance
+  doesn't keep. So does a binding in a list without a `key`, of what it reads
+  only from the item, since an item there is its own key. The timer's label
+  `for` and the title's `id` are written this way.
+- **`update` and the hooks come from the runtime.** `update()` becomes
+  `update($)`. `onMount(fn)` and `onDestroy(fn)` become the `$mount` and
+  `$destroy` entries of the table.
 - **The rest of the file comes through as written,** types and all. Vite strips
   the types afterwards.
 
@@ -264,6 +235,5 @@ item or in other content. `{props.children}` goes in once, outside any block.
   explicit, `event.currentTarget` is the document, props are read once, a block
   holds one element or one component, and a `let` that changes needs widening
   (`let state = "stopped" as TimerState`).
-- **An instance keeps about 0.9 KB of JavaScript per timer** (939 bytes),
-  against 2.9 KB for tsx-action's closures, 1.2 KB for tsx-class's classes and
-  0.8 KB for _action's hand-written ones.
+- **An instance keeps about 1.1 KB of JavaScript per timer** (1,133 bytes),
+  against 2.9 KB for tsx-action's closures and 1.2 KB for tsx-class's classes.

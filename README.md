@@ -32,6 +32,7 @@ switch between them without losing your timers.
 | [tsx-class](src/tsx-class) | `/tsx-class/` | The same, with class components: state in fields, handlers as methods, and every binding [compiled](src/tsx-class/compiler) to a function made once per class, so an instance carries no closures. |
 | [tsx-signal](src/tsx-signal) | `/tsx-signal/` | The same classes with their state in signals: each binding [follows](src/tsx-signal/compiler) the signals it reads and runs again on its own when one changes, so nothing calls `update()`. |
 | [tsx-context](src/tsx-context) | `/` and `/tsx-context/` | tsx-action's own source, [compiled](src/tsx-context/compiler) so that an instance holds no closures: each of a component's functions is lifted to module level as a function that takes the instance's context first, and its variables become fields of that one context object. The main site. |
+| [tsx-context-dom-traversal](src/tsx-context-dom-traversal) | `/tsx-context-dom-traversal/` | tsx-context, with each component's own markup [compiled](src/tsx-context-dom-traversal/compiler) to an update function that writes straight to nodes it finds by traversing the template, not through a spec. |
 | [_action](src/_action) | `/_action/` | `<template>` clones and a small `_click="method"` attribute dispatcher. |
 | [data-action](src/data-action) | `/data-action/` | The same, with `data-action="method"` attributes. |
 | [stage-left](src/stage-left) | `/stage-left/` | Custom elements rendered with the `stage-left` template library in the directory. |
@@ -48,25 +49,26 @@ saved timers. `./tasks/measure.sh` builds everything and prints this table.
 
 | Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add 100 timers, ms | JS heap idle / running, MB | Heap per timer, JS / DOM, bytes | DOM elements | Script time while running, ms/s |
 |---|---|---|---|---|---|---|---|---|
-| van-timer | $\color{#2da44e}\mathbf{13.9}$ / 5.8 / 5.1 | 597 | 105 | 57 | 0.87 / 1.72 | 5227 / 36528 | $\color{#2da44e}\mathbf{359}$ | 0.47 |
-| react-timer | 230.3 / 72.2 / 62.3 | 535 | 169 | 369 | 1.48 / 2.74 | 9546 / 35941 | $\color{#2da44e}\mathbf{359}$ | 2.08 |
-| react-imperative-timer | 193.6 / 61.6 / 53.0 | 558 | 163 | 364 | 1.42 / 2.65 | 8822 / 36359 | $\color{#2da44e}\mathbf{359}$ | 2.92 |
-| svelte-timer | 68.3 / 26.1 / 23.4 | 526 | 135 | 123 | 1.26 / 2.18 | 11501 / 34523 | $\color{#2da44e}\mathbf{359}$ | 0.95 |
-| solid-timer | 56.8 / 21.9 / 19.8 | 572 | 115 | 81 | 1.07 / 1.96 | 6958 / 34274 | $\color{#2da44e}\mathbf{359}$ | 0.73 |
-| angular-timer | 171.6 / 57.5 / 51.7 | 554 | 175 | 131 | 2.32 / 3.35 | 16474 / 36804 | 362 | 1.75 |
-| morph-timer | 25.2 / 9.2 / 8.1 | 570 | 102 | 2706 | 0.75 / 1.81 | 538 / 36540 | 361 | 0.33 |
-| morph-scoped-timer | 25.7 / 9.3 / 8.3 | 586 | 104 | 84 | 0.76 / 1.77 | 547 / 36536 | 362 | 0.30 |
-| html-tag-timer | 15.1 / 5.9 / 5.1 | 580 | 97 | 41 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 35036 | 361 | 0.38 |
-| malinajs | 18.0 / 7.4 / 6.5 | 512 | 101 | 65 | 0.86 / 1.71 | 4882 / 36071 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.16}$ |
-| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 104 | 47 | 0.76 / 1.61 | 2836 / 35481 | 360 | 0.38 |
-| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 98 | 39 | 0.77 / 1.62 | 2927 / 33698 | 360 | 0.45 |
-| tsx-class | 17.8 / 6.4 / 5.6 | 513 | 97 | 43 | 0.75 / 1.60 | 1185 / 33698 | 360 | 0.51 |
-| tsx-signal | 19.9 / 7.1 / 6.2 | 508 | 99 | 44 | 0.79 / 1.64 | 1858 / 33697 | 360 | 0.58 |
-| tsx-context | 18.0 / 6.7 / 5.9 | 490 | 106 | 38 | 0.73 / 1.58 | 939 / $\color{#2da44e}\mathbf{33618}$ | 360 | 0.35 |
-| _action | 14.2 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 641 | 97 | $\color{#2da44e}\mathbf{36}$ | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 798 / 36167 | 379 | 0.25 |
-| data-action | 14.4 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 642 | $\color{#2da44e}\mathbf{93}$ | 37 | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 795 / 36165 | 379 | 0.24 |
-| stage-left | 15.8 / 5.9 / 5.1 | 568 | 115 | 46 | 0.77 / 1.62 | 2005 / 36828 | 401 | 0.43 |
-| vanilla | 14.1 / $\color{#2da44e}\mathbf{5.3}$ / $\color{#2da44e}\mathbf{4.5}$ | 603 | 95 | 39 | 0.69 / $\color{#2da44e}\mathbf{1.54}$ | 729 / 37370 | 400 | 0.33 |
+| van-timer | $\color{#2da44e}\mathbf{13.9}$ / 5.8 / 5.1 | 597 | 105 | 54 | 0.87 / 1.72 | 5227 / 36527 | $\color{#2da44e}\mathbf{359}$ | 0.58 |
+| react-timer | 230.3 / 72.2 / 62.3 | 535 | 167 | 349 | 1.48 / 2.74 | 9546 / 35948 | $\color{#2da44e}\mathbf{359}$ | 2.21 |
+| react-imperative-timer | 193.6 / 61.6 / 53.0 | 558 | 164 | 347 | 1.42 / 2.67 | 8823 / 36358 | $\color{#2da44e}\mathbf{359}$ | 3.22 |
+| svelte-timer | 68.3 / 26.1 / 23.4 | 526 | 122 | 124 | 1.26 / 2.18 | 11500 / 34526 | $\color{#2da44e}\mathbf{359}$ | 1.14 |
+| solid-timer | 56.8 / 21.9 / 19.8 | 572 | 113 | 77 | 1.07 / 1.96 | 6958 / 34276 | $\color{#2da44e}\mathbf{359}$ | 0.69 |
+| angular-timer | 171.6 / 57.5 / 51.7 | 554 | 176 | 126 | 2.32 / 3.35 | 16478 / 36803 | 362 | 1.62 |
+| morph-timer | 25.2 / 9.2 / 8.1 | 570 | 101 | 2475 | 0.75 / 1.81 | 538 / 36545 | 361 | 0.29 |
+| morph-scoped-timer | 25.7 / 9.3 / 8.3 | 586 | 102 | 78 | 0.76 / 1.77 | 547 / 36536 | 362 | 0.34 |
+| html-tag-timer | 15.1 / 5.9 / 5.1 | 580 | 94 | 43 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 35032 | 361 | 0.30 |
+| malinajs | 18.0 / 7.4 / 6.5 | 512 | 99 | 69 | 0.86 / 1.71 | 4882 / 36070 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.19}$ |
+| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 97 | 46 | 0.76 / 1.61 | 2836 / 35481 | 360 | 0.40 |
+| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 112 | 43 | 0.77 / 1.62 | 2927 / 33697 | 360 | 0.48 |
+| tsx-class | 17.8 / 6.4 / 5.6 | 513 | $\color{#2da44e}\mathbf{93}$ | 39 | 0.75 / 1.61 | 1184 / 33695 | 360 | 0.50 |
+| tsx-signal | 19.9 / 7.1 / 6.2 | 508 | 97 | 52 | 0.79 / 1.64 | 1858 / 33697 | 360 | 0.59 |
+| tsx-context | 17.2 / 6.4 / 5.6 | 490 | 96 | 40 | 0.74 / 1.60 | 1133 / 33698 | 360 | 0.41 |
+| tsx-context-dom-traversal | 18.1 / 6.7 / 5.9 | 490 | 94 | 38 | 0.73 / 1.58 | 939 / $\color{#2da44e}\mathbf{33619}$ | 360 | 0.23 |
+| _action | 14.2 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 641 | $\color{#2da44e}\mathbf{93}$ | $\color{#2da44e}\mathbf{36}$ | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 798 / 36170 | 379 | 0.39 |
+| data-action | 14.4 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 642 | 95 | 41 | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 795 / 36166 | 379 | 0.38 |
+| stage-left | 15.8 / 5.9 / 5.1 | 568 | 98 | 45 | 0.77 / 1.62 | 2005 / 36830 | 401 | 0.28 |
+| vanilla | 14.1 / $\color{#2da44e}\mathbf{5.3}$ / $\color{#2da44e}\mathbf{4.5}$ | 603 | 98 | 42 | 0.69 / $\color{#2da44e}\mathbf{1.54}$ | 729 / 37370 | 400 | 0.41 |
 
 Lower is better in every column, and the best in each is in bold green.
 
@@ -152,7 +154,7 @@ What stands out:
   `id`. A start, stop or ring changes only the clock button, so that's all it
   replaces. Without idiomorph or the streaming templates, it's 5.2 KB brotli
   against 8.1, about the size of the hand-written ones, and it adds 100 timers
-  about as fast as they do (41 ms against 36–46). It stays on html-template-tag 4.0.1: from 4.1 on, the
+  about as fast as they do (43 ms against 36–45). It stays on html-template-tag 4.0.1: from 4.1 on, the
   tag checks the HTML so far against 444 attribute names for every value it
   fills in. That costs about 1 ms per card with the CPU slowed 4×, and tripled
   the time to add 20 timers (34 ms).
@@ -163,7 +165,7 @@ What stands out:
   `<template>`, the elements it changes carry an `x`, and its handlers are
   `_click="name"` attributes on one listener. `npm run show src/Timer.xht`
   prints it. It comes to 4.9 KB brotli, against Malina's 6.5 and _action's 4.6,
-  and adds 100 timers in 47 ms, against _action's 36. Its runtime, about
+  and adds 100 timers in 46 ms, against _action's 36. Its runtime, about
   190 lines next to the compiler, isn't counted, just as Malina's isn't. Each
   second, a running timer checks all 13 of its bindings and writes the one that
   changed, the time.
@@ -171,7 +173,7 @@ What stands out:
   compiled-action, from `.tsx` components that TypeScript checks: a misspelled
   attribute, a prop of the wrong type, or a `ref` on the wrong kind of element
   fails `tsc`. It's 490 lines against 481, and the same size and speed (5.0 KB
-  brotli, 39 ms to add 100 timers against 47). In place of `{#if}` and `{#each}`, it
+  brotli, 43 ms to add 100 timers against 46). In place of `{#if}` and `{#each}`, it
   compiles `{open && <X/>}` and `{list.map(x => <X/>)}`.
 - **Closures made for each instance cost memory.** compiled-action and tsx-action make
   each component a function, so every timer gets its own copy of every function
@@ -189,29 +191,35 @@ What stands out:
   to module level as a plain function, made once, that takes the instance's
   context first, and makes each variable those functions or the markup read a
   field of that one object: `toggle()` becomes `toggle($)`, and `state` becomes
-  `$.state`. A call passes the context on (`later($)`), so nothing is made
-  when a handler runs or a binding updates; only a function passed on as a
-  value becomes a closure, there. And where tsx-action and tsx-class write the
-  markup through a spec that the runtime's `Bound` walks, it compiles each
-  component's own markup to a function of its own: each value is compared
-  with the last one, kept on the context beside its node, and written
-  straight to it (`$.$e1.hidden = !!$v`). The text and blocks' anchors are in
-  the template, found by their place (`firstChild.nextSibling`, not
-  `childNodes[1]`, which Blink keeps a NodeList for: 280 bytes of DOM per
-  timer). The label `for` and title `id` are written once and not kept, since
-  nothing reassigns the `id` they read.
-  That makes it as fast as _action: it adds 100 timers in 38 ms against 36,
-  and the script time while running and startup are within what changes from
-  one run to the next (0.36 ms a second against 0.43 and 95 ms against 95,
-  measured on their own). It keeps 939 bytes per timer, against _action's 798,
-  tsx-class's 1,185 and tsx-action's 2,927, with none of tsx-class's `this.`:
-  490 lines, the same as tsx-action. A spec and `Bound` (1,133 bytes per timer)
-  were 40 ms against 37.
+  `$.state`. That's 1,133 bytes per timer, against tsx-class's 1,184 and
+  tsx-action's 2,927, with none of tsx-class's `this.`: 490 lines, the same as
+  tsx-action. A timer keeps one context object in place of a class instance,
+  and a `Bound` as tsx-class's does, less the label `for` and title `id`: the
+  compiler can see that nothing reassigns the `id` they read, so it writes them
+  once and doesn't keep them. A call passes the context on (`later($)`), so
+  nothing is made when a handler runs or a binding updates; only a function
+  passed on as a value becomes a closure, there. It's 5.6 KB brotli, like
+  tsx-class, and adds 100 timers as fast as tsx-action and tsx-class (40 ms
+  against 43 and 39).
   The compiler is the cost: it asks TypeScript's checker what each name refers
-  to, and comes to about 1,100 lines against tsx-action's 440, and the code it
-  writes for each component makes it 5.9 KB brotli against _action's 4.6. And
-  a component's functions can't use `arguments`, which would have the context
-  first.
+  to, and comes to about 950 lines against tsx-action's 440. And a component's
+  functions can't use `arguments`, which would have the context first.
+- **Compiling the markup to code is as fast as writing it by hand, and
+  bigger.** tsx-context-dom-traversal is tsx-context with one change to its
+  compiler: where tsx-context writes a component's markup through a spec that
+  the runtime's `Bound` walks, it compiles each component's own markup to a
+  function of its own. Each value is compared with the last one, kept on the
+  context beside its node, and written straight to it
+  (`$.$e1.hidden = !!$v`). The text and blocks' anchors are in the template,
+  found by traversing it (`firstChild.nextSibling`, not `childNodes[1]`, which
+  Blink keeps a NodeList for: 280 bytes of DOM per timer), not swapped in.
+  It adds 100 timers in 38 ms against _action's 36 (tsx-context takes 40),
+  and keeps 939 bytes per timer against tsx-context's 1,133 and _action's 798.
+  Its startup and script time while running are _action's, within what
+  changes from one run to the next (94 ms against 93, 0.23 ms a second against
+  0.39). But the code it writes for each component makes it 5.9 KB brotli
+  against tsx-context's 5.6 and _action's 4.6, and its compiler comes to about
+  1,100 lines.
 - **Signals cost some memory back.** tsx-signal is tsx-class with its state
   in signals: each binding follows the signals it reads and runs again by
   itself when one changes, so nothing calls `update()`. That saves 5 lines (508

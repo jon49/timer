@@ -29,6 +29,7 @@ let apps = [
     ["tsx-class", "/tsx-class/", "src/tsx-class", "Typed .tsx classes compiled to `_action` templates", "none (own compiler)"],
     ["tsx-signal", "/tsx-signal/", "src/tsx-signal", "Typed .tsx classes with signals compiled to `_action` templates", "none (own compiler)"],
     ["tsx-context", "/tsx-context/", "src/tsx-context", "Typed .tsx functions lifted to module level with their context, compiled to `_action` templates", "none (own compiler)"],
+    ["tsx-context-dom-traversal", "/tsx-context-dom-traversal/", "src/tsx-context-dom-traversal", "tsx-context, its markup compiled to update code that writes nodes found by traversing the template", "none (own compiler)"],
     ["_action", "/_action/", "src/_action", "`_action` attributes", "none"],
     ["data-action", "/data-action/", "src/data-action", "`data-action` attributes", "none"],
     ["stage-left", "/stage-left/", "src/stage-left", "stage-left templates + custom elements", "none"],
