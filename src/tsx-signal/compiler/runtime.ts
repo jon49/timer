@@ -556,6 +556,12 @@ class Each extends Effect implements ItemEffect {
     compute() {
         let { c, spec } = this
         let next = new Map<unknown, Made>()
+        let all: Made[] = []
+        // For each item, in the new order, where it was before (-1 if new).
+        let from: number[] = []
+        // Whether the items kept are still in the order they were in.
+        let inOrder = true
+        let last = -1
         let fresh: Made[] = []
         let i = 0
         for (let one of spec.list.call(c, this.item, this.index) as Iterable<unknown>) {
@@ -563,6 +569,11 @@ class Each extends Effect implements ItemEffect {
             let made = this.made.get(k)
             if (made) {
                 this.made.delete(k)
+                // Its index is where it was last time.
+                let was = made.index!
+                if (was < last) inOrder = false
+                last = was
+                from.push(was)
                 if (made.item !== one || made.index !== i) {
                     made.item = one
                     made.index = i
@@ -571,19 +582,24 @@ class Each extends Effect implements ItemEffect {
             } else {
                 made = build(c, spec.make, one, i)
                 fresh.push(made)
+                from.push(-1)
             }
             next.set(k, made)
+            all.push(made)
             i++
         }
         for (let gone of this.made.values()) remove(gone)
         this.made = next
-        // Back to front, moving only what isn't already in place.
+        // The items kept that stay where they are: all of them, if they're in
+        // order; else the longest run of them still in their old order. The
+        // rest move, back to front, each to just before the item after it.
+        let stay = inOrder ? null : staying(from)
         let parent = this.at.parentNode!
         let ref: Node = this.at
-        let all = [...next.values()]
         for (let j = all.length - 1; j >= 0; j--) {
             let root = all[j].root
-            if (root.nextSibling !== ref) parent.insertBefore(root, ref)
+            let moves = stay ? !stay[j] : from[j] < 0
+            if (moves && root.nextSibling !== ref) parent.insertBefore(root, ref)
             ref = root
         }
         if (this.at.isConnected) for (let made of fresh) mounted(made.root)
@@ -600,6 +616,30 @@ class Each extends Effect implements ItemEffect {
         super.dispose()
         for (let made of this.made.values()) dispose(made.scope)
     }
+}
+
+// Which items stay in place when a list is reordered: the longest
+// subsequence of those kept (`from[i]` >= 0) whose old places increase, so
+// that the fewest move. Swapping two rows moves two.
+function staying(from: number[]) {
+    let stay = new Array<boolean>(from.length).fill(false)
+    // tails[n]: the item that ends the run of length n + 1 with the lowest old place.
+    let tails: number[] = []
+    let prev = new Array<number>(from.length)
+    for (let i = 0; i < from.length; i++) {
+        let was = from[i]
+        if (was < 0) continue
+        let lo = 0, hi = tails.length
+        while (lo < hi) {
+            let mid = (lo + hi) >> 1
+            if (from[tails[mid]] < was) lo = mid + 1
+            else hi = mid
+        }
+        prev[i] = lo ? tails[lo - 1] : -1
+        tails[lo] = i
+    }
+    for (let i = tails.length ? tails[tails.length - 1] : -1; i >= 0; i = prev[i]) stay[i] = true
+    return stay
 }
 
 // Shows a component in `host`: a component with one top-level element goes at

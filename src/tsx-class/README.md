@@ -12,7 +12,7 @@ The compiler is in [`compiler/`](compiler):
   TypeScript's parser.
 - [`vite-plugin.js`](compiler/vite-plugin.js) runs it before Vite's own TSX
   transform.
-- [`runtime.ts`](compiler/runtime.ts) (about 360) holds `Component` and the
+- [`runtime.ts`](compiler/runtime.ts) (about 400) holds `Component` and the
   code the compiled components call.
 - [`jsx.d.ts`](compiler/jsx.d.ts) holds the types the markup is checked against.
 

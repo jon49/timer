@@ -15,29 +15,29 @@ auto-stop, sounds, both options dialogs, delete, download/upload, the theme
 toggle and arrow-key navigation. They all keep their data in the same `localStorage` key, so you can
 switch between them without losing your timers.
 
-| Implementation | Path | How it's built |
-|---|---|---|
-| [van-timer](src/van-timer) | `/van/` | [VanJS](https://vanjs.org/) states and `van.tags`. |
-| [react-timer](src/react-timer) | `/react/` | [React 19](https://react.dev/) written the way React's docs teach: one reducer for the saved data, handed down through props and a context, controlled inputs, and effects for the countdown, the alarm and the focus. |
-| [react-imperative-timer](src/react-imperative-timer) | `/react-imperative/` | React 19 function components that reach past React: a shared mutable store, inputs that save on the native `change` event, and a module-level key listener that finds the cards with DOM queries. |
-| [svelte-timer](src/svelte-timer) | `/svelte/` | [Svelte 5](https://svelte.dev/) with runes. |
-| [solid-timer](src/solid-timer) | `/solid/` | [SolidJS 2.0](https://www.solidjs.com/) signals and split effects. |
-| [angular-timer](src/angular-timer) | `/angular/` | [Angular 22](https://angular.dev/) standalone components with signals, `model()` two-way bindings and effects, with zone.js, built with the Angular CLI. |
-| [morph-timer](src/morph-timer) | `/morph/` | Every change renders the whole app with [html-template-tag-stream](https://github.com/jon49/html-template-tag-async) and [idiomorph](https://github.com/bigskysoftware/idiomorph) morphs it in. `_click`/`_change`/`_load` actions come from [@jon49/web](https://github.com/jon49/jon49-web). |
-| [morph-scoped-timer](src/morph-scoped-timer) | `/morph-scoped/` | The same, except each action renders and morphs only what it changed: one timer's card, or the open dialog. |
-| [html-tag-timer](src/html-tag-timer) | `/html-tag/` | The same actions as morph-scoped-timer, with no morphing. Each renders only what it changed (one timer's clock or time, or the dialog) with [html-template-tag](https://github.com/AntonioVdlC/html-template-tag) and swaps it in with `outerHTML`/`innerHTML`. |
-| [html-tag-async-timer](src/html-tag-async-timer) | `/html-tag-async/` | html-tag-timer with [html-template-tag-stream](https://github.com/jon49/html-template-tag-async)'s async generator templates in place of strings, so each render is awaited and renders queue one after another. |
-| [malinajs](src/malinajs) | `/malinajs/` | [Malina.js](https://malinajs.github.io/) components, compiled with Rollup. |
-| [compiled-action](src/compiled-action) | `/compiled-action/` | Malina-like `.xht` components, compiled by [its own small compiler](src/compiled-action/compiler) into what _action is written as by hand: a `<template>`, `x` elements and `_click` actions, plus one list of bindings per component that writes only what changed. |
-| [tsx-action](src/tsx-action) | `/tsx-action/` | The same compiled code, written as typed `.tsx` components: TypeScript checks the markup against the DOM's own element types, and [the compiler](src/tsx-action/compiler) reads it with TypeScript's parser. |
-| [tsx-class](src/tsx-class) | `/tsx-class/` | The same, with class components: state in fields, handlers as methods, and every binding [compiled](src/tsx-class/compiler) to a function made once per class, so an instance carries no closures. |
-| [tsx-signal](src/tsx-signal) | `/tsx-signal/` | The same classes with their state in signals: each binding [follows](src/tsx-signal/compiler) the signals it reads and runs again on its own when one changes, so nothing calls `update()`. |
-| [tsx-context](src/tsx-context) | `/` and `/tsx-context/` | tsx-action's own source, [compiled](src/tsx-context/compiler) so that an instance holds no closures: each of a component's functions is lifted to module level as a function that takes the instance's context first, and its variables become fields of that one context object. The main site. |
-| [tsx-context-dom-traversal](src/tsx-context-dom-traversal) | `/tsx-context-dom-traversal/` | tsx-context, with each component's own markup [compiled](src/tsx-context-dom-traversal/compiler) to an update function that writes straight to nodes it finds by traversing the template, not through a spec. |
-| [_action](src/_action) | `/_action/` | `<template>` clones and a small `_click="method"` attribute dispatcher. |
-| [data-action](src/data-action) | `/data-action/` | The same, with `data-action="method"` attributes. |
-| [stage-left](src/stage-left) | `/stage-left/` | Custom elements rendered with the `stage-left` template library in the directory. |
-| [vanilla](src/vanilla) | `/vanilla/` | Custom elements and DOM APIs only. |
+| Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add 100 timers, ms | JS heap idle / running, MB | Heap per timer, JS / DOM, bytes | DOM elements | Script time while running, ms/s |
+|---|---|---|---|---|---|---|---|---|
+| van-timer | $\color{#2da44e}\mathbf{13.9}$ / 5.8 / 5.1 | 597 | 99 | 59 | 0.87 / 1.72 | 5227 / 36527 | $\color{#2da44e}\mathbf{359}$ | 0.49 |
+| react-timer | 230.3 / 72.2 / 62.3 | 535 | 164 | 370 | 1.48 / 2.74 | 9546 / 35949 | $\color{#2da44e}\mathbf{359}$ | 2.36 |
+| react-imperative-timer | 193.6 / 61.6 / 53.0 | 558 | 163 | 377 | 1.42 / 2.65 | 8822 / 36359 | $\color{#2da44e}\mathbf{359}$ | 3.12 |
+| svelte-timer | 68.3 / 26.1 / 23.4 | 526 | 127 | 125 | 1.26 / 2.18 | 11501 / 34523 | $\color{#2da44e}\mathbf{359}$ | 1.34 |
+| solid-timer | 56.8 / 21.9 / 19.8 | 572 | 107 | 76 | 1.07 / 1.96 | 6958 / 34272 | $\color{#2da44e}\mathbf{359}$ | 0.73 |
+| angular-timer | 171.6 / 57.5 / 51.7 | 554 | 166 | 131 | 2.32 / 3.35 | 16477 / 36802 | 362 | 1.35 |
+| morph-timer | 25.2 / 9.2 / 8.1 | 570 | 99 | 2391 | 0.75 / 1.81 | 538 / 36540 | 361 | 0.39 |
+| morph-scoped-timer | 25.7 / 9.3 / 8.3 | 586 | 102 | 73 | 0.76 / 1.77 | 547 / 36536 | 362 | 0.33 |
+| html-tag-timer | 15.1 / 5.9 / 5.1 | 580 | 104 | 42 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 35033 | 361 | 0.38 |
+| html-tag-async-timer | 16.7 / 6.5 / 5.6 | 601 | 94 | 53 | 0.69 / 1.63 | 279 / 35033 | 361 | 0.31 |
+| malinajs | 18.0 / 7.4 / 6.5 | 512 | 100 | 67 | 0.86 / 1.71 | 4882 / 36072 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.25}$ |
+| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 94 | 41 | 0.76 / 1.61 | 2836 / 35481 | 360 | 0.55 |
+| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 95 | 42 | 0.77 / 1.62 | 2927 / 33697 | 360 | 0.38 |
+| tsx-class | 18.2 / 6.6 / 5.8 | 513 | 92 | 42 | 0.75 / 1.61 | 1206 / 33697 | 360 | 0.56 |
+| tsx-signal | 20.2 / 7.3 / 6.4 | 508 | 95 | 44 | 0.78 / 1.64 | 1859 / 33695 | 360 | 0.47 |
+| tsx-context | 17.6 / 6.6 / 5.8 | 490 | 98 | 41 | 0.74 / 1.60 | 1155 / 33699 | 360 | 0.48 |
+| tsx-context-dom-traversal | 18.5 / 6.9 / 6.1 | 490 | 99 | 40 | 0.73 / 1.58 | 961 / $\color{#2da44e}\mathbf{33621}$ | 360 | 0.40 |
+| _action | 14.2 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 641 | $\color{#2da44e}\mathbf{90}$ | $\color{#2da44e}\mathbf{37}$ | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 798 / 36170 | 379 | 0.33 |
+| data-action | 14.4 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 642 | 102 | $\color{#2da44e}\mathbf{37}$ | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 795 / 36168 | 379 | 0.39 |
+| stage-left | 15.8 / 5.9 / 5.1 | 568 | 95 | 43 | 0.77 / 1.62 | 2003 / 36829 | 401 | 0.41 |
+| vanilla | 14.1 / $\color{#2da44e}\mathbf{5.3}$ / $\color{#2da44e}\mathbf{4.5}$ | 603 | 92 | 38 | 0.69 / $\color{#2da44e}\mathbf{1.54}$ | 729 / 37368 | 400 | 0.36 |
 
 Shared assets ([nimble.css](https://github.com/Leftium/nimble.css), `main.css`, images and sounds) live in `static/`. Each
 implementation keeps its own copy of the few framework-neutral modules (the

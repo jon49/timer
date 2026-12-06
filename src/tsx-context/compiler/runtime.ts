@@ -261,6 +261,8 @@ function set(node: Node, what: string, value: unknown) {
 interface Made {
     root: Element
     bound?: { update(item?: unknown, index?: number): void }
+    // In a list, where it was last time.
+    place?: number
 }
 
 // What a component's function made: its root, or that and its content.
@@ -341,6 +343,12 @@ class Each {
     update(item?: unknown, index?: number) {
         let { c, key } = this
         let next = new Map<unknown, Made>()
+        let all: Made[] = []
+        // For each item, in the new order, where it was before (-1 if new).
+        let from: number[] = []
+        // Whether the items kept are still in the order they were in.
+        let inOrder = true
+        let last = -1
         let fresh: Made[] = []
         let i = 0
         for (let one of this.list(c, item, index) as Iterable<unknown>) {
@@ -349,26 +357,60 @@ class Each {
             if (made) {
                 this.made.delete(k)
                 made.bound?.update(one, i)
+                let was = made.place!
+                if (was < last) inOrder = false
+                last = was
+                from.push(was)
             } else {
                 made = build(c, this.make, one, i)
                 fresh.push(made)
+                from.push(-1)
             }
             next.set(k, made)
+            all.push(made)
             i++
         }
         for (let gone of this.made.values()) remove(gone)
         this.made = next
-        // Back to front, moving only what isn't already in place.
+        // The items kept that stay where they are: all of them, if they're in
+        // order; else the longest run of them still in their old order. The
+        // rest move, back to front, each to just before the item after it.
+        let stay = inOrder ? null : staying(from)
         let parent = this.at.parentNode!
         let ref: Node = this.at
-        let all = [...next.values()]
         for (let j = all.length - 1; j >= 0; j--) {
+            all[j].place = j
             let root = all[j].root
-            if (root.nextSibling !== ref) parent.insertBefore(root, ref)
+            let moves = stay ? !stay[j] : from[j] < 0
+            if (moves && root.nextSibling !== ref) parent.insertBefore(root, ref)
             ref = root
         }
         if (this.at.isConnected) for (let made of fresh) mounted(made.root)
     }
+}
+
+// Which items stay in place when a list is reordered: the longest
+// subsequence of those kept (`from[i]` >= 0) whose old places increase, so
+// that the fewest move. Swapping two rows moves two.
+function staying(from: number[]) {
+    let stay = new Array<boolean>(from.length).fill(false)
+    // tails[n]: the item that ends the run of length n + 1 with the lowest old place.
+    let tails: number[] = []
+    let prev = new Array<number>(from.length)
+    for (let i = 0; i < from.length; i++) {
+        let was = from[i]
+        if (was < 0) continue
+        let lo = 0, hi = tails.length
+        while (lo < hi) {
+            let mid = (lo + hi) >> 1
+            if (from[tails[mid]] < was) lo = mid + 1
+            else hi = mid
+        }
+        prev[i] = lo ? tails[lo - 1] : -1
+        tails[lo] = i
+    }
+    for (let i = tails.length ? tails[tails.length - 1] : -1; i >= 0; i = prev[i]) stay[i] = true
+    return stay
 }
 
 // Shows a component in `host`: a component with one top-level element goes at
