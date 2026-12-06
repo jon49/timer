@@ -28,7 +28,7 @@ let apps = [
     ["tsx-action", "/tsx-action/", "src/tsx-action", "Typed .tsx compiled to `_action` templates", "none (own compiler)"],
     ["tsx-class", "/tsx-class/", "src/tsx-class", "Typed .tsx classes compiled to `_action` templates", "none (own compiler)"],
     ["tsx-signal", "/tsx-signal/", "src/tsx-signal", "Typed .tsx classes with signals compiled to `_action` templates", "none (own compiler)"],
-    ["tsx-closure", "/tsx-closure/", "src/tsx-closure", "Typed .tsx functions lifted into `(context) => ...` closures, compiled to `_action` templates", "none (own compiler)"],
+    ["tsx-context", "/tsx-context/", "src/tsx-context", "Typed .tsx functions lifted to module level with their context, compiled to `_action` templates", "none (own compiler)"],
     ["_action", "/_action/", "src/_action", "`_action` attributes", "none"],
     ["data-action", "/data-action/", "src/data-action", "`data-action` attributes", "none"],
     ["stage-left", "/stage-left/", "src/stage-left", "stage-left templates + custom elements", "none"],

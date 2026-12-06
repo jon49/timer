@@ -1,12 +1,12 @@
 {
-  "name": "tsx-closure-timer",
+  "name": "tsx-context-timer",
   "version": "1.0.0",
-  "description": "Timer implementation written as typed .tsx function components, whose functions the compiler lifts out to module level as (context) => (...args) => closures",
+  "description": "Timer implementation written as typed .tsx function components, whose functions the compiler lifts out to module level, taking the instance's context first",
   "type": "module",
   "private": true,
   "scripts": {
     "start": "vite",
-    "build": "tsc --noEmit && vite build --emptyOutDir --outDir ../../dist/tsx-closure --base /tsx-closure/",
+    "build": "tsc --noEmit && vite build --emptyOutDir --outDir ../../dist/tsx-context --base /tsx-context/",
     "build:main": "tsc --noEmit && vite build --outDir ../../dist/ --base /",
     "check": "tsc --noEmit",
     "show": "node compiler/print.js"

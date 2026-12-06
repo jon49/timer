@@ -8,6 +8,14 @@ declare namespace JSX {
     // host it filled).
     type Element = HTMLElement
 
+    // The markup between a component's tags is its `children` prop, which a
+    // component that takes some declares as `children?: JSX.Children` and
+    // shows with `{props.children}`.
+    interface ElementChildrenAttribute {
+        children: {}
+    }
+    type Children = unknown
+
     interface IntrinsicAttributes {
         // Which item of a list.map(...) an element or component is.
         key?: unknown
@@ -37,12 +45,20 @@ declare namespace JSX {
     type Attributes<E> = Properties<E> & Handlers<E> & {
         // The variable to put the element in: `let clock!: HTMLButtonElement`.
         ref?: E
-        class?: string
+        children?: unknown
+        // Which item of a list.map(...) the element is.
+        key?: unknown
+        class?: string | null
         for?: string
         style?: string
         form?: string
         rel?: string
         role?: string
+        // Attributes whose DOM property is named differently, or that have none.
+        popovertarget?: string
+        popovertargetaction?: "show" | "hide" | "toggle"
+        maxlength?: number | string
+        readonly?: boolean
         [data: `data-${string}`]: Value
         [aria: `aria-${string}`]: Value
     }

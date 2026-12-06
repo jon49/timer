@@ -1,26 +1,27 @@
-// What the code compiled from .tsx closure components calls. A component is a
+// What the code compiled from .tsx function components calls. A component is a
 // <template> cloned for each instance; the elements it changes carry an `x`
 // attribute until getXElements picks them up, and its event handlers are
 // `_click="name"` attributes that one listener on the document dispatches to
 // the nearest `[data-root]` element's `app`.
 //
 // The compiler lifts a component's functions out of it, to module level, as
-// `(context) => (...args) => ...`: made once, and handed an instance's context
-// (`$`) when one is needed. The context is one plain object, the instance's
-// state: what the lifted code reads of the component's variables, its
-// handlers (`$on`, the component's own table of lifted functions) and its
-// Bound. That, and the elements it changes, is all an instance keeps. A
-// handler's closure is made when the event comes, and dropped after it runs.
+// plain functions made once, that take an instance's context (`$`) first. The
+// context is one plain object, the instance's state: what the lifted code
+// reads of the component's variables, its handlers (`$on`, the component's own
+// table of lifted functions) and its Bound. That, and the elements it
+// changes, is all an instance keeps.
 
 declare global {
     interface Element {
         app?: Context
+        // The component whose handlers an element in another's content calls.
+        owner?: Context
     }
 }
 
-// A handler or hook, made once per component: given an instance's context,
-// the function to run.
-export type Action = ($: any) => (...args: any[]) => unknown
+// A handler or hook, made once per component, which takes an instance's
+// context first.
+export type Action = ($: any, ...args: any[]) => unknown
 
 // An instance's state. The compiler adds a field for each variable that
 // lifted code reads.
@@ -45,9 +46,9 @@ export interface Life {
     onDestroy(fn: () => void): void
 }
 
-// `update` in a component: writes what changed into the instance's elements.
+// `update()` in a component: writes what changed into the instance's elements.
 export function update($: Context) {
-    return () => $.$bound?.update()
+    $.$bound?.update()
 }
 
 // A callback prop: after it runs, the component that passed it updates.
@@ -77,15 +78,15 @@ function dispatch(e: Event) {
     let el = e.target.closest(`[_${e.type}]`)
     if (!el) return
     let name = el.getAttribute(`_${e.type}`)!
-    for (let root = el.closest("[data-root]"); root; root = root.parentElement?.closest("[data-root]") ?? null) {
-        let $ = root.app
-        let action = $?.$on[name]
-        if (!action) continue
-        action($)(e, el)
-        $!.$bound?.update()
-        return
+    // An element in another component's content calls the component that wrote it.
+    let $ = el.owner
+    for (let root = $ ? null : el.closest("[data-root]"); root && !$; root = root.parentElement?.closest("[data-root]") ?? null) {
+        if (root.app?.$on[name]) $ = root.app
     }
-    console.warn(`No action ${name} for`, el)
+    let action = $?.$on[name]
+    if (!action) return console.warn(`No action ${name} for`, el)
+    action($, e, el)
+    $!.$bound?.update()
 }
 
 // --- Templates ---
@@ -126,9 +127,10 @@ export function getXElements(root: ParentNode) {
 
 // A lifted getter: given the context, and in a list the item and its index.
 type Get = ($: Context, item?: any, index?: number) => any
-// A component (a function that makes it), or a template with its spec and
-// the bindings it writes only once.
-type Make = Get | { t: HTMLTemplateElement, b: Spec, o?: Spec }
+// A template with its spec and the bindings it writes only once.
+type Template = { t: HTMLTemplateElement, b: Spec, o?: Spec }
+// A component (a function that makes it), or a template.
+type Make = Get | Template
 
 interface BlockSpec {
     create($: Context, at: Comment): { update(item?: unknown, index?: number): void }
@@ -138,8 +140,10 @@ interface BlockSpec {
 // value], [x name, "child", make] or [x name, block]. The name "" is the root.
 // `what` is an attribute, a property (`value`, `checked`, `hidden`, ...),
 // "text" for an element's text, or "data" for a `{value}` that shares its
-// element with other content.
-export type Spec = ([string, string, Get] | [string, BlockSpec])[]
+// element with other content. What's written once can also be a "slot", where
+// the content given to the component goes, or an "owner": an element of that
+// content with a handler, which calls the component that wrote it.
+export type Spec = ([string, string, Get] | [string, BlockSpec] | [string, "owner"])[]
 
 let unset = {}
 
@@ -148,8 +152,14 @@ let unset = {}
 export function once($: Context, root: Element | null, x: Record<string, any>, spec: Spec, item?: unknown, index?: number) {
     for (let [name, what, get] of spec as [string, string, Get][]) {
         let el = name ? x[name] : root
-        if (what === "data") el = swap(el, document.createTextNode(""))
-        set(el, what, get($, item, index))
+        if (what === "owner") el.owner = $
+        else if (what === "slot") {
+            let content = get($) as Content | undefined
+            content ? el.replaceWith(content.nodes) : el.remove()
+        } else {
+            if (what === "data") el = swap(el, document.createTextNode(""))
+            set(el, what, get($, item, index))
+        }
     }
 }
 
@@ -161,11 +171,12 @@ export class Bound {
     constructor(readonly c: Context, root: Element | null, x: Record<string, any>, readonly spec: Spec, item?: unknown, index?: number) {
         for (let entry of spec) {
             let el = entry[0] ? x[entry[0]] : root
-            if (entry.length === 2) this.nodes.push(entry[1].create(c, swap(el, document.createComment(""))))
+            if (entry.length === 2) this.nodes.push((entry[1] as BlockSpec).create(c, swap(el, document.createComment(""))))
             else if (entry[1] === "data") this.nodes.push(swap(el, document.createTextNode("")))
             else if (entry[1] === "child") {
-                swap(el, entry[2](c, item, index))
-                this.nodes.push(null)
+                let made = madeOf(entry[2](c, item, index))
+                swap(el, made.root)
+                this.nodes.push(made.bound ?? null)
             }
             else this.nodes.push(el)
             this.last.push(unset)
@@ -180,13 +191,44 @@ export class Bound {
                 nodes[i].update(item, index)
                 continue
             }
-            if (entry[1] === "child") continue
+            if (entry[1] === "child") {
+                nodes[i]?.update(item, index)
+                continue
+            }
             let value = entry[2](c, item, index)
             if (value === last[i]) continue
             last[i] = value
             set(nodes[i], entry[1], value)
         }
     }
+}
+
+// The markup between a component's tags, made by the component that wrote it
+// (`$`), with that component's bindings and handlers: the child shows it at
+// `{props.children}`, and the writer updates it.
+export class Content {
+    nodes: DocumentFragment
+    bound?: Bound
+
+    constructor($: Context, spec: Template) {
+        this.nodes = document.importNode(spec.t.content, true)
+        let x = getXElements(this.nodes)
+        if (spec.o) once($, null, x, spec.o)
+        if (!spec.b.length) return
+        this.bound = new Bound($, null, x, spec.b)
+        this.bound.update()
+    }
+
+    update() {
+        this.bound?.update()
+    }
+}
+
+// A component with content: `make` makes it, given the content. What it
+// returns keeps the content, for the writer to update.
+export function withContent($: Context, spec: Template, make: (children: Content) => Element): Made {
+    let content = new Content($, spec)
+    return { root: make(content), bound: content }
 }
 
 // Puts `node` in place of a placeholder <template>.
@@ -218,11 +260,16 @@ function set(node: Node, what: string, value: unknown) {
 
 interface Made {
     root: Element
-    bound?: Bound
+    bound?: { update(item?: unknown, index?: number): void }
+}
+
+// What a component's function made: its root, or that and its content.
+function madeOf(made: Element | Made): Made {
+    return made instanceof Element ? { root: made } : made
 }
 
 function build($: Context, make: Make, item?: unknown, index?: number): Made {
-    if (typeof make === "function") return { root: make($, item, index) }
+    if (typeof make === "function") return madeOf(make($, item, index))
     let [root, x] = clone(make.t)
     if (make.o) once($, root, x, make.o, item, index)
     if (!make.b.length) return { root }
@@ -231,18 +278,26 @@ function build($: Context, make: Make, item?: unknown, index?: number): Made {
     return { root, bound }
 }
 
-// Runs the `$mount` hook of the components in `root`, now that it's in the page.
+// The components whose `$mount` hook has run. A component in a block of a
+// fragment component, which fills a host already in the page, is mounted by
+// the block, and then again by `mount(host)`.
+let mountedAlready = new WeakSet<Context>()
+
+// Runs the `$mount` hook of the components in `root` (once each), now that
+// it's in the page.
 export function mounted(root: Element) {
     for (let el of [root, ...root.querySelectorAll("[data-root]")]) {
         let $ = el.app
-        $?.$on.$mount?.($)()
+        if (!$?.$on.$mount || mountedAlready.has($)) continue
+        mountedAlready.add($)
+        $.$on.$mount($)
     }
 }
 
 function remove(made: Made) {
     for (let el of [made.root, ...made.root.querySelectorAll("[data-root]")]) {
         let $ = el.app
-        $?.$on.$destroy?.($)()
+        $?.$on.$destroy?.($)
     }
     made.root.remove()
 }

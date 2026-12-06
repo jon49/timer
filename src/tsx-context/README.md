@@ -1,27 +1,27 @@
-# tsx-closure
+# tsx-context
 
 The timer written as [tsx-action](../tsx-action)'s typed `.tsx` function
 components, from the same source, compiled so that an instance holds no
 closures. The compiler lifts each of a component's functions, and the code in
-its markup, out to module level as `(context) => (...args) => ...`: made once,
-and given an instance's context when it runs. The context is one plain object
-holding the component's variables. [tsx-class](../tsx-class) gets the same
-saving by making the components classes. This gets it with functions, without
-changing what you write.
+its markup, out to module level as plain functions, made once, that take an
+instance's context first: `function toggle($) { ... }`. The context is one
+plain object holding the component's variables. [tsx-class](../tsx-class) gets
+the same saving by making the components classes. This gets it with functions,
+without changing what you write.
 
 The compiler is in [`compiler/`](compiler):
-- [`compile.js`](compiler/compile.js) (about 850 lines) reads each file with
+- [`compile.js`](compiler/compile.js) (about 950 lines) reads each file with
   TypeScript's parser, and asks its checker what each name refers to.
 - [`vite-plugin.js`](compiler/vite-plugin.js) runs it before Vite's own TSX
   transform.
-- [`runtime.ts`](compiler/runtime.ts) (about 330) is the code the compiled
+- [`runtime.ts`](compiler/runtime.ts) (about 370) is the code the compiled
   components call.
 - [`jsx.d.ts`](compiler/jsx.d.ts) holds the types the markup is checked against.
 
 ```sh
 npm start                       # Vite dev server
 npm run check                   # typecheck everything, markup included
-npm run build                   # to ../../dist/tsx-closure
+npm run build                   # to ../../dist/tsx-context
 npm run show src/Timer.tsx      # print what a file's components compile to
 ```
 
@@ -104,26 +104,22 @@ let $o0 = [
 ]
 
 function add($) {
-    return () => {
-        $.count++
-        $.items = [...$.items, { id: $.count, name: `Item ${$.count}` }]
-        later($)()
-    }
+    $.count++
+    $.items = [...$.items, { id: $.count, name: `Item ${$.count}` }]
+    later($)
 }
 
 // Not run from the markup, so it updates the component itself.
 function later($) {
-    return () => {
-        setTimeout(() => {
-            $.count = 0
-            update($)()
-            $.addButton.focus()
-        }, 5000)
-    }
+    setTimeout(() => {
+        $.count = 0
+        update($)
+        $.addButton.focus()
+    }, 5000)
 }
 
 function click0($) {
-    return () => $.open = true
+    return $.open = true
 }
 
 let $on0 = { add, click0 }
@@ -153,26 +149,28 @@ export default function Counter(props: { title: string }) {
 ```
 
 - **The component's functions move out of it.** `function add() { ... }`
-  becomes `function add($) { return () => { ... } }` at module level, made once.
-  It closes over nothing but the context it's given, so the closure it returns
-  is made when it's called and dropped after it runs. A `const f = () => ...`
-  goes the same way.
+  becomes `function add($) { ... }` at module level, made once, and so does a
+  `const f = () => ...`. A function takes the instance's context as its first
+  argument, so it closes over nothing, and an instance keeps no function of
+  its own.
 - **The variables they read become fields of the context.** The checker says
   what each name refers to, so `count` in `add` becomes `$.count`, and a
-  `count` declared somewhere else in it doesn't. A variable only the component's
-  own statements read stays a local of the component. The context is one
-  object literal with every field in it, so V8 keeps them all inside the object.
-- **A function's name becomes the function, given the context.** A call
-  `later()` becomes `later($)()`, and a reference passed on, `setTimeout(ring,
-  ...)`, becomes `ring($)`, which is why the lifted form is curried. A lifted
-  function whose name the module already uses (an import, a global, another
+  `count` declared somewhere else in it doesn't. A variable only the
+  component's own statements read stays a local of the component. The context
+  is one object literal with every field in it, so V8 keeps them all inside
+  the object. A function reads and writes the fields themselves, never copies,
+  so what it reads after a call is what the call left.
+- **A call passes the context on.** `later()` becomes `later($)`. A function
+  passed on as a value, `setTimeout(ring, ...)`, becomes
+  `(...$a) => ring($, ...$a)`: a closure, made only there. A lifted function
+  whose name the module already uses (an import, a global, another
   component's function) is renamed: `total$1`.
-- **The markup's code is lifted too.** Each binding's getter is `$ =>
-  ...`, made once, in a spec like tsx-class's. A handler is an entry in the
+- **The markup's code is lifted too.** Each binding's getter is `$ => ...`,
+  made once, in a spec like tsx-class's. A handler is an entry in the
   component's table (`$on0`), which the context holds; `onclick={add}` uses
   `add`, and code written in place becomes a function the compiler names
   (`click0`). One listener on the document per event type looks the name up and
-  calls `$on0.add($)(event, element)`.
+  calls `$on0.add($, event, element)`.
 - **What can't change is written once.** A binding that reads only literals,
   module constants and variables of the component that are never reassigned
   (`props`, here) goes in `$o0`, which `once(...)` writes and the instance
@@ -180,10 +178,45 @@ export default function Counter(props: { title: string }) {
   only from the item, since an item there is its own key. The timer's label
   `for` and the title's `id` are written this way.
 - **`update` and the hooks come from the runtime.** `update()` becomes
-  `update($)()`. `onMount(fn)` and `onDestroy(fn)` become the `$mount` and
+  `update($)`. `onMount(fn)` and `onDestroy(fn)` become the `$mount` and
   `$destroy` entries of the table.
 - **The rest of the file comes through as written,** types and all. Vite strips
   the types afterwards.
+
+## Content between a component's tags
+
+As in tsx-class, a component can take markup between its tags, and show it
+where it puts `{props.children}` (or a `children` destructured from its
+props), declared as `children?: JSX.Children`:
+
+```tsx
+export function Help(props: { title?: string, children?: JSX.Children }) {
+    return <div class="help" popover="">
+        <h2>{props.title ?? "How this page works"}</h2>
+        <div class="help-body">{props.children}</div>
+    </div>
+}
+
+// In another component:
+{total > 0 &&
+    <Help>
+        <p>Each team keeps its own players.</p>
+        {!loggedIn && <LoginTip />}
+        <button onclick={dismiss}>Got it</button>
+    </Help>}
+```
+
+The content belongs to the component that wrote it: it's made from that
+component's context, with its bindings and handlers, and it updates when that
+component does. The child only says where it goes. It compiles to
+`withContent($, { t, b, o }, $children => Help({ children: $children }))`: the
+writer makes the content from its own template and specs, hands it to the
+child, and keeps it to update. `{props.children}` is a "slot" entry the child
+writes once, and an element in the content with a handler is an "owner"
+entry, which points the listener at the writer.
+
+Content can't hold a ref, and a component with content can't go in a list
+item or in other content. `{props.children}` goes in once, outside any block.
 
 ## Good to know
 
@@ -191,8 +224,8 @@ export default function Counter(props: { title: string }) {
   and `onDestroy` as statements of their own at the top of the component. The
   compiler turns them into entries of the component's table, which is the same
   for every instance.
-- **A component's functions become arrow functions,** so they can't use `this`
-  or `arguments`. Nor can a component use the name `$`, which is the context's.
+- **A component's functions can't use `arguments`,** which would have the
+  context first. Nor can a component use the name `$`, which is the context's.
 - **A list item can't hold another list, a ref, or a handler that uses the
   item.** A handler is lifted out once for every item, so it has no item to use.
 - **A closure that the component's code makes itself is still made for each
@@ -202,5 +235,5 @@ export default function Counter(props: { title: string }) {
   explicit, `event.currentTarget` is the document, props are read once, a block
   holds one element or one component, and a `let` that changes needs widening
   (`let state = "stopped" as TimerState`).
-- **An instance keeps about 1.1 KB of JavaScript per timer** (1,148 bytes),
+- **An instance keeps about 1.1 KB of JavaScript per timer** (1,133 bytes),
   against 2.9 KB for tsx-action's closures and 1.2 KB for tsx-class's classes.

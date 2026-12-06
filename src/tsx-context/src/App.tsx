@@ -45,9 +45,9 @@ export default function App() {
         </main>
 
         <footer>
-            <a href="https://github.com/jon49/timer/tree/master/src/tsx-closure">Source Code</a>
+            <a href="https://github.com/jon49/timer/tree/master/src/tsx-context">Source Code</a>
             <br />
-            <small>Created with <a href="https://github.com/jon49/timer/tree/master/src/tsx-closure/compiler">a TSX closure compiler</a> to
+            <small>Created with <a href="https://github.com/jon49/timer/tree/master/src/tsx-context/compiler">a TSX context compiler</a> to
                 {" "}<a href="https://github.com/jon49/timer/tree/master/src/_action">_action</a> templates</small>
             <br />
             <small>Created with <a href="https://www.freesoundeffects.com/">Sounds</a>.</small>
