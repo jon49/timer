@@ -8,8 +8,9 @@
 // plain functions made once, that take an instance's context (`$`) first. The
 // context is one plain object, the instance's state: what the lifted code
 // reads of the component's variables, its handlers (`$on`, the component's own
-// table of lifted functions) and its Bound. That, and the elements it
-// changes, is all an instance keeps.
+// table of lifted functions), and the nodes its markup writes with the values
+// last written to them. A component's own markup is written by code compiled
+// for it (`$on.$update`); a block's and content's, by a spec, through Bound.
 
 declare global {
     interface Element {
@@ -26,9 +27,9 @@ export type Action = ($: any, ...args: any[]) => unknown
 // An instance's state. The compiler adds a field for each variable that
 // lifted code reads.
 export interface Context {
-    // The component's handlers by name, and its `$mount` and `$destroy` hooks.
+    // The component's handlers by name, its `$update`, and its `$mount` and
+    // `$destroy` hooks.
     $on: Record<string, Action>
-    $bound?: Bound
     [field: string]: any
 }
 
@@ -46,16 +47,11 @@ export interface Life {
     onDestroy(fn: () => void): void
 }
 
-// `update()` in a component: writes what changed into the instance's elements.
-export function update($: Context) {
-    $.$bound?.update()
-}
-
 // A callback prop: after it runs, the component that passed it updates.
 export function after<A extends unknown[]>(fn: (...args: A) => unknown, $: Context) {
     return (...args: A) => {
         fn(...args)
-        $.$bound?.update()
+        $.$on.$update($)
     }
 }
 
@@ -86,7 +82,7 @@ function dispatch(e: Event) {
     let action = $?.$on[name]
     if (!action) return console.warn(`No action ${name} for`, el)
     action($, e, el)
-    $!.$bound?.update()
+    $!.$on.$update($)
 }
 
 // --- Templates ---
@@ -145,7 +141,8 @@ interface BlockSpec {
 // content with a handler, which calls the component that wrote it.
 export type Spec = ([string, string, Get] | [string, BlockSpec] | [string, "owner"])[]
 
-let unset = {}
+// What a binding has written before its first write.
+export let unset = {}
 
 // Writes the bindings that nothing can change, which the instance then
 // forgets: what they read is never reassigned.
@@ -237,7 +234,38 @@ function swap<T extends Node>(placeholder: Element, node: T) {
     return node
 }
 
+// For a component's own markup: a text node, or a block's anchor, in place
+// of a placeholder (where it can't be found by its place in its parent).
+export function newText(placeholder: Element) {
+    return swap(placeholder, document.createTextNode(""))
+}
+
+export function newAnchor(placeholder: Element) {
+    return swap(placeholder, document.createComment(""))
+}
+
+// A child component in place of its placeholder. Returns what updates the
+// content it was given, if any.
+export function putChild(placeholder: Element, made: Element | Made) {
+    let { root, bound } = madeOf(made)
+    swap(placeholder, root)
+    return bound
+}
+
+// The content given to a component, at `{props.children}`.
+export function putSlot(placeholder: Element, content: Content | undefined) {
+    content ? placeholder.replaceWith(content.nodes) : placeholder.remove()
+}
+
 let properties = new Set(["checked", "hidden", "disabled", "selected", "open", "required", "multiple"])
+
+export { set as setAny }
+
+// An attribute: none for null, undefined and false, empty for true.
+export function setAttr(el: Element, name: string, value: unknown) {
+    if (value == null || value === false) el.removeAttribute(name)
+    else el.setAttribute(name, value === true ? "" : String(value))
+}
 
 function set(node: Node, what: string, value: unknown) {
     if (what === "text" || what === "data") {
@@ -249,10 +277,8 @@ function set(node: Node, what: string, value: unknown) {
         (node as HTMLInputElement).value = String(value ?? "")
     } else if (properties.has(what)) {
         (node as any)[what] = !!value
-    } else if (value == null || value === false) {
-        (node as Element).removeAttribute(what)
     } else {
-        (node as Element).setAttribute(what, value === true ? "" : String(value))
+        setAttr(node as Element, what, value)
     }
 }
 
