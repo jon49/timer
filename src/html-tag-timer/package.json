@@ -7,7 +7,8 @@
   "scripts": {
     "start": "vite",
     "build": "tsc --noEmit && vite build --emptyOutDir --outDir ../../dist/html-tag --base /html-tag/",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "show": "node compiler/print.js"
   },
   "author": "Jon Nyman",
   "license": "ISC",
