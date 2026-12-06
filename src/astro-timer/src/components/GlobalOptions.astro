@@ -1,0 +1,16 @@
+---
+// The sounds a timer set to Random picks from. scripts/global-options.ts
+// checks the allowed ones and names the toggle.
+import { soundOptions } from "../shared/sounds"
+import Dialog from "./Dialog.astro"
+
+const alarmSounds = soundOptions.slice(1)
+---
+<Dialog title="Options for All Timers">
+    <h3>Allowed Sounds</h3>
+    <form>
+        <button type="button"></button>
+        <hr>
+        {alarmSounds.map(([value, label]) => <label><input type="checkbox" value={value}>{label}</label>)}
+    </form>
+</Dialog>

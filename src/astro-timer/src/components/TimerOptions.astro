@@ -1,0 +1,13 @@
+---
+// One timer's sound. Its card checks the one it has, and saves a change.
+import { soundOptions } from "../shared/sounds"
+import Dialog from "./Dialog.astro"
+
+const choices = [["default", "Default"], ...soundOptions]
+---
+<Dialog title="Options">
+    <fieldset>
+        <legend>Sound</legend>
+        {choices.map(([value, label]) => <label><input type="radio" name="sound" value={value}>{label}</label>)}
+    </fieldset>
+</Dialog>

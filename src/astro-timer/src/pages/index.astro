@@ -1,0 +1,38 @@
+---
+// The page. Astro renders it, and every component in it, when the site is
+// built; nothing of Astro's runs in the browser. The body stays empty, like
+// every implementation's, so that startup times compare the same work: the
+// header, main and footer, a timer's card and both dialogs wait in
+// <template>s, which scripts/ clones and brings to life.
+import Footer from "../components/Footer.astro"
+import GlobalOptions from "../components/GlobalOptions.astro"
+import Header from "../components/Header.astro"
+import Timer from "../components/Timer.astro"
+import TimerOptions from "../components/TimerOptions.astro"
+---
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Astro Timer</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="css/nimble.css" rel="preload" as="style">
+    <link href="css/main.css" rel="stylesheet">
+    <script is:inline src="js/theme.js"></script>
+    <link href="images/timer.ico" rel="icon" type="image/x-icon">
+    <link href="manifest.json" rel="manifest">
+    <template id="page-template">
+        <Header />
+        <main id="timer"><section class="grid timer-cards"></section></main>
+        <Footer />
+    </template>
+    <template id="timer-template"><Timer /></template>
+    <template id="timer-options-template"><TimerOptions /></template>
+    <template id="global-options-template"><GlobalOptions /></template>
+    <script src="../scripts/main.ts"></script>
+</head>
+
+<body></body>
+
+</html>

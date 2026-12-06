@@ -40,6 +40,7 @@ export let apps = [
     ["data-action", "/data-action/"],
     ["stage-left", "/stage-left/"],
     ["vanilla", "/vanilla/"],
+    ["astro-timer", "/astro/"],
     ["malinajs", "/malinajs/"],
     ["compiled-action", "/compiled-action/"],
     ["tsx-action", "/tsx-action/"],

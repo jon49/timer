@@ -6,7 +6,7 @@ A timer page which allows multiple timers to run at the same time.
 
 ## Implementations
 
-The same app is written twenty-one times, once per directory in `src/`, to compare
+The same app is written twenty-two times, once per directory in `src/`, to compare
 ways of building a front end. They look and behave the same. `./tasks/e2e.sh`
 runs one set of checks against every build to keep it that way: adding,
 editing and validating timers (the time takes a click to edit, and a running
@@ -17,27 +17,28 @@ switch between them without losing your timers.
 
 | Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add 100 timers, ms | JS heap idle / running, MB | Heap per timer, JS / DOM, bytes | DOM elements | Script time while running, ms/s |
 |---|---|---|---|---|---|---|---|---|
-| van-timer | $\color{#2da44e}\mathbf{13.9}$ / 5.8 / 5.1 | 597 | 99 | 59 | 0.87 / 1.72 | 5227 / 36527 | $\color{#2da44e}\mathbf{359}$ | 0.49 |
-| react-timer | 230.3 / 72.2 / 62.3 | 535 | 164 | 370 | 1.48 / 2.74 | 9546 / 35949 | $\color{#2da44e}\mathbf{359}$ | 2.36 |
-| react-imperative-timer | 193.6 / 61.6 / 53.0 | 558 | 163 | 377 | 1.42 / 2.65 | 8822 / 36359 | $\color{#2da44e}\mathbf{359}$ | 3.12 |
-| svelte-timer | 68.3 / 26.1 / 23.4 | 526 | 127 | 125 | 1.26 / 2.18 | 11501 / 34523 | $\color{#2da44e}\mathbf{359}$ | 1.34 |
-| solid-timer | 56.8 / 21.9 / 19.8 | 572 | 107 | 76 | 1.07 / 1.96 | 6958 / 34272 | $\color{#2da44e}\mathbf{359}$ | 0.73 |
-| angular-timer | 171.6 / 57.5 / 51.7 | 554 | 166 | 131 | 2.32 / 3.35 | 16477 / 36802 | 362 | 1.35 |
-| morph-timer | 25.2 / 9.2 / 8.1 | 570 | 99 | 2391 | 0.75 / 1.81 | 538 / 36540 | 361 | 0.39 |
-| morph-scoped-timer | 25.7 / 9.3 / 8.3 | 586 | 102 | 73 | 0.76 / 1.77 | 547 / 36536 | 362 | 0.33 |
-| html-tag-timer | 15.1 / 5.9 / 5.1 | 580 | 104 | 42 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 35033 | 361 | 0.38 |
-| html-tag-async-timer | 16.7 / 6.5 / 5.6 | 601 | 94 | 53 | 0.69 / 1.63 | 279 / 35033 | 361 | 0.31 |
-| malinajs | 18.0 / 7.4 / 6.5 | 512 | 100 | 67 | 0.86 / 1.71 | 4882 / 36072 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.25}$ |
-| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 94 | 41 | 0.76 / 1.61 | 2836 / 35481 | 360 | 0.55 |
-| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 95 | 42 | 0.77 / 1.62 | 2927 / 33697 | 360 | 0.38 |
-| tsx-class | 18.2 / 6.6 / 5.8 | 513 | 92 | 42 | 0.75 / 1.61 | 1206 / 33697 | 360 | 0.56 |
-| tsx-signal | 20.2 / 7.3 / 6.4 | 508 | 95 | 44 | 0.78 / 1.64 | 1859 / 33695 | 360 | 0.47 |
-| tsx-context | 17.6 / 6.6 / 5.8 | 490 | 98 | 41 | 0.74 / 1.60 | 1155 / 33699 | 360 | 0.48 |
-| tsx-context-dom-traversal | 18.5 / 6.9 / 6.1 | 490 | 99 | 40 | 0.73 / 1.58 | 961 / $\color{#2da44e}\mathbf{33621}$ | 360 | 0.40 |
-| _action | 14.2 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 641 | $\color{#2da44e}\mathbf{90}$ | $\color{#2da44e}\mathbf{37}$ | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 798 / 36170 | 379 | 0.33 |
-| data-action | 14.4 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 642 | 102 | $\color{#2da44e}\mathbf{37}$ | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 795 / 36168 | 379 | 0.39 |
-| stage-left | 15.8 / 5.9 / 5.1 | 568 | 95 | 43 | 0.77 / 1.62 | 2003 / 36829 | 401 | 0.41 |
-| vanilla | 14.1 / $\color{#2da44e}\mathbf{5.3}$ / $\color{#2da44e}\mathbf{4.5}$ | 603 | 92 | 38 | 0.69 / $\color{#2da44e}\mathbf{1.54}$ | 729 / 37368 | 400 | 0.36 |
+| van-timer | 13.9 / 5.8 / 5.1 | 597 | 106 | 53 | 0.87 / 1.72 | 5227 / 36527 | $\color{#2da44e}\mathbf{359}$ | 0.53 |
+| react-timer | 230.3 / 72.2 / 62.3 | 535 | 166 | 361 | 1.48 / 2.74 | 9546 / 35947 | $\color{#2da44e}\mathbf{359}$ | 2.71 |
+| react-imperative-timer | 193.6 / 61.6 / 53.0 | 558 | 157 | 346 | 1.42 / 2.67 | 8822 / 36359 | $\color{#2da44e}\mathbf{359}$ | 3.09 |
+| svelte-timer | 68.3 / 26.1 / 23.4 | 526 | 122 | 117 | 1.26 / 2.18 | 11500 / 34523 | $\color{#2da44e}\mathbf{359}$ | 1.34 |
+| solid-timer | 56.8 / 21.9 / 19.8 | 572 | 108 | 81 | 1.07 / 1.96 | 6958 / 34273 | $\color{#2da44e}\mathbf{359}$ | 0.79 |
+| angular-timer | 171.6 / 57.5 / 51.7 | 554 | 167 | 127 | 2.32 / 3.35 | 16478 / 36802 | 362 | 1.73 |
+| morph-timer | 25.2 / 9.2 / 8.1 | 570 | 97 | 2400 | 0.75 / 1.81 | 538 / 36541 | 361 | 0.33 |
+| morph-scoped-timer | 25.7 / 9.3 / 8.3 | 586 | 112 | 74 | 0.76 / 1.77 | 547 / 36536 | 362 | 0.40 |
+| html-tag-timer | 15.1 / 5.9 / 5.1 | 580 | 92 | 40 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 35036 | 361 | 0.37 |
+| html-tag-async-timer | 16.7 / 6.5 / 5.6 | 601 | 90 | 48 | 0.69 / 1.63 | 279 / 35031 | 361 | 0.45 |
+| malinajs | 18.0 / 7.4 / 6.5 | 512 | 93 | 62 | 0.86 / 1.71 | 4882 / 36078 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.25}$ |
+| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 92 | 49 | 0.76 / 1.61 | 2836 / 35479 | 360 | 0.56 |
+| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 91 | 41 | 0.77 / 1.62 | 2927 / 33701 | 360 | 0.57 |
+| tsx-class | 18.2 / 6.6 / 5.8 | 513 | 105 | 42 | 0.75 / 1.60 | 1206 / 33698 | 360 | 0.51 |
+| tsx-signal | 20.2 / 7.3 / 6.4 | 508 | 95 | 43 | 0.78 / 1.64 | 1859 / 33695 | 360 | 0.64 |
+| tsx-context | 17.6 / 6.6 / 5.8 | 490 | 93 | 41 | 0.74 / 1.60 | 1155 / 33695 | 360 | 0.59 |
+| tsx-context-dom-traversal | 18.5 / 6.9 / 6.1 | 490 | 100 | 40 | 0.73 / 1.58 | 961 / $\color{#2da44e}\mathbf{33619}$ | 360 | 0.34 |
+| _action | 14.2 / 5.3 / 4.6 | 641 | $\color{#2da44e}\mathbf{87}$ | 36 | 0.70 / 1.54 | 798 / 36170 | 379 | 0.39 |
+| data-action | 14.4 / 5.3 / 4.6 | 642 | 90 | 37 | 0.70 / 1.54 | 795 / 36168 | 379 | 0.38 |
+| stage-left | 15.8 / 5.9 / 5.1 | 568 | 99 | 39 | 0.77 / 1.62 | 2005 / 36829 | 401 | 0.44 |
+| vanilla | 14.1 / 5.3 / 4.5 | 603 | 94 | 40 | 0.69 / 1.54 | 729 / 37370 | 400 | 0.37 |
+| astro-timer | $\color{#2da44e}\mathbf{13.1}$ / $\color{#2da44e}\mathbf{4.6}$ / $\color{#2da44e}\mathbf{3.9}$ | 552 | 90 | $\color{#2da44e}\mathbf{32}$ | $\color{#2da44e}\mathbf{0.67}$ / $\color{#2da44e}\mathbf{1.52}$ | 479 / 34366 | 384 | 0.40 |
 
 Shared assets ([nimble.css](https://github.com/Leftium/nimble.css), `main.css`, images and sounds) live in `static/`. Each
 implementation keeps its own copy of the few framework-neutral modules (the
@@ -50,27 +51,28 @@ saved timers. `./tasks/measure.sh` builds everything and prints this table.
 
 | Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add 100 timers, ms | JS heap idle / running, MB | Heap per timer, JS / DOM, bytes | DOM elements | Script time while running, ms/s |
 |---|---|---|---|---|---|---|---|---|
-| van-timer | $\color{#2da44e}\mathbf{13.9}$ / 5.8 / 5.1 | 597 | 102 | 57 | 0.85 / 1.70 | 5227 / 36527 | $\color{#2da44e}\mathbf{359}$ | 0.57 |
-| react-timer | 230.3 / 72.2 / 62.3 | 535 | 165 | 346 | 1.48 / 2.74 | 9546 / 35948 | $\color{#2da44e}\mathbf{359}$ | 3.01 |
-| react-imperative-timer | 193.6 / 61.6 / 53.0 | 558 | 158 | 348 | 1.42 / 2.66 | 8822 / 36359 | $\color{#2da44e}\mathbf{359}$ | 3.09 |
-| svelte-timer | 68.3 / 26.1 / 23.4 | 526 | 121 | 135 | 1.26 / 2.18 | 11500 / 34522 | $\color{#2da44e}\mathbf{359}$ | 1.19 |
-| solid-timer | 56.8 / 21.9 / 19.8 | 572 | 108 | 77 | 1.07 / 1.96 | 6958 / 34280 | $\color{#2da44e}\mathbf{359}$ | 0.86 |
-| angular-timer | 171.6 / 57.5 / 51.7 | 554 | 169 | 124 | 2.32 / 3.35 | 16479 / 36801 | 362 | 1.66 |
-| morph-timer | 25.2 / 9.2 / 8.1 | 570 | 100 | 2409 | 0.75 / 1.81 | 538 / 36542 | 361 | 0.33 |
-| morph-scoped-timer | 25.7 / 9.3 / 8.3 | 586 | 99 | 79 | 0.76 / 1.77 | 547 / 36535 | 362 | 0.35 |
-| html-tag-timer | 15.1 / 5.9 / 5.1 | 580 | 92 | 41 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 35036 | 361 | 0.26 |
-| html-tag-async-timer | 16.7 / 6.5 / 5.6 | 601 | $\color{#2da44e}\mathbf{91}$ | 50 | 0.69 / 1.63 | 279 / 35032 | 361 | 0.33 |
-| malinajs | 18.0 / 7.4 / 6.5 | 512 | 100 | 67 | 0.86 / 1.72 | 4882 / 36071 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.16}$ |
-| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 93 | 44 | 0.76 / 1.61 | 2836 / 35481 | 360 | 0.52 |
-| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 94 | 40 | 0.77 / 1.62 | 2927 / 33696 | 360 | 0.52 |
-| tsx-class | 17.8 / 6.4 / 5.6 | 513 | 94 | 42 | 0.75 / 1.60 | 1185 / 33697 | 360 | 0.51 |
-| tsx-signal | 19.9 / 7.1 / 6.2 | 508 | 96 | 44 | 0.79 / 1.64 | 1858 / 33695 | 360 | 0.74 |
-| tsx-context | 17.2 / 6.4 / 5.6 | 490 | 95 | 40 | 0.74 / 1.60 | 1133 / 33699 | 360 | 0.41 |
-| tsx-context-dom-traversal | 18.1 / 6.7 / 5.9 | 490 | 98 | 40 | 0.73 / 1.58 | 939 / $\color{#2da44e}\mathbf{33618}$ | 360 | 0.47 |
-| _action | 14.2 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 641 | 95 | 43 | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 798 / 36171 | 379 | 0.35 |
-| data-action | 14.4 / $\color{#2da44e}\mathbf{5.3}$ / 4.6 | 642 | 93 | $\color{#2da44e}\mathbf{37}$ | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 795 / 36169 | 379 | 0.33 |
-| stage-left | 15.8 / 5.9 / 5.1 | 568 | 94 | 45 | 0.77 / 1.62 | 2005 / 36829 | 401 | 0.46 |
-| vanilla | 14.1 / $\color{#2da44e}\mathbf{5.3}$ / $\color{#2da44e}\mathbf{4.5}$ | 603 | 94 | 41 | 0.69 / $\color{#2da44e}\mathbf{1.54}$ | 729 / 37371 | 400 | 0.41 |
+| van-timer | 13.9 / 5.8 / 5.1 | 597 | 106 | 53 | 0.87 / 1.72 | 5227 / 36527 | $\color{#2da44e}\mathbf{359}$ | 0.53 |
+| react-timer | 230.3 / 72.2 / 62.3 | 535 | 166 | 361 | 1.48 / 2.74 | 9546 / 35947 | $\color{#2da44e}\mathbf{359}$ | 2.71 |
+| react-imperative-timer | 193.6 / 61.6 / 53.0 | 558 | 157 | 346 | 1.42 / 2.67 | 8822 / 36359 | $\color{#2da44e}\mathbf{359}$ | 3.09 |
+| svelte-timer | 68.3 / 26.1 / 23.4 | 526 | 122 | 117 | 1.26 / 2.18 | 11500 / 34523 | $\color{#2da44e}\mathbf{359}$ | 1.34 |
+| solid-timer | 56.8 / 21.9 / 19.8 | 572 | 108 | 81 | 1.07 / 1.96 | 6958 / 34273 | $\color{#2da44e}\mathbf{359}$ | 0.79 |
+| angular-timer | 171.6 / 57.5 / 51.7 | 554 | 167 | 127 | 2.32 / 3.35 | 16478 / 36802 | 362 | 1.73 |
+| morph-timer | 25.2 / 9.2 / 8.1 | 570 | 97 | 2400 | 0.75 / 1.81 | 538 / 36541 | 361 | 0.33 |
+| morph-scoped-timer | 25.7 / 9.3 / 8.3 | 586 | 112 | 74 | 0.76 / 1.77 | 547 / 36536 | 362 | 0.40 |
+| html-tag-timer | 15.1 / 5.9 / 5.1 | 580 | 92 | 40 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 35036 | 361 | 0.37 |
+| html-tag-async-timer | 16.7 / 6.5 / 5.6 | 601 | 90 | 48 | 0.69 / 1.63 | 279 / 35031 | 361 | 0.45 |
+| malinajs | 18.0 / 7.4 / 6.5 | 512 | 93 | 62 | 0.86 / 1.71 | 4882 / 36078 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.25}$ |
+| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 92 | 49 | 0.76 / 1.61 | 2836 / 35479 | 360 | 0.56 |
+| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 91 | 41 | 0.77 / 1.62 | 2927 / 33701 | 360 | 0.57 |
+| tsx-class | 18.2 / 6.6 / 5.8 | 513 | 105 | 42 | 0.75 / 1.60 | 1206 / 33698 | 360 | 0.51 |
+| tsx-signal | 20.2 / 7.3 / 6.4 | 508 | 95 | 43 | 0.78 / 1.64 | 1859 / 33695 | 360 | 0.64 |
+| tsx-context | 17.6 / 6.6 / 5.8 | 490 | 93 | 41 | 0.74 / 1.60 | 1155 / 33695 | 360 | 0.59 |
+| tsx-context-dom-traversal | 18.5 / 6.9 / 6.1 | 490 | 100 | 40 | 0.73 / 1.58 | 961 / $\color{#2da44e}\mathbf{33619}$ | 360 | 0.34 |
+| _action | 14.2 / 5.3 / 4.6 | 641 | $\color{#2da44e}\mathbf{87}$ | 36 | 0.70 / 1.54 | 798 / 36170 | 379 | 0.39 |
+| data-action | 14.4 / 5.3 / 4.6 | 642 | 90 | 37 | 0.70 / 1.54 | 795 / 36168 | 379 | 0.38 |
+| stage-left | 15.8 / 5.9 / 5.1 | 568 | 99 | 39 | 0.77 / 1.62 | 2005 / 36829 | 401 | 0.44 |
+| vanilla | 14.1 / 5.3 / 4.5 | 603 | 94 | 40 | 0.69 / 1.54 | 729 / 37370 | 400 | 0.37 |
+| astro-timer | $\color{#2da44e}\mathbf{13.1}$ / $\color{#2da44e}\mathbf{4.6}$ / $\color{#2da44e}\mathbf{3.9}$ | 552 | 90 | $\color{#2da44e}\mathbf{32}$ | $\color{#2da44e}\mathbf{0.67}$ / $\color{#2da44e}\mathbf{1.52}$ | 479 / 34366 | 384 | 0.40 |
 
 Lower is better in every column, and the best in each is in bold green.
 
@@ -222,6 +224,17 @@ What stands out:
   0.39). But the code it writes for each component makes it 5.9 KB brotli
   against tsx-context's 5.6 and _action's 4.6, and its compiler comes to about
   1,100 lines.
+- **Markup rendered when the site is built makes the smallest page.**
+  astro-timer's markup is Astro components, which Astro renders to HTML at
+  build time; none of Astro reaches the browser. The page keeps the header,
+  a card and both dialogs (their sound lists included) in `<template>`s in its
+  `<head>`, so the `<body>` still starts empty, and its script clones them. Each
+  card is a `<timer-card>` custom element that listens on itself. With no
+  markup in its script, it's the smallest page, 3.9 KB brotli against
+  vanilla's 4.5, and it adds 100 timers in 32 ms, against _action's 36 and
+  vanilla's 40. It keeps 479 bytes of JS per timer, against vanilla's 729,
+  and 34.4 KB of DOM against 37.4, since Astro drops the whitespace between
+  tags as JSX does. The `<timer-card>` around each card makes 384 elements.
 - **Signals cost some memory back.** tsx-signal is tsx-class with its state
   in signals: each binding follows the signals it reads and runs again by
   itself when one changes, so nothing calls `update()`. That saves 5 lines (508

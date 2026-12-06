@@ -44,6 +44,8 @@ mkdir dist
 
 (cd src/van-timer/ && npm run build) &
 
+(cd src/astro-timer/ && npm run build) &
+
 wait
 
 # Give the files without a hash in their name one in their URL.

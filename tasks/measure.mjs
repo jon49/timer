@@ -35,6 +35,7 @@ let apps = [
     ["data-action", "/data-action/", "src/data-action", "`data-action` attributes", "none"],
     ["stage-left", "/stage-left/", "src/stage-left", "stage-left templates + custom elements", "none"],
     ["vanilla", "/vanilla/", "src/vanilla", "custom elements", "none"],
+    ["astro-timer", "/astro/", "src/astro-timer", "Astro components rendered to `<template>`s at build time + custom elements", "none (Astro runs at build time)"],
 ]
 
 let TIMERS = 20
@@ -103,7 +104,7 @@ function sourceLines(dir) {
             let p = join(d, name)
             if (name === "node_modules" || name === "public" || name === "lib" || name.startsWith(".")) continue
             if (statSync(p).isDirectory()) walk(p)
-            else if ([".ts", ".tsx", ".js", ".jsx", ".svelte", ".xht"].includes(extname(p)) && !p.endsWith(".d.ts"))
+            else if ([".ts", ".tsx", ".js", ".jsx", ".svelte", ".xht", ".astro"].includes(extname(p)) && !p.endsWith(".d.ts"))
                 lines += codeLines(readFileSync(p, "utf8"))
         }
     }
