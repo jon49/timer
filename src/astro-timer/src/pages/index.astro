@@ -1,13 +1,11 @@
 ---
-// The page. Astro renders it, and every component in it, when the site is
-// built; nothing of Astro's runs in the browser. The body stays empty, like
-// every implementation's, so that startup times compare the same work: the
-// header, main and footer, a timer's card and both dialogs wait in
-// <template>s, which scripts/ clones and brings to life.
+// The page, rendered when the site is built. Each component brings its own
+// <script>, which Astro bundles; those make it work in the browser. The timers
+// themselves are saved in localStorage, so they can only be drawn there.
 import Footer from "../components/Footer.astro"
 import GlobalOptions from "../components/GlobalOptions.astro"
 import Header from "../components/Header.astro"
-import Timer from "../components/Timer.astro"
+import TimerList from "../components/TimerList.astro"
 import TimerOptions from "../components/TimerOptions.astro"
 ---
 <!DOCTYPE html>
@@ -22,17 +20,14 @@ import TimerOptions from "../components/TimerOptions.astro"
     <script is:inline src="js/theme.js"></script>
     <link href="images/timer.ico" rel="icon" type="image/x-icon">
     <link href="manifest.json" rel="manifest">
-    <template id="page-template">
-        <Header />
-        <main id="timer"><section class="grid timer-cards"></section></main>
-        <Footer />
-    </template>
-    <template id="timer-template"><Timer /></template>
-    <template id="timer-options-template"><TimerOptions /></template>
-    <template id="global-options-template"><GlobalOptions /></template>
-    <script src="../scripts/main.ts"></script>
 </head>
 
-<body></body>
+<body>
+    <Header />
+    <main id="timer"><TimerList /></main>
+    <Footer />
+    <TimerOptions />
+    <GlobalOptions />
+</body>
 
 </html>

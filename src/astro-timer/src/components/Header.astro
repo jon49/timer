@@ -1,21 +1,33 @@
 ---
-// A click on a `data-action` button calls that action in scripts/main.ts.
 // theme.js handles the theme toggle.
 ---
 <header>
     <nav>
         <ul>
             <li class="pb-0 pt-0">
-                <h1 class="m-0"><img data-action="addTimer" class="pointer" src="images/timer.svg"
+                <h1 class="m-0"><img data-add-timer class="pointer" src="images/timer.svg"
                         alt="Timer Hourglass logo" style="height: 2em; width: 1.56em;"></h1>
             </li>
         </ul>
         <ul>
             <li><button class="theme-toggle" aria-label="Toggle theme" title="Toggle theme"></button></li>
-            <li><button data-action="addTimer">Add Timer</button></li>
-            <li><button data-action="openOptions" aria-label="Options for all timers">&#9881;</button></li>
-            <li><button data-action="downloadData" aria-label="Download timer data" title="Download timer data">&#11015;</button></li>
-            <li><button data-action="uploadData" aria-label="Upload timer data" title="Upload timer data">&#11014;</button></li>
+            <li><button data-add-timer>Add Timer</button></li>
+            <li><button id="open-global-options" aria-label="Options for all timers">&#9881;</button></li>
+            <li><button id="download" aria-label="Download timer data" title="Download timer data">&#11015;</button></li>
+            <li><button id="upload" aria-label="Upload timer data" title="Upload timer data">&#11014;</button></li>
         </ul>
     </nav>
 </header>
+
+<script>
+    import { downloadData, uploadData } from "../shared/data-transfer"
+
+    for (const button of document.querySelectorAll("[data-add-timer]")) {
+        button.addEventListener("click", () => document.dispatchEvent(new Event("timer:add")))
+    }
+    document.getElementById("open-global-options")!.addEventListener("click", () => {
+        document.querySelector<HTMLDialogElement>("#global-options")!.showModal()
+    })
+    document.getElementById("download")!.addEventListener("click", downloadData)
+    document.getElementById("upload")!.addEventListener("click", uploadData)
+</script>

@@ -1,0 +1,192 @@
+---
+// A timer's card. It can't be drawn here, since the timers are saved in the
+// browser, so it waits in a <template> for TimerList to copy, with the
+// timer's id in data-id. The time is the text after the pencil, which the
+// card rewrites in place.
+---
+<template id="timer-card">
+    <timer-card>
+        <article>
+            <header class="timer-title">
+                <label aria-label="Timer Title">&#9998;</label>
+                <input class="plain" name="title" type="text" placeholder="Title">
+                <button class="plain delete" aria-label="Delete timer">❌</button>
+            </header>
+            <button class="plain time" title="Edit time"><span aria-hidden="true">&#9998; </span>00:00:00</button>
+            <fieldset class="nc-join time-entry" hidden>
+                <input name="hours" type="number" placeholder="h">
+                <input name="minutes" type="number" placeholder="m">
+                <input name="seconds" type="number" placeholder="s">
+            </fieldset>
+            <div class="flex justify-between">
+                <div class="flex">
+                    <button class="clock" style="width: 140px;" title="Click to stop."
+                        aria-label="Click to start.">Start</button>
+                    <button class="restart" hidden aria-label="Restart">&#8635;</button>
+                    <button class="options" aria-label="Timer options">&#9881;</button>
+                </div>
+            </div>
+        </article>
+    </timer-card>
+</template>
+
+<script>
+    import { formatClock, getAlarm, playAlarm } from "../shared/alarm"
+    import { timerStore } from "../shared/data-store"
+    import { tickCoordinator } from "../shared/tick-coordinator"
+    import type { TimerData } from "../shared/types"
+    import { formatTime, type TimerState } from "../shared/utils"
+
+    const limits = { hours: 23, minutes: 59, seconds: 59 }
+
+    class TimerCard extends HTMLElement {
+        timerId = 0
+        state: TimerState = "stopped"
+        editing = false
+        startedAt = 0
+        duration = 0
+        timeout = 0
+        autoStop = 0
+        stopAudio = () => { }
+        timeButton!: HTMLButtonElement
+        time!: Text
+        timeEntry!: HTMLFieldSetElement
+        clock!: HTMLButtonElement
+        restart!: HTMLButtonElement
+
+        connectedCallback() {
+            const id = this.timerId = Number(this.dataset.id)
+            const timer = this.timer
+
+            const title = this.querySelector<HTMLInputElement>("input[name=title]")!
+            title.id = this.querySelector("label")!.htmlFor = `timerTitle${id}`
+            title.value = timer.title
+            title.addEventListener("change", () => this.save({ title: title.value }))
+
+            this.timeButton = this.querySelector(".time")!
+            this.time = this.timeButton.lastChild as Text
+            this.timeButton.addEventListener("click", () => this.editTime())
+
+            this.timeEntry = this.querySelector(".time-entry")!
+            for (const input of this.timeEntry.querySelectorAll("input")) {
+                input.value = formatTime(timer[input.name as keyof typeof limits])
+                input.addEventListener("change", () => this.setTime(input))
+            }
+            // The inputs stay while the focus is in them.
+            this.timeEntry.addEventListener("focusin", () => this.editing = true)
+            this.timeEntry.addEventListener("focusout", e => {
+                if (this.timeEntry.contains(e.relatedTarget as Node | null)) return
+                this.editing = false
+                this.showTime()
+            })
+
+            this.clock = this.querySelector(".clock")!
+            this.clock.addEventListener("click", () => this.state === "stopped" ? this.start() : this.stop())
+            this.restart = this.querySelector(".restart")!
+            this.restart.addEventListener("click", () => this.start())
+            this.querySelector(".options")!.addEventListener("click", () =>
+                document.dispatchEvent(new CustomEvent("timer:options", { detail: id })))
+            this.querySelector(".delete")!.addEventListener("click", () => {
+                timerStore.deleteTimer(id)
+                this.remove()
+            })
+
+            this.showTime()
+        }
+
+        disconnectedCallback() {
+            this.clear()
+        }
+
+        get timer() {
+            return timerStore.getTimer(this.timerId)
+        }
+
+        save(patch: Partial<TimerData>) {
+            timerStore.updateTimer({ ...this.timer, ...patch })
+        }
+
+        setTime(input: HTMLInputElement) {
+            const name = input.name as keyof typeof limits
+            const value = +input.value
+            if (Number.isInteger(value) && value >= 0 && value <= limits[name]) {
+                this.save({ [name]: value })
+            }
+            input.value = formatTime(this.timer[name])
+            // A running timer keeps going; the new time is for its next start.
+            this.showTime()
+        }
+
+        // The time's inputs show while it's being edited, and while it's zero (as
+        // a new timer's is), since there's nothing to show then.
+        showTime() {
+            const entry = this.editing || timerStore.getTotalTime(this.timerId) === 0
+            this.time.data = this.timeText()
+            this.timeButton.hidden = entry
+            this.timeEntry.hidden = !entry
+        }
+
+        // The countdown while running, 00:00:00 while ringing, else the set time.
+        timeText(now = Math.floor(Date.now() / 1e3)) {
+            return formatClock(
+                this.state === "running" ? this.duration - (now - this.startedAt)
+                : this.state === "alarm" ? 0
+                : timerStore.getTotalTime(this.timerId))
+        }
+
+        editTime() {
+            this.editing = true
+            this.showTime()
+            this.timeEntry.querySelector("input")!.focus()
+        }
+
+        // Also restarts a running or ringing timer.
+        start() {
+            this.clear()
+            this.startedAt = Math.floor(Date.now() / 1e3)
+            this.duration = timerStore.getTotalTime(this.timerId)
+            this.setState("running")
+            tickCoordinator.subscribe(this.timerId, now => this.time.data = this.timeText(now))
+            this.timeout = setTimeout(() => this.ring(), this.duration * 1e3)
+        }
+
+        stop() {
+            this.clear()
+            this.setState("stopped")
+        }
+
+        ring() {
+            this.clear()
+            const sound = getAlarm(this.timer.sound, timerStore.data.allowedSounds)
+            this.setState("alarm", sound?.title)
+            // With the focus ring, even after a mouse click (a plain focus() has
+            // none then). Blurred first, since focusing the button that already
+            // has the focus (Start was clicked) changes nothing.
+            this.clock.blur()
+            this.clock.focus({ focusVisible: true })
+            if (!sound) return
+            this.stopAudio = playAlarm(new Audio(), sound)
+            // Stop the alarm after 2 minutes.
+            this.autoStop = setTimeout(() => this.stop(), 12e4)
+        }
+
+        setState(state: TimerState, title = "Click to stop.") {
+            this.state = state
+            this.clock.textContent = state === "stopped" ? "Start" : "Stop"
+            this.clock.title = title
+            this.clock.ariaLabel = state === "running" ? "Click to stop." : "Click to start."
+            this.restart.hidden = state === "stopped"
+            this.showTime()
+        }
+
+        clear() {
+            tickCoordinator.unsubscribe(this.timerId)
+            clearTimeout(this.timeout)
+            clearTimeout(this.autoStop)
+            this.stopAudio()
+            this.stopAudio = () => { }
+        }
+    }
+
+    customElements.define("timer-card", TimerCard)
+</script>

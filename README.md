@@ -17,28 +17,28 @@ switch between them without losing your timers.
 
 | Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add 100 timers, ms | JS heap idle / running, MB | Heap per timer, JS / DOM, bytes | DOM elements | Script time while running, ms/s |
 |---|---|---|---|---|---|---|---|---|
-| van-timer | 13.9 / 5.8 / 5.1 | 597 | 106 | 53 | 0.87 / 1.72 | 5227 / 36527 | $\color{#2da44e}\mathbf{359}$ | 0.53 |
-| react-timer | 230.3 / 72.2 / 62.3 | 535 | 166 | 361 | 1.48 / 2.74 | 9546 / 35947 | $\color{#2da44e}\mathbf{359}$ | 2.71 |
-| react-imperative-timer | 193.6 / 61.6 / 53.0 | 558 | 157 | 346 | 1.42 / 2.67 | 8822 / 36359 | $\color{#2da44e}\mathbf{359}$ | 3.09 |
-| svelte-timer | 68.3 / 26.1 / 23.4 | 526 | 122 | 117 | 1.26 / 2.18 | 11500 / 34523 | $\color{#2da44e}\mathbf{359}$ | 1.34 |
-| solid-timer | 56.8 / 21.9 / 19.8 | 572 | 108 | 81 | 1.07 / 1.96 | 6958 / 34273 | $\color{#2da44e}\mathbf{359}$ | 0.79 |
-| angular-timer | 171.6 / 57.5 / 51.7 | 554 | 167 | 127 | 2.32 / 3.35 | 16478 / 36802 | 362 | 1.73 |
-| morph-timer | 25.2 / 9.2 / 8.1 | 570 | 97 | 2400 | 0.75 / 1.81 | 538 / 36541 | 361 | 0.33 |
-| morph-scoped-timer | 25.7 / 9.3 / 8.3 | 586 | 112 | 74 | 0.76 / 1.77 | 547 / 36536 | 362 | 0.40 |
-| html-tag-timer | 15.1 / 5.9 / 5.1 | 580 | 92 | 40 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 35036 | 361 | 0.37 |
-| html-tag-async-timer | 16.7 / 6.5 / 5.6 | 601 | 90 | 48 | 0.69 / 1.63 | 279 / 35031 | 361 | 0.45 |
-| malinajs | 18.0 / 7.4 / 6.5 | 512 | 93 | 62 | 0.86 / 1.71 | 4882 / 36078 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.25}$ |
-| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 92 | 49 | 0.76 / 1.61 | 2836 / 35479 | 360 | 0.56 |
-| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 91 | 41 | 0.77 / 1.62 | 2927 / 33701 | 360 | 0.57 |
-| tsx-class | 18.2 / 6.6 / 5.8 | 513 | 105 | 42 | 0.75 / 1.60 | 1206 / 33698 | 360 | 0.51 |
-| tsx-signal | 20.2 / 7.3 / 6.4 | 508 | 95 | 43 | 0.78 / 1.64 | 1859 / 33695 | 360 | 0.64 |
-| tsx-context | 17.6 / 6.6 / 5.8 | 490 | 93 | 41 | 0.74 / 1.60 | 1155 / 33695 | 360 | 0.59 |
-| tsx-context-dom-traversal | 18.5 / 6.9 / 6.1 | 490 | 100 | 40 | 0.73 / 1.58 | 961 / $\color{#2da44e}\mathbf{33619}$ | 360 | 0.34 |
-| _action | 14.2 / 5.3 / 4.6 | 641 | $\color{#2da44e}\mathbf{87}$ | 36 | 0.70 / 1.54 | 798 / 36170 | 379 | 0.39 |
-| data-action | 14.4 / 5.3 / 4.6 | 642 | 90 | 37 | 0.70 / 1.54 | 795 / 36168 | 379 | 0.38 |
-| stage-left | 15.8 / 5.9 / 5.1 | 568 | 99 | 39 | 0.77 / 1.62 | 2005 / 36829 | 401 | 0.44 |
-| vanilla | 14.1 / 5.3 / 4.5 | 603 | 94 | 40 | 0.69 / 1.54 | 729 / 37370 | 400 | 0.37 |
-| astro-timer | $\color{#2da44e}\mathbf{13.1}$ / $\color{#2da44e}\mathbf{4.6}$ / $\color{#2da44e}\mathbf{3.9}$ | 552 | 90 | $\color{#2da44e}\mathbf{32}$ | $\color{#2da44e}\mathbf{0.67}$ / $\color{#2da44e}\mathbf{1.52}$ | 479 / 34366 | 384 | 0.40 |
+| van-timer | 13.9 / 5.8 / 5.1 | 597 | 100 | 86 | 0.85 / 1.70 | 5227 / 36525 | $\color{#2da44e}\mathbf{359}$ | 0.49 |
+| react-timer | 230.3 / 72.2 / 62.3 | 535 | 167 | 347 | 1.48 / 2.74 | 9546 / 35947 | $\color{#2da44e}\mathbf{359}$ | 3.16 |
+| react-imperative-timer | 193.6 / 61.6 / 53.0 | 558 | 159 | 349 | 1.42 / 2.65 | 8822 / 36359 | $\color{#2da44e}\mathbf{359}$ | 3.13 |
+| svelte-timer | 68.3 / 26.1 / 23.4 | 526 | 119 | 121 | 1.26 / 2.18 | 11501 / 34521 | $\color{#2da44e}\mathbf{359}$ | 1.30 |
+| solid-timer | 56.8 / 21.9 / 19.8 | 572 | 106 | 78 | 1.07 / 1.96 | 6958 / 34279 | $\color{#2da44e}\mathbf{359}$ | 0.83 |
+| angular-timer | 171.6 / 57.5 / 51.7 | 554 | 165 | 126 | 2.32 / 3.35 | 16476 / 36801 | 362 | 1.94 |
+| morph-timer | 25.2 / 9.2 / 8.1 | 570 | 97 | 2475 | 0.75 / 1.81 | 538 / 36536 | 361 | 0.31 |
+| morph-scoped-timer | 25.7 / 9.3 / 8.3 | 586 | 99 | 83 | 0.76 / 1.77 | 547 / 36536 | 362 | 0.36 |
+| html-tag-timer | 15.1 / 5.9 / 5.1 | 580 | 91 | 41 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 35032 | 361 | 0.37 |
+| html-tag-async-timer | 16.7 / 6.5 / 5.6 | 601 | 92 | 48 | 0.69 / 1.63 | 279 / 35033 | 361 | 0.38 |
+| malinajs | 18.0 / 7.4 / 6.5 | 512 | 99 | 67 | 0.86 / 1.71 | 4882 / 36073 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.24}$ |
+| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 93 | 47 | 0.76 / 1.61 | 2836 / 35481 | 360 | 0.51 |
+| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 94 | 38 | 0.77 / 1.62 | 2927 / 33697 | 360 | 0.49 |
+| tsx-class | 18.2 / 6.6 / 5.8 | 513 | 94 | 56 | 0.75 / 1.60 | 1206 / 33701 | 360 | 0.53 |
+| tsx-signal | 20.2 / 7.3 / 6.4 | 508 | 103 | 44 | 0.78 / 1.64 | 1860 / 33694 | 360 | 0.58 |
+| tsx-context | 17.6 / 6.6 / 5.8 | 490 | 97 | 40 | 0.74 / 1.60 | 1155 / 33695 | 360 | 0.62 |
+| tsx-context-dom-traversal | 18.5 / 6.9 / 6.1 | 490 | 94 | 36 | 0.73 / 1.58 | 961 / 33621 | 360 | 0.43 |
+| _action | 14.1 / $\color{#2da44e}\mathbf{5.2}$ / $\color{#2da44e}\mathbf{4.5}$ | 615 | $\color{#2da44e}\mathbf{89}$ | 35 | 0.69 / $\color{#2da44e}\mathbf{1.54}$ | 495 / $\color{#2da44e}\mathbf{33395}$ | $\color{#2da44e}\mathbf{359}$ | 0.28 |
+| data-action | 14.4 / 5.3 / 4.6 | 642 | 94 | 37 | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 795 / 36165 | 379 | 0.33 |
+| stage-left | 15.8 / 5.9 / 5.1 | 568 | 93 | 44 | 0.77 / 1.62 | 2002 / 36829 | 401 | 0.44 |
+| vanilla | 14.1 / 5.3 / $\color{#2da44e}\mathbf{4.5}$ | 603 | 94 | 46 | 0.69 / $\color{#2da44e}\mathbf{1.54}$ | 729 / 37370 | 400 | 0.36 |
+| astro-timer | $\color{#2da44e}\mathbf{13.7}$ / 5.5 / 4.6 | 519 | 101 | $\color{#2da44e}\mathbf{32}$ | 0.70 / 1.56 | 951 / 35496 | 452 | 0.40 |
 
 Shared assets ([nimble.css](https://github.com/Leftium/nimble.css), `main.css`, images and sounds) live in `static/`. Each
 implementation keeps its own copy of the few framework-neutral modules (the
@@ -51,28 +51,28 @@ saved timers. `./tasks/measure.sh` builds everything and prints this table.
 
 | Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add 100 timers, ms | JS heap idle / running, MB | Heap per timer, JS / DOM, bytes | DOM elements | Script time while running, ms/s |
 |---|---|---|---|---|---|---|---|---|
-| van-timer | 13.9 / 5.8 / 5.1 | 597 | 106 | 53 | 0.87 / 1.72 | 5227 / 36527 | $\color{#2da44e}\mathbf{359}$ | 0.53 |
-| react-timer | 230.3 / 72.2 / 62.3 | 535 | 166 | 361 | 1.48 / 2.74 | 9546 / 35947 | $\color{#2da44e}\mathbf{359}$ | 2.71 |
-| react-imperative-timer | 193.6 / 61.6 / 53.0 | 558 | 157 | 346 | 1.42 / 2.67 | 8822 / 36359 | $\color{#2da44e}\mathbf{359}$ | 3.09 |
-| svelte-timer | 68.3 / 26.1 / 23.4 | 526 | 122 | 117 | 1.26 / 2.18 | 11500 / 34523 | $\color{#2da44e}\mathbf{359}$ | 1.34 |
-| solid-timer | 56.8 / 21.9 / 19.8 | 572 | 108 | 81 | 1.07 / 1.96 | 6958 / 34273 | $\color{#2da44e}\mathbf{359}$ | 0.79 |
-| angular-timer | 171.6 / 57.5 / 51.7 | 554 | 167 | 127 | 2.32 / 3.35 | 16478 / 36802 | 362 | 1.73 |
-| morph-timer | 25.2 / 9.2 / 8.1 | 570 | 97 | 2400 | 0.75 / 1.81 | 538 / 36541 | 361 | 0.33 |
-| morph-scoped-timer | 25.7 / 9.3 / 8.3 | 586 | 112 | 74 | 0.76 / 1.77 | 547 / 36536 | 362 | 0.40 |
-| html-tag-timer | 15.1 / 5.9 / 5.1 | 580 | 92 | 40 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 35036 | 361 | 0.37 |
-| html-tag-async-timer | 16.7 / 6.5 / 5.6 | 601 | 90 | 48 | 0.69 / 1.63 | 279 / 35031 | 361 | 0.45 |
-| malinajs | 18.0 / 7.4 / 6.5 | 512 | 93 | 62 | 0.86 / 1.71 | 4882 / 36078 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.25}$ |
-| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 92 | 49 | 0.76 / 1.61 | 2836 / 35479 | 360 | 0.56 |
-| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 91 | 41 | 0.77 / 1.62 | 2927 / 33701 | 360 | 0.57 |
-| tsx-class | 18.2 / 6.6 / 5.8 | 513 | 105 | 42 | 0.75 / 1.60 | 1206 / 33698 | 360 | 0.51 |
-| tsx-signal | 20.2 / 7.3 / 6.4 | 508 | 95 | 43 | 0.78 / 1.64 | 1859 / 33695 | 360 | 0.64 |
-| tsx-context | 17.6 / 6.6 / 5.8 | 490 | 93 | 41 | 0.74 / 1.60 | 1155 / 33695 | 360 | 0.59 |
-| tsx-context-dom-traversal | 18.5 / 6.9 / 6.1 | 490 | 100 | 40 | 0.73 / 1.58 | 961 / $\color{#2da44e}\mathbf{33619}$ | 360 | 0.34 |
-| _action | 14.2 / 5.3 / 4.6 | 641 | $\color{#2da44e}\mathbf{87}$ | 36 | 0.70 / 1.54 | 798 / 36170 | 379 | 0.39 |
-| data-action | 14.4 / 5.3 / 4.6 | 642 | 90 | 37 | 0.70 / 1.54 | 795 / 36168 | 379 | 0.38 |
-| stage-left | 15.8 / 5.9 / 5.1 | 568 | 99 | 39 | 0.77 / 1.62 | 2005 / 36829 | 401 | 0.44 |
-| vanilla | 14.1 / 5.3 / 4.5 | 603 | 94 | 40 | 0.69 / 1.54 | 729 / 37370 | 400 | 0.37 |
-| astro-timer | $\color{#2da44e}\mathbf{13.1}$ / $\color{#2da44e}\mathbf{4.6}$ / $\color{#2da44e}\mathbf{3.9}$ | 552 | 90 | $\color{#2da44e}\mathbf{32}$ | $\color{#2da44e}\mathbf{0.67}$ / $\color{#2da44e}\mathbf{1.52}$ | 479 / 34366 | 384 | 0.40 |
+| van-timer | 13.9 / 5.8 / 5.1 | 597 | 100 | 86 | 0.85 / 1.70 | 5227 / 36525 | $\color{#2da44e}\mathbf{359}$ | 0.49 |
+| react-timer | 230.3 / 72.2 / 62.3 | 535 | 167 | 347 | 1.48 / 2.74 | 9546 / 35947 | $\color{#2da44e}\mathbf{359}$ | 3.16 |
+| react-imperative-timer | 193.6 / 61.6 / 53.0 | 558 | 159 | 349 | 1.42 / 2.65 | 8822 / 36359 | $\color{#2da44e}\mathbf{359}$ | 3.13 |
+| svelte-timer | 68.3 / 26.1 / 23.4 | 526 | 119 | 121 | 1.26 / 2.18 | 11501 / 34521 | $\color{#2da44e}\mathbf{359}$ | 1.30 |
+| solid-timer | 56.8 / 21.9 / 19.8 | 572 | 106 | 78 | 1.07 / 1.96 | 6958 / 34279 | $\color{#2da44e}\mathbf{359}$ | 0.83 |
+| angular-timer | 171.6 / 57.5 / 51.7 | 554 | 165 | 126 | 2.32 / 3.35 | 16476 / 36801 | 362 | 1.94 |
+| morph-timer | 25.2 / 9.2 / 8.1 | 570 | 97 | 2475 | 0.75 / 1.81 | 538 / 36536 | 361 | 0.31 |
+| morph-scoped-timer | 25.7 / 9.3 / 8.3 | 586 | 99 | 83 | 0.76 / 1.77 | 547 / 36536 | 362 | 0.36 |
+| html-tag-timer | 15.1 / 5.9 / 5.1 | 580 | 91 | 41 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 35032 | 361 | 0.37 |
+| html-tag-async-timer | 16.7 / 6.5 / 5.6 | 601 | 92 | 48 | 0.69 / 1.63 | 279 / 35033 | 361 | 0.38 |
+| malinajs | 18.0 / 7.4 / 6.5 | 512 | 99 | 67 | 0.86 / 1.71 | 4882 / 36073 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.24}$ |
+| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 93 | 47 | 0.76 / 1.61 | 2836 / 35481 | 360 | 0.51 |
+| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 94 | 38 | 0.77 / 1.62 | 2927 / 33697 | 360 | 0.49 |
+| tsx-class | 18.2 / 6.6 / 5.8 | 513 | 94 | 56 | 0.75 / 1.60 | 1206 / 33701 | 360 | 0.53 |
+| tsx-signal | 20.2 / 7.3 / 6.4 | 508 | 103 | 44 | 0.78 / 1.64 | 1860 / 33694 | 360 | 0.58 |
+| tsx-context | 17.6 / 6.6 / 5.8 | 490 | 97 | 40 | 0.74 / 1.60 | 1155 / 33695 | 360 | 0.62 |
+| tsx-context-dom-traversal | 18.5 / 6.9 / 6.1 | 490 | 94 | 36 | 0.73 / 1.58 | 961 / 33621 | 360 | 0.43 |
+| _action | 14.1 / $\color{#2da44e}\mathbf{5.2}$ / $\color{#2da44e}\mathbf{4.5}$ | 615 | $\color{#2da44e}\mathbf{89}$ | 35 | 0.69 / $\color{#2da44e}\mathbf{1.54}$ | 495 / $\color{#2da44e}\mathbf{33395}$ | $\color{#2da44e}\mathbf{359}$ | 0.28 |
+| data-action | 14.4 / 5.3 / 4.6 | 642 | 94 | 37 | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 795 / 36165 | 379 | 0.33 |
+| stage-left | 15.8 / 5.9 / 5.1 | 568 | 93 | 44 | 0.77 / 1.62 | 2002 / 36829 | 401 | 0.44 |
+| vanilla | 14.1 / 5.3 / $\color{#2da44e}\mathbf{4.5}$ | 603 | 94 | 46 | 0.69 / $\color{#2da44e}\mathbf{1.54}$ | 729 / 37370 | 400 | 0.36 |
+| astro-timer | $\color{#2da44e}\mathbf{13.7}$ / 5.5 / 4.6 | 519 | 101 | $\color{#2da44e}\mathbf{32}$ | 0.70 / 1.56 | 951 / 35496 | 452 | 0.40 |
 
 Lower is better in every column, and the best in each is in bold green.
 
@@ -90,9 +90,10 @@ What each column measures:
   stage-left's template library).
 - **Startup**: from navigation until the browser has drawn all 20 timers (the
   end of the frame's style, layout and paint), with the CPU slowed 4× to stand
-  in for a phone. Median of 7 runs. Every page starts from the same empty
-  `<body>` and draws its header and footer from its script, so each one does
-  the same work before its first frame. Runs vary by about ±10 ms, so smaller
+  in for a phone. Median of 7 runs. Every page but astro-timer's starts from
+  the same empty `<body>` and draws its header and footer from its script, so
+  each one does the same work before its first frame. astro-timer's HTML has
+  all but the cards. Runs vary by about ±10 ms, so smaller
   differences are noise.
 - **Add 100 timers**: clicking Add Timer 100 times on an empty page, waiting for
   each new timer to appear. CPU slowed 4×, median of 3 runs.
@@ -168,8 +169,8 @@ What stands out:
   What they compile to is what _action has by hand: each component is a
   `<template>`, the elements it changes carry an `x`, and its handlers are
   `_click="name"` attributes on one listener. `npm run show src/Timer.xht`
-  prints it. It comes to 4.9 KB brotli, against Malina's 6.5 and _action's 4.6,
-  and adds 100 timers in 46 ms, against _action's 36. Its runtime, about
+  prints it. It comes to 4.9 KB brotli, against Malina's 6.5 and _action's 4.5,
+  and adds 100 timers in 46 ms, against _action's 35. Its runtime, about
   190 lines next to the compiler, isn't counted, just as Malina's isn't. Each
   second, a running timer checks all 13 of its bindings and writes the one that
   changed, the time.
@@ -184,7 +185,7 @@ What stands out:
   in it, and of every binding's getter: 2.8–2.9 KB per timer. tsx-class makes
   each component a class. Its handlers are methods, and each binding compiles
   to one function per class that every instance calls with itself as `this`.
-  That's 1.2 KB per timer, 60% less, against Malina's 4.9 and _action's 0.8.
+  That's 1.2 KB per timer, 60% less, against Malina's 4.9 and _action's 0.5.
   What's left over _action is the bookkeeping for the bindings and the list,
   and the two closures App makes for each timer's `onDelete`. It costs `this.`
   everywhere, as _action does, 23 more lines, and 0.6 KB. And `render()` may
@@ -217,24 +218,39 @@ What stands out:
   (`$.$e1.hidden = !!$v`). The text and blocks' anchors are in the template,
   found by traversing it (`firstChild.nextSibling`, not `childNodes[1]`, which
   Blink keeps a NodeList for: 280 bytes of DOM per timer), not swapped in.
-  It adds 100 timers in 38 ms against _action's 36 (tsx-context takes 40),
-  and keeps 939 bytes per timer against tsx-context's 1,133 and _action's 798.
+  It adds 100 timers in 38 ms against _action's 35 (tsx-context takes 40),
+  and keeps 939 bytes per timer against tsx-context's 1,133 and _action's 495.
   Its startup and script time while running are _action's, within what
   changes from one run to the next (94 ms against 93, 0.23 ms a second against
   0.39). But the code it writes for each component makes it 5.9 KB brotli
-  against tsx-context's 5.6 and _action's 4.6, and its compiler comes to about
+  against tsx-context's 5.6 and _action's 4.5, and its compiler comes to about
   1,100 lines.
-- **Markup rendered when the site is built makes the smallest page.**
-  astro-timer's markup is Astro components, which Astro renders to HTML at
-  build time; none of Astro reaches the browser. The page keeps the header,
-  a card and both dialogs (their sound lists included) in `<template>`s in its
-  `<head>`, so the `<body>` still starts empty, and its script clones them. Each
-  card is a `<timer-card>` custom element that listens on itself. With no
-  markup in its script, it's the smallest page, 3.9 KB brotli against
-  vanilla's 4.5, and it adds 100 timers in 32 ms, against _action's 36 and
-  vanilla's 40. It keeps 479 bytes of JS per timer, against vanilla's 729,
-  and 34.4 KB of DOM against 37.4, since Astro drops the whitespace between
-  tags as JSX does. The `<timer-card>` around each card makes 384 elements.
+- **Astro's way costs what the docs' patterns cost.** astro-timer is
+  written as Astro's docs teach, with no UI framework: `.astro` components
+  that Astro renders to HTML at build time, each with its own `<script>`.
+  It's the one page whose `<body>` isn't empty: the header, footer and both
+  dialogs are in its HTML, and only the cards, saved in the browser, are drawn
+  by script, from a `<template>` that a `<timer-list>` copies. Each card is a
+  `<timer-card>` custom element that sets itself up in `connectedCallback`,
+  with a listener per control, and the components talk through document
+  events. It's the shortest of the hand-written ones (519 lines) and adds 100
+  timers fastest (32 ms), but the docs' patterns cost: a listener closure per
+  control makes 951 bytes of JS per timer, against vanilla's 729; the dialogs
+  waiting in the page make 452 elements; and Astro writes each component's
+  script as a module of its own, 7 files in all, which start in 101 ms
+  against 89–94 for the others like it. Astro itself adds nothing in the
+  browser: everything it runs, it runs at build time.
+- **What a first, less Astro-like astro-timer taught _action.** It kept the
+  page in `<template>`s in the `<head>`, and was the lightest of all: no
+  whitespace text nodes in its cards (Astro's `compressHTML` drops them), the
+  time written into the text after the pencil rather than a `<span>`, and only
+  the elements it changes kept as fields. _action now does the same: its
+  templates drop the whitespace between lines, its time has no `<span>`, a
+  timer keeps its five elements as fields in place of a proxy over all of
+  them, and the time entry's focus goes through `_focusin`/`_focusout`
+  actions rather than two closures per card. That takes it from 798 to 495
+  bytes of JS per timer, from 36.2 to 33.4 KB of DOM, the least of all, and
+  from 379 elements to 359, and saves 26 lines.
 - **Signals cost some memory back.** tsx-signal is tsx-class with its state
   in signals: each binding follows the signals it reads and runs again by
   itself when one changes, so nothing calls `update()`. That saves 5 lines (508
@@ -258,19 +274,22 @@ What stands out:
   11.5, and Angular the most, 16.5. But each card's elements cost the browser 34–37 KB in every
   implementation, 2 to 100 times what the JS differs by. Counting both, a timer
   takes 34–38 KB in the template and hand-written versions, 40–41 KB in VanJS,
-  Solid and Malina, 44–45 KB in React and Svelte, and 53 KB in Angular. The JSX versions keep the
-  least DOM (33.7 KB): JSX drops the whitespace between tags, which leaves 9
-  text nodes in a card instead of 26.
+  Solid and Malina, 44–45 KB in React and Svelte, and 53 KB in Angular. The JSX versions keep
+  33.7 KB: JSX drops the whitespace between tags, which leaves 9 text nodes
+  in a card instead of 26. _action keeps the least (33.4 KB), since it drops
+  that whitespace too and has no `<span>` for the time.
 - **Dialogs that wait in the page add up.** _action and data-action used to keep
   each timer's settings dialog (12 sound choices) and the all-timers dialog in
   the page, 1,048 elements in all. Now, like the others, they create a dialog
   when it opens, and their card and dialog `<template>`s are made in their
-  script rather than kept in the page. That brings them to 379, and adding
-  timers got about a third faster. VanJS kept two empty `<div>`s for each place
+  script rather than kept in the page. That brought them to 379, and adding
+  timers got about a third faster; _action, with no `<span>` for the time, is
+  now at 359. astro-timer keeps its dialogs in the page, as Astro would
+  render them, and has 452. VanJS kept two empty `<div>`s for each place
   a dialog goes (419); it now has 359, like most of the others. What's left
-  comes from the approach: the hand-written versions put each card's time in a
-  `<span>` of its own, and the custom-element ones also wrap each card in an
-  `<x-timer>`. None keeps an `<audio>` element: they all play the
+  comes from the approach: data-action, vanilla and stage-left put each card's
+  time in a `<span>` of its own, and the custom-element ones also wrap each
+  card in an `<x-timer>` or `<timer-card>`. None keeps an `<audio>` element: they all play the
   alarm with `new Audio()`.
 - **A running timer costs next to nothing anywhere.** Every implementation shares
   one ticker and updates only the time's text, so 20 running timers take about

@@ -1,0 +1,58 @@
+---
+// The saved timers, as <timer-card>s made from TimerCard's template, and the
+// arrow keys that move between them.
+import TimerCard from "./TimerCard.astro"
+---
+<timer-list class="grid timer-cards"></timer-list>
+<TimerCard />
+
+<script>
+    import { timerStore } from "../shared/data-store"
+
+    class TimerList extends HTMLElement {
+        connectedCallback() {
+            this.append(...timerStore.timerIds.map(card))
+            document.addEventListener("timer:add", () => this.append(card(timerStore.newTimer().id)))
+        }
+    }
+
+    function card(id: number) {
+        const template = document.querySelector<HTMLTemplateElement>("#timer-card")!
+        const card = template.content.firstElementChild!.cloneNode(true) as HTMLElement
+        card.dataset.id = String(id)
+        return card
+    }
+
+    customElements.define("timer-list", TimerList)
+
+    document.body.addEventListener("keydown", e => {
+        if (e.target instanceof HTMLInputElement) leaveTimeEntry(e, e.target)
+        else if (e.key === "ArrowLeft" || e.key === "ArrowRight") moveBetweenTimers(e)
+    })
+
+    // From a card, to the next or previous one; from outside them, to the first.
+    // The focus goes to the clock, not the first button: that's Delete, in the
+    // corner.
+    function moveBetweenTimers(e: KeyboardEvent) {
+        if (!(e.target instanceof Element)) return
+        const from = e.target.closest("timer-card")
+        const to = !from ? document.querySelector("timer-card")
+            : e.key === "ArrowRight" ? from.nextElementSibling
+            : from.previousElementSibling
+        if (!to && !from) return
+        e.preventDefault()
+        to?.querySelector<HTMLButtonElement>("button.clock")?.focus()
+    }
+
+    // Enter or Escape in a time's inputs is done editing: the focus leaves them,
+    // so the change saves and the time shows again. Enter moves it on to the
+    // card's clock; Escape leaves nothing focused.
+    function leaveTimeEntry(e: KeyboardEvent, input: HTMLInputElement) {
+        if (e.key !== "Enter" && e.key !== "Escape") return
+        const entry = input.closest(".time-entry")
+        if (!entry) return
+        e.preventDefault()
+        if (e.key === "Escape") input.blur()
+        else entry.parentElement?.querySelector<HTMLButtonElement>("button.clock")?.focus()
+    }
+</script>

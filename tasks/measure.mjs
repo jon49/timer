@@ -35,7 +35,7 @@ let apps = [
     ["data-action", "/data-action/", "src/data-action", "`data-action` attributes", "none"],
     ["stage-left", "/stage-left/", "src/stage-left", "stage-left templates + custom elements", "none"],
     ["vanilla", "/vanilla/", "src/vanilla", "custom elements", "none"],
-    ["astro-timer", "/astro/", "src/astro-timer", "Astro components rendered to `<template>`s at build time + custom elements", "none (Astro runs at build time)"],
+    ["astro-timer", "/astro/", "src/astro-timer", "Astro components with their own scripts + custom elements", "none (Astro runs at build time)"],
 ]
 
 let TIMERS = 20
@@ -118,8 +118,9 @@ function sourceLines(dir) {
 // the requestAnimationFrame callback runs at its start, and a task posted from
 // there runs once its style, layout and paint are done. Records that time in
 // __ready and logs READY. Timing the paint, not just the DOM, counts the work
-// each page's DOM costs the browser. Every index.html has an empty <body>, so
-// no page gets a paint in before its script runs.
+// each page's DOM costs the browser. Every index.html but astro-timer's has an
+// empty <body>, so no page gets a paint in before its script runs; Astro's has
+// all but the cards in its HTML.
 const READY = "timers painted"
 function readyScript(count) {
     return `

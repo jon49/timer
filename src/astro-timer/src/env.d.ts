@@ -5,3 +5,11 @@ declare namespace astroHTML.JSX {
         rel?: string
     }
 }
+
+// The events the components talk to each other through.
+interface DocumentEventMap {
+    // Header -> TimerList.
+    "timer:add": Event
+    // A card -> TimerOptions, with the timer's id.
+    "timer:options": CustomEvent<number>
+}

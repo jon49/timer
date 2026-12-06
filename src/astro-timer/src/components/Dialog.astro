@@ -1,19 +1,29 @@
 ---
 // A modal's frame: its title and Close button, around what's put between its
-// tags. scripts/dom.ts opens it.
+// tags. It waits, closed, in the page; showModal() opens it.
 interface Props {
+    id: string
     title: string
 }
 
-const { title } = Astro.props
+const { id, title } = Astro.props
 ---
-<dialog>
+<dialog id={id}>
     <article data-box>
         <header>
-            <button form="dialogClose" aria-label="Close" value="cancel" rel="prev"></button>
+            <button form={`${id}-close`} aria-label="Close" value="cancel" rel="prev"></button>
             <h2 class="inline">{title}</h2>
         </header>
         <slot />
     </article>
-    <form id="dialogClose" method="dialog"></form>
+    <form id={`${id}-close`} method="dialog"></form>
 </dialog>
+
+<script>
+    // Clicking the backdrop closes a dialog.
+    for (const dialog of document.querySelectorAll("dialog")) {
+        dialog.addEventListener("click", e => {
+            if (!(e.target as Element).closest("[data-box]")) dialog.close()
+        })
+    }
+</script>
