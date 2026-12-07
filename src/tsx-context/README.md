@@ -75,18 +75,18 @@ The markup means what it does in [tsx-action](../tsx-action#what-you-write).
 import type { Life } from "../compiler/runtime.ts"
 import Options from "./Options.tsx"
 
-import { Bound, after, clone, each, on, once, template, update, when } from "../compiler/runtime.ts"
+import { Bound, after, clone, each, follow, on, once, template, update, when } from "../compiler/runtime.ts"
 
 on("click")
 
 let $t0 = template(`<section data-root>\
-<h2><template x="t0"></template>: <template x="t1"></template></h2>\
-<button x="addButton" _click="add">Add</button>\
+<h2><template></template>: <template></template></h2>\
+<button _click="add">Add</button>\
 <button _click="click0">Options</button>\
 <ul>\
-<template x="b0"></template>\
+<template></template>\
 </ul>\
-<template x="b1"></template>\
+<template></template>\
 </section>`)
 let $t1 = template(`<li></li>`)
 
@@ -94,13 +94,13 @@ let $b0 = [
     ["", "text", ($, item) => item.name],
 ]
 let $b1 = [
-    ["t1", "data", $ => $.count],
-    ["addButton", "disabled", $ => $.count >= 10],
-    ["b0", each($ => $.items, ($, item) => item.id, { t: $t1, b: $b0 })],
-    ["b1", when($ => $.open, $ => Options({ onClose: after(() => $.open = false, $) }))],
+    [[0,2], "data", $ => $.count],
+    [[1], "disabled", $ => $.count >= 10],
+    [[3,0], each($ => $.items, ($, item) => item.id, { t: $t1, b: $b0 })],
+    [[4], when($ => $.open, $ => Options({ onClose: after(() => $.open = false, $) }))],
 ]
 let $o0 = [
-    ["t0", "data", $ => $.props.title],
+    [[0,0], "data", $ => $.props.title],
 ]
 
 function add($) {
@@ -139,7 +139,7 @@ export default function Counter(props: { title: string }) {
     $.open = false
     $.items = []
     let [$root, $x] = clone($t0)
-    $.addButton = $x.addButton
+    $.addButton = follow($root, [1])
     once($, $root, $x, $o0)
     $.$bound = new Bound($, $root, $x, $b1)
     $root.app = $
@@ -171,6 +171,15 @@ export default function Counter(props: { title: string }) {
   `add`, and code written in place becomes a function the compiler names
   (`click0`). One listener on the document per event type looks the name up and
   calls `$on0.add($, event, element)`.
+- **A node is found by its place.** A spec entry names its node by its path
+  from the template's root (`[3,0]`: the fourth child, then its first), which
+  the update follows when the value changes, so an instance keeps only its
+  root. A ref is found the same way when the instance is made
+  (`follow($root, [1])`). Only a node whose place can't be counted (after a
+  block, slot or component among its siblings, under an element the parser
+  may rearrange, in content, or in a component with more than one root) gets
+  an `x` attribute, and a copy of a template with none isn't searched for
+  them.
 - **What can't change is written once.** A binding that reads only literals,
   module constants and variables of the component that are never reassigned
   (`props`, here) goes in `$o0`, which `once(...)` writes and the instance
@@ -235,5 +244,5 @@ item or in other content. `{props.children}` goes in once, outside any block.
   explicit, `event.currentTarget` is the document, props are read once, a block
   holds one element or one component, and a `let` that changes needs widening
   (`let state = "stopped" as TimerState`).
-- **An instance keeps about 1.1 KB of JavaScript per timer** (1,133 bytes),
-  against 2.9 KB for tsx-action's closures and 1.2 KB for tsx-class's classes.
+- **An instance keeps about 1.0 KB of JavaScript per timer** (980 bytes),
+  against 2.9 KB for tsx-action's closures and 1.0 KB for tsx-class's classes.

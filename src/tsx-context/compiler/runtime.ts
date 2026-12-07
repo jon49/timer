@@ -1,6 +1,7 @@
 // What the code compiled from .tsx function components calls. A component is a
-// <template> cloned for each instance; the elements it changes carry an `x`
-// attribute until getXElements picks them up, and its event handlers are
+// <template> cloned for each instance; the nodes it changes are found by their
+// path from its root, or where that can't be counted by an `x` attribute that
+// getXElements picks up, and its event handlers are
 // `_click="name"` attributes that one listener on the document dispatches to
 // the nearest `[data-root]` element's `app`.
 //
@@ -91,23 +92,33 @@ function dispatch(e: Event) {
 
 // --- Templates ---
 
+// The templates with an element named by its `x`. One whose nodes are all
+// found by their paths has none, and its copies aren't searched.
+let named = new WeakSet<HTMLTemplateElement>()
+let noX: Record<string, any> = {}
+
 export function template(html: string) {
     let t = document.createElement("template")
     t.innerHTML = html
+    if (t.content.querySelector("[x]")) named.add(t)
     return t
+}
+
+function xOf(t: HTMLTemplateElement, copy: ParentNode) {
+    return named.has(t) ? getXElements(copy) : noX
 }
 
 // A copy of the template's one element, and the elements in it by their `x`.
 export function clone(t: HTMLTemplateElement): [HTMLElement, Record<string, any>] {
     let root = document.importNode(t.content.firstElementChild!, true) as HTMLElement
-    return [root, getXElements(root)]
+    return [root, xOf(t, root)]
 }
 
 // Fills `host` with a copy of the template, for a component with more than
 // one top-level element. Returns its elements by their `x`.
 export function fill(host: Element, t: HTMLTemplateElement) {
     let content = document.importNode(t.content, true)
-    let x = getXElements(content)
+    let x = xOf(t, content)
     host.setAttribute("data-root", "")
     host.append(content)
     return x
@@ -154,8 +165,8 @@ let unset = {}
 // Writes the bindings that nothing can change, which the instance then
 // forgets: what they read is never reassigned.
 export function once($: Context, root: Element | null, x: Record<string, any>, spec: Spec, item?: unknown, index?: number) {
-    for (let [name, what, get] of spec as [string, string, Get][]) {
-        let el = name ? x[name] : root
+    for (let [at, what, get] of spec as [string | number[], string, Get][]) {
+        let el = nodeAt(root, x, at)
         if (what === "owner") el.owner = $
         else if (what === "slot") {
             let content = get($) as Content | undefined
@@ -168,13 +179,18 @@ export function once($: Context, root: Element | null, x: Record<string, any>, s
 }
 
 // The node at `path` from `root`.
-function follow(root: Node, path: number[]) {
+export function follow(root: Node, path: number[]) {
     let node = root
     for (let i of path) {
         node = node.firstChild!
         while (i--) node = node.nextSibling!
     }
     return node
+}
+
+// A spec's node: by its path from `root`, by its `x`, or "" for the root.
+function nodeAt(root: Element | null, x: Record<string, any>, at: string | number[]) {
+    return typeof at !== "string" ? follow(root!, at) : at ? x[at] : root
 }
 
 // One instance's elements for a spec, and the values last written to them.
@@ -199,19 +215,22 @@ export class Bound {
         let { c, spec } = this
         for (let entry of spec) {
             let at = entry[0]
-            let el = typeof at !== "string" ? follow(root!, at) : at ? x[at] : root
             if (entry.length === 2) {
-                this.nodes.push((entry[1] as BlockSpec).create(c, swap(el, document.createComment(""))))
+                this.nodes.push((entry[1] as BlockSpec).create(c, swap(nodeAt(root, x, at), document.createComment(""))))
                 continue
             }
             if (entry[1] === "child") {
                 let made = madeOf(entry[2](c, item, index))
-                swap(el, made.root)
+                swap(nodeAt(root, x, at), made.root)
                 this.nodes.push(made.bound ?? null)
                 continue
             }
-            if (entry[1] === "data") el = swap(el, document.createTextNode(""))
-            if (typeof at === "string") this.nodes.push(el)
+            // A node with a path is found here only if it's a placeholder
+            // to swap; the update finds the rest when it writes them.
+            if (entry[1] === "data") {
+                let text = swap(nodeAt(root, x, at), document.createTextNode(""))
+                if (typeof at === "string") this.nodes.push(text)
+            } else if (typeof at === "string") this.nodes.push(nodeAt(root, x, at))
             this.last.push(unset)
         }
     }
@@ -244,7 +263,7 @@ export class Content {
 
     constructor($: Context, spec: Template) {
         this.nodes = document.importNode(spec.t.content, true)
-        let x = getXElements(this.nodes)
+        let x = xOf(spec.t, this.nodes)
         if (spec.o) once($, null, x, spec.o)
         if (!spec.b.length) return
         this.bound = new Bound($, null, x, spec.b)
@@ -369,25 +388,47 @@ export function each(list: Get, key: Get | null, make: Make): BlockSpec {
 }
 
 class Each {
-    made = new Map<unknown, Made>()
+    // What's shown, and the key of each, in the list's order.
+    shown: Made[] = []
+    keys: unknown[] = []
     constructor(readonly c: Context, readonly at: Comment, readonly list: Get, readonly key: Get | null, readonly make: Make) { }
 
+    // The items with the same key in the same place as last time update where
+    // they are, with no Map, so adding to the end of a long list touches only
+    // what's new. From the first that differs, the rest are matched by key.
     update(item?: unknown, index?: number) {
-        let { c, key } = this
-        let next = new Map<unknown, Made>()
-        let all: Made[] = []
+        let { c, key, shown, keys } = this
+        let i = 0
+        let rest: unknown[] | null = null
+        for (let one of this.list(c, item, index) as Iterable<unknown>) {
+            if (rest) rest.push(one)
+            else if (i < keys.length && keys[i] === (key ? key(c, one, i) : one)) {
+                shown[i].bound?.update(one, i)
+                i++
+            } else rest = [one]
+        }
+        if (rest || i < keys.length) this.reorder(i, rest ?? [])
+    }
+
+    // Shows `items` from place `start` on, keeping those whose key was shown
+    // after it, by key.
+    private reorder(start: number, items: unknown[]) {
+        let { c, key, shown, keys } = this
+        let old = new Map<unknown, Made>()
+        for (let j = start; j < keys.length; j++) old.set(keys[j], shown[j])
+        shown.length = keys.length = start
         // For each item, in the new order, where it was before (-1 if new).
         let from: number[] = []
         // Whether the items kept are still in the order they were in.
         let inOrder = true
         let last = -1
         let fresh: Made[] = []
-        let i = 0
-        for (let one of this.list(c, item, index) as Iterable<unknown>) {
+        let i = start
+        for (let one of items) {
             let k = key ? key(c, one, i) : one
-            let made = this.made.get(k)
+            let made = old.get(k)
             if (made) {
-                this.made.delete(k)
+                old.delete(k)
                 made.bound?.update(one, i)
                 let was = made.place!
                 if (was < last) inOrder = false
@@ -398,24 +439,23 @@ class Each {
                 fresh.push(made)
                 from.push(-1)
             }
-            next.set(k, made)
-            all.push(made)
+            shown.push(made)
+            keys.push(k)
             i++
         }
-        for (let gone of this.made.values()) remove(gone)
-        this.made = next
+        for (let gone of old.values()) remove(gone)
         // The items kept that stay where they are: all of them, if they're in
         // order; else the longest run of them still in their old order. The
         // rest move, back to front, each to just before the item after it.
         let stay = inOrder ? null : staying(from)
         let parent = this.at.parentNode!
         let ref: Node = this.at
-        for (let j = all.length - 1; j >= 0; j--) {
-            all[j].place = j
-            let root = all[j].root
-            let moves = stay ? !stay[j] : from[j] < 0
-            if (moves && root.nextSibling !== ref) parent.insertBefore(root, ref)
-            ref = root
+        for (let j = shown.length - 1; j >= start; j--) {
+            let made = shown[j]
+            made.place = j
+            let moves = stay ? !stay[j - start] : from[j - start] < 0
+            if (moves && made.root.nextSibling !== ref) parent.insertBefore(made.root, ref)
+            ref = made.root
         }
         if (this.at.isConnected) for (let made of fresh) mounted(made.root)
     }

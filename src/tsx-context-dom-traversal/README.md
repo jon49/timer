@@ -5,9 +5,9 @@ compiler: a component's own markup is written by a function compiled for it,
 not by a spec that the runtime's `Bound` walks. Each value is compared with the
 last one, kept on the context beside its node, and written straight to it, and
 the text nodes and blocks' anchors are in the template, found by traversing it
-(`$x.e1.firstChild.nextSibling`) rather than swapped in. That adds 100 timers
-as fast as [_action](../_action) does, with about 200 bytes less per timer
-than tsx-context, but the code it writes for each component costs 0.3 KB more
+(`$root.firstChild.nextSibling`) rather than swapped in. That adds 100 timers
+nearly as fast as [_action](../_action) does, with about 110 bytes less per timer
+than tsx-context, but the code it writes for each component costs 0.2 KB more
 brotli.
 
 As in tsx-context, the compiler lifts each of a component's functions, and the
@@ -86,10 +86,10 @@ import { after, clone, each, on, template, unset, when } from "../compiler/runti
 on("click")
 
 let $t0 = template(`<section data-root>\
-<h2 x="e0">: </h2>\
-<button x="addButton" _click="add">Add</button>\
+<h2>: </h2>\
+<button _click="add">Add</button>\
 <button _click="click0">Options</button>\
-<ul x="e1">\
+<ul>\
 <!---->\
 </ul>\
 <!---->\
@@ -126,7 +126,7 @@ function $update0($) {
     $v = "" + (($.props.title) ?? "") + ": " + (($.count) ?? "")
     if ($v !== $.$v0) {
         $.$v0 = $v
-        $.$t0.data = $v ?? ""
+        $.$r.firstChild.firstChild.data = $v ?? ""
     }
     $v = $.count >= 10
     if ($v !== $.$v1) {
@@ -148,7 +148,7 @@ export default function Counter(props: { title: string }) {
         items: undefined,
         addButton: undefined,
         $v0: unset,
-        $t0: undefined,
+        $r: undefined,
         $v1: false,
         $b0: undefined,
         $b1: undefined,
@@ -158,10 +158,10 @@ export default function Counter(props: { title: string }) {
     $.open = false
     $.items = []
     let [$root, $x] = clone($t0)
-    $.addButton = $x.addButton
-    $.$t0 = $x.e0.childNodes[0]
-    let $n0 = $x.e1.childNodes[0]
-    let $n1 = $root.childNodes[4]
+    $.addButton = $root.firstChild.nextSibling
+    $.$r = $root
+    let $n0 = $root.firstChild.nextSibling.nextSibling.nextSibling.firstChild
+    let $n1 = $root.firstChild.nextSibling.nextSibling.nextSibling.nextSibling
     $.$b0 = $w0.create($, $n0)
     $.$b1 = $w1.create($, $n1)
     $root.app = $
@@ -190,10 +190,14 @@ export default function Counter(props: { title: string }) {
 - **The markup is written by code of its own.** `$update0($)` works out
   each value the markup shows, compares it with the one it last wrote (`$v0`,
   a field of the context), and writes it straight to its node: `.data` for
-  text, `.value`, `.disabled`, or `setAttr` for an attribute. The nodes are
-  fields of the context too, found once, when the instance is made. A text
-  node and a block's anchor (`<!---->`) are in the template, found by their
-  place in their parent (`$x.e1.childNodes[0]`), so nothing is swapped in;
+  text, `.value`, `.disabled`, or `setAttr` for an attribute. It finds each
+  node by its path from the root (`$.$r.firstChild.firstChild`), which the
+  context keeps, and so does the code that makes the instance and sets a
+  ref (`$root.firstChild.nextSibling`). Only a node with no path (after a
+  block, slot or component among its siblings) is a field of its own, found
+  by an `x` attribute, and a copy of a template with no `x` isn't searched.
+  A text node and a block's anchor (`<!---->`) are in the template, found by
+  their place in their parent, so nothing is swapped in;
   the text around a value goes into its node, and two values in one run of
   text are written as one string. Under a `<p>`, a `<select>`, a table and the
   like, whose children the parser may move, or beside an entity (`&amp;`),

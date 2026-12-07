@@ -7,8 +7,9 @@
 // `$.count`). A call `save(patch)` becomes `save($, patch)`, and a function
 // passed on as a value (`setTimeout(ring, ...)`) becomes
 // `(...$a) => ring($, ...$a)`, made only then. The
-// markup becomes a <template>, the elements the code touches get an `x`
-// attribute that getXElements collects, and event handlers become
+// markup becomes a <template>, the nodes the code touches are found by their
+// path from its root (or, where that can't be counted, by an `x` attribute
+// that getXElements collects), and event handlers become
 // `_click="name"` attributes that look the function up in the component's
 // table. The component's own markup is written by a function compiled for it
 // (`$update0($)`): each value it shows is worked out and compared with the
@@ -774,16 +775,20 @@ class Module {
         // keeps them where they're written.
         let parent = f.direct && !unsafeParents.has(node.tag)
         let paths = parent && node.children.some(c => c.type === "expr" || c.type === "if" || c.type === "each")
+        // How the instance finds it: by its path where it has one, else by
+        // its `x`. A copy of a template with no `x` isn't searched.
         let x = isRoot ? "" : null
-        if (!isRoot && (ref || dynamic || owned || paths)) {
+        let found = isRoot ? "$root" : path != null ? `$root${path}` : null
+        if (!found && (ref || dynamic || owned || paths)) {
             // Named by its ref, else its name attribute, else a number.
             let named = node.attrs.find(a => a.kind === "static" && a.name === "name")?.value
             x = ref ? ref.name
                 : named && identifier.test(named) && !f.named.has(named) ? named
                 : this.next("e")
             f.named.add(x)
+            found = `$x.${x}`
         }
-        if (ref) f.refs.push(`$.${ref.name} = ${isRoot ? "$root" : `$x.${x}`}`)
+        if (ref) f.refs.push(`$.${ref.name} = ${found}`)
         if (owned) f.once.push(`["${x}", "owner"]`)
 
         let attrs = []
@@ -795,14 +800,14 @@ class Module {
                 else {
                     let has = node.attrs.some(b => b.kind === "static" && b.name === a.name)
                     let initial = has || a.name === "value" ? null : booleanProperties.has(a.name) ? "false" : "null"
-                    this.directBind(f, this.elementNode(f, x, ref, path), a.name, a.expr, { initial })
+                    this.directBind(f, this.elementNode(f, found, ref, path), a.name, a.expr, { initial })
                 }
             } else if (a.kind === "event") attrs.push(`_${a.name}="${this.handler(f, a)}"`)
         }
         let inner = ""
         if (f.direct) {
-            if (soleText && !parent) this.directBind(f, this.elementNode(f, x, ref, path), "text", node.children[0].expr)
-            else inner = this.directNodes(f, node.children, parent ? (isRoot ? "$root" : `$x.${x}`) : null, parent ? path : null)
+            if (soleText && !parent) this.directBind(f, this.elementNode(f, found, ref, path), "text", node.children[0].expr)
+            else inner = this.directNodes(f, node.children, parent ? found : null, parent ? path : null)
         } else if (soleText) this.bind(f, x, "text", node.children[0].expr)
         else inner = this.nodes(f, node.children)
         if (isRoot && !f.scope) attrs.unshift("data-root")
@@ -812,11 +817,12 @@ class Module {
 
     // --- The component's own markup, written by code ---
 
-    // An element of the component's markup, named `x` (the root is "").
-    elementNode(f, x, ref, path) {
+    // An element of the component's markup, found by `at` (`$root`, its
+    // path from it, or `$x.name`).
+    elementNode(f, at, ref, path) {
         if (ref) return { once: () => `$.${ref.name}`, field: () => `$.${ref.name}` }
-        let at = x ? `$x.${x}` : "$root"
-        return { once: () => at, field: () => this.handle(f, `$${x || "root"}`, at, path).field() }
+        let name = at === "$root" ? "$root" : at.startsWith("$x.") ? `$${at.slice(3)}` : at
+        return { once: () => at, field: () => this.handle(f, name, at, path).field() }
     }
 
     // A node the update writes (`field`) or that's written once (`once`),

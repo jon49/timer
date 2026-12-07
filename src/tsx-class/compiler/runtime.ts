@@ -331,25 +331,47 @@ export function each(list: Get, key: Get | null, make: Make): BlockSpec {
 }
 
 class Each {
-    made = new Map<unknown, Made>()
+    // What's shown, and the key of each, in the list's order.
+    shown: Made[] = []
+    keys: unknown[] = []
     constructor(readonly c: Component<any>, readonly at: Comment, readonly list: Get, readonly key: Get | null, readonly make: Make) { }
 
+    // The items with the same key in the same place as last time update where
+    // they are, with no Map, so adding to the end of a long list touches only
+    // what's new. From the first that differs, the rest are matched by key.
     update(item?: unknown, index?: number) {
-        let { c, key } = this
-        let next = new Map<unknown, Made>()
-        let all: Made[] = []
+        let { c, key, shown, keys } = this
+        let i = 0
+        let rest: unknown[] | null = null
+        for (let one of this.list.call(c, item, index) as Iterable<unknown>) {
+            if (rest) rest.push(one)
+            else if (i < keys.length && keys[i] === (key ? key.call(c, one, i) : one)) {
+                shown[i].bound?.update(one, i)
+                i++
+            } else rest = [one]
+        }
+        if (rest || i < keys.length) this.reorder(i, rest ?? [])
+    }
+
+    // Shows `items` from place `start` on, keeping those whose key was shown
+    // after it, by key.
+    private reorder(start: number, items: unknown[]) {
+        let { c, key, shown, keys } = this
+        let old = new Map<unknown, Made>()
+        for (let j = start; j < keys.length; j++) old.set(keys[j], shown[j])
+        shown.length = keys.length = start
         // For each item, in the new order, where it was before (-1 if new).
         let from: number[] = []
         // Whether the items kept are still in the order they were in.
         let inOrder = true
         let last = -1
         let fresh: Made[] = []
-        let i = 0
-        for (let one of this.list.call(c, item, index) as Iterable<unknown>) {
+        let i = start
+        for (let one of items) {
             let k = key ? key.call(c, one, i) : one
-            let made = this.made.get(k)
+            let made = old.get(k)
             if (made) {
-                this.made.delete(k)
+                old.delete(k)
                 made.bound?.update(one, i)
                 let was = made.place!
                 if (was < last) inOrder = false
@@ -360,24 +382,23 @@ class Each {
                 fresh.push(made)
                 from.push(-1)
             }
-            next.set(k, made)
-            all.push(made)
+            shown.push(made)
+            keys.push(k)
             i++
         }
-        for (let gone of this.made.values()) remove(gone)
-        this.made = next
+        for (let gone of old.values()) remove(gone)
         // The items kept that stay where they are: all of them, if they're in
         // order; else the longest run of them still in their old order. The
         // rest move, back to front, each to just before the item after it.
         let stay = inOrder ? null : staying(from)
         let parent = this.at.parentNode!
         let ref: Node = this.at
-        for (let j = all.length - 1; j >= 0; j--) {
-            all[j].place = j
-            let root = all[j].root
-            let moves = stay ? !stay[j] : from[j] < 0
-            if (moves && root.nextSibling !== ref) parent.insertBefore(root, ref)
-            ref = root
+        for (let j = shown.length - 1; j >= start; j--) {
+            let made = shown[j]
+            made.place = j
+            let moves = stay ? !stay[j - start] : from[j - start] < 0
+            if (moves && made.root.nextSibling !== ref) parent.insertBefore(made.root, ref)
+            ref = made.root
         }
         if (this.at.isConnected) for (let made of fresh) mounted(made.root)
     }
