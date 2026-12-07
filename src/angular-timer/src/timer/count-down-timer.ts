@@ -33,10 +33,10 @@ export class CountDownTimer {
         effect(onCleanup => {
             if (this.state() !== "running") return
             const id = this.timerId()
-            const start = Math.floor(this.startedAt() / 1e3)
+            const start = this.startedAt()
             const total = timerStore.getTotalTime(id)
             this.timeLeft.emit(total)
-            tickCoordinator.subscribe(id, now => this.timeLeft.emit(total - (now - start)))
+            tickCoordinator.subscribe(id, now => this.timeLeft.emit(total - Math.floor((now - start) / 1e3)))
             const timeout = setTimeout(() => this.state.set("alarm"), total * 1e3)
             onCleanup(() => {
                 tickCoordinator.unsubscribe(id)
@@ -53,13 +53,12 @@ export class CountDownTimer {
             this.button.blur()
             this.button.focus({ focusVisible: true })
             const soundInfo = getAlarm(this.sound(), timerStore.data.allowedSounds)
-            if (!soundInfo) return
-            this.alarmTitle.set(soundInfo.title)
-            const stopAudio = playAlarm(new Audio(), soundInfo)
+            if (soundInfo) this.alarmTitle.set(soundInfo.title)
+            const stopAudio = soundInfo && playAlarm(new Audio(), soundInfo)
             const autoStop = setTimeout(() => this.state.set("stopped"), 12e4)
             onCleanup(() => {
                 clearTimeout(autoStop)
-                stopAudio()
+                stopAudio?.()
             })
         })
     }

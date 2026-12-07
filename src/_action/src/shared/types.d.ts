@@ -15,10 +15,7 @@ export interface TimerData {
 
 declare global {
     interface Window {
-        appSettings: HTMLDialogElement
-        allowedSounds: HTMLFieldSetElement
         app?: Record<string, (ev: Event) => void>
-        dataAction: (event: Event) => void
     }
     interface Element {
         app?: any

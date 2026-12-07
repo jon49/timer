@@ -1,3 +1,7 @@
+// What makes the `app` of a `[data-root="name"]` element, by name, the first
+// time one of its actions runs.
+export let components: Record<string, (root: HTMLElement) => object> = {}
+
 for (let event of ["click", "change", "focusin", "focusout"]) {
   document.addEventListener(event, e => {
     let target = e.target
@@ -9,17 +13,6 @@ for (let event of ["click", "change", "focusin", "focusout"]) {
       e.preventDefault()
     }
   })
-}
-
-window.dataAction = function dataAction(e: Event) {
-  let target = e.target
-  let action = findAttr(target, e.type)
-  if (!action) return
-
-  // @ts-ignore
-  if (handleCall(e, target, action)) {
-    e.preventDefault()
-  }
 }
 
 function findAttr(target: EventTarget | null, attr: string): string | null | undefined {
@@ -37,11 +30,12 @@ function handleCall(
     return 1
   }
 
-  let root = target.closest("[data-root]")
+  let root = target.closest<HTMLElement>("[data-root]")
+  let app = root && (root.app ??= components[root.dataset.root!]?.(root))
 
-  fn = root?.app?.[action]
-  if (fn && root?.app) {
-    fn.call(root.app, e)
+  fn = app?.[action]
+  if (fn) {
+    fn.call(app, e)
     return 1
   }
 

@@ -46,23 +46,23 @@ saved timers. `./tasks/measure.sh` builds everything and prints this table.
 
 | Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add 100 timers, ms | JS heap idle / running, MB | Heap per timer, JS / DOM, bytes | DOM elements | Script time while running, ms/s |
 |---|---|---|---|---|---|---|---|---|
-| van-timer | 13.9 / 5.8 / 5.1 | 597 | 104 | 57 | 0.85 / 1.70 | 5225 / 36524 | $\color{#2da44e}\mathbf{359}$ | 0.51 |
-| react-timer | 230.3 / 72.2 / 62.3 | 535 | 172 | 373 | 1.48 / 2.74 | 9546 / 35945 | $\color{#2da44e}\mathbf{359}$ | 2.78 |
-| svelte-timer | 68.3 / 26.1 / 23.4 | 526 | 124 | 125 | 1.26 / 2.18 | 11501 / 34521 | $\color{#2da44e}\mathbf{359}$ | 1.00 |
-| solid-timer | 56.8 / 21.9 / 19.8 | 572 | 109 | 78 | 1.07 / 1.96 | 6958 / 34278 | $\color{#2da44e}\mathbf{359}$ | 0.68 |
-| angular-timer | 171.6 / 57.5 / 51.7 | 554 | 174 | 128 | 2.32 / 3.35 | 16478 / 36802 | 362 | 1.64 |
-| html-tag-timer | 15.1 / 5.9 / 5.1 | 580 | 96 | 40 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 35036 | 361 | 0.31 |
-| html-tag-async-timer | 16.7 / 6.5 / 5.6 | 601 | $\color{#2da44e}\mathbf{93}$ | 50 | 0.69 / 1.63 | 279 / 35033 | 361 | 0.28 |
-| malinajs | 18.0 / 7.4 / 6.5 | 512 | 102 | 68 | 0.86 / 1.71 | 4882 / 36068 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.19}$ |
-| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 98 | 48 | 0.76 / 1.61 | 2835 / 35033 | 360 | 0.43 |
-| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 97 | 40 | 0.77 / 1.62 | 2925 / 33250 | 360 | 0.42 |
-| tsx-class | 18.6 / 6.8 / 5.9 | 513 | 99 | 40 | 0.76 / 1.62 | 1025 / 33250 | 360 | 0.45 |
-| tsx-signal | 20.7 / 7.5 / 6.6 | 508 | 99 | 44 | 0.80 / 1.65 | 1742 / 33252 | 360 | 0.56 |
-| tsx-context | 18.0 / 6.8 / 6.0 | 490 | 94 | 35 | 0.76 / 1.61 | 1017 / 33170 | 360 | 0.45 |
-| tsx-context-dom-traversal | 19.1 / 7.0 / 6.2 | 490 | 96 | 38 | 0.74 / 1.58 | 871 / 33170 | 360 | 0.42 |
-| _action | 13.9 / $\color{#2da44e}\mathbf{5.2}$ / $\color{#2da44e}\mathbf{4.5}$ | 608 | 94 | $\color{#2da44e}\mathbf{30}$ | 0.69 / $\color{#2da44e}\mathbf{1.53}$ | 409 / $\color{#2da44e}\mathbf{33060}$ | $\color{#2da44e}\mathbf{359}$ | 0.33 |
-| vanilla | 14.1 / 5.3 / $\color{#2da44e}\mathbf{4.5}$ | 602 | 100 | 39 | 0.69 / 1.54 | 728 / 36586 | 400 | 0.41 |
-| astro-timer | $\color{#2da44e}\mathbf{13.7}$ / 5.5 / 4.6 | 519 | 101 | 36 | 0.70 / 1.56 | 951 / 35497 | 452 | 0.32 |
+| van-timer | 13.9 / 5.8 / 5.1 | 597 | 104 | 75 | 0.87 / 1.72 | 5224 / 36528 | $\color{#2da44e}\mathbf{359}$ | 0.54 |
+| react-timer | 230.3 / 72.2 / 62.2 | 535 | 165 | 364 | 1.48 / 2.75 | 9516 / 35942 | $\color{#2da44e}\mathbf{359}$ | 2.88 |
+| svelte-timer | 68.3 / 26.1 / 23.5 | 525 | 132 | 118 | 1.25 / 2.18 | 11508 / 34521 | $\color{#2da44e}\mathbf{359}$ | 0.99 |
+| solid-timer | 56.8 / 21.9 / 19.8 | 571 | 127 | 88 | 1.07 / 1.96 | 6955 / 34275 | $\color{#2da44e}\mathbf{359}$ | 0.77 |
+| angular-timer | 171.6 / 57.5 / 51.7 | 553 | 169 | 125 | 2.32 / 3.36 | 16481 / 36802 | 362 | 1.59 |
+| html-tag-timer | 15.1 / 6.0 / 5.2 | 592 | 94 | 39 | $\color{#2da44e}\mathbf{0.66}$ / 1.61 | $\color{#2da44e}\mathbf{251}$ / 33059 | 361 | 0.22 |
+| html-tag-async-timer | 16.8 / 6.6 / 5.7 | 613 | 105 | 52 | 0.68 / 1.64 | 274 / $\color{#2da44e}\mathbf{33056}$ | 361 | 0.35 |
+| malinajs | 18.0 / 7.4 / 6.5 | 512 | 101 | 65 | 0.86 / 1.71 | 4888 / 36075 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.18}$ |
+| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 96 | 44 | 0.76 / 1.61 | 2834 / 35030 | 360 | 0.34 |
+| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 96 | 41 | 0.77 / 1.62 | 2925 / 33249 | 360 | 0.46 |
+| tsx-class | 18.5 / 6.8 / 5.9 | 513 | 101 | 42 | 0.76 / 1.62 | 1020 / 33251 | 360 | 0.48 |
+| tsx-signal | 20.7 / 7.5 / 6.6 | 508 | 96 | 44 | 0.80 / 1.65 | 1735 / 33249 | 360 | 0.68 |
+| tsx-context | 18.0 / 6.9 / 6.0 | 490 | $\color{#2da44e}\mathbf{90}$ | 37 | 0.75 / 1.61 | 974 / 33169 | 360 | 0.42 |
+| tsx-context-dom-traversal | 19.1 / 7.0 / 6.2 | 490 | 92 | 33 | 0.73 / 1.58 | 790 / 33172 | 360 | 0.39 |
+| _action | $\color{#2da44e}\mathbf{13.7}$ / $\color{#2da44e}\mathbf{5.2}$ / $\color{#2da44e}\mathbf{4.5}$ | 600 | $\color{#2da44e}\mathbf{90}$ | $\color{#2da44e}\mathbf{27}$ | 0.68 / $\color{#2da44e}\mathbf{1.54}$ | 297 / 33060 | $\color{#2da44e}\mathbf{359}$ | 0.29 |
+| vanilla | 14.1 / 5.3 / $\color{#2da44e}\mathbf{4.5}$ | 602 | 93 | 39 | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 732 / 36587 | 400 | 0.28 |
+| astro-timer | $\color{#2da44e}\mathbf{13.7}$ / 5.5 / 4.6 | 518 | 106 | 36 | 0.70 / 1.56 | 937 / 35497 | 452 | 0.33 |
 
 Lower is better in every column, and the best in each is in bold green.
 
@@ -87,7 +87,11 @@ What each column measures:
 - **Add 100 timers**: clicking Add Timer 100 times on an empty page, waiting for
   each new timer to appear. CPU slowed 4×, median of 3 runs.
 - **JS heap**: used heap after garbage collection, first with all timers
-  stopped, then with all 20 counting down.
+  stopped, then with all 20 counting down. The page first allocates enough
+  garbage to set off minor GCs: a full GC on its own keeps the JS wrapper of
+  every node the page's script has touched, which a minor GC drops when
+  nothing holds it, so without them the number turned on whether the page
+  happened to have allocated enough by then.
 - **Heap per timer**: the idle heap with 500 saved timers, less the idle heap
   with none, divided by 500. Median of 3 loads each. It shows what each timer
   keeps, which 20 timers are too few to see. JS is what the implementation's
@@ -127,11 +131,16 @@ What stands out:
 - **The dependency-free versions are the smallest and lightest**, but not by
   much. VanJS and Malina.js are within 1–2 KB of them, with about the same heap.
 - **Rendering only what changed needs no morph.** html-tag-timer builds its
-  views as HTML strings, and an action sets `outerHTML`/`innerHTML` on only
-  the part that changed, giving the focus back to the element with the same
-  `id`. A start, stop or ring changes only the clock button, so that's all it
-  replaces. It's 5.1 KB brotli, about the size of the hand-written ones, and
-  it adds 100 timers about as fast as they do (39 ms against 33–41). The
+  views as HTML strings, and an action replaces only the part that changed,
+  giving the focus back to the element in the same place in the new markup.
+  A start, stop or ring changes only the clock button, so that's all it
+  replaces. It's 5.2 KB brotli, about the size of the hand-written ones, and
+  it adds 100 timers about as fast as they do (38 ms against 29–41). It used
+  to give every control it re-renders an `id`, so the focus could find it
+  again, and every element an action reads a `data-id`, about 15 attributes
+  a card. Now a card has one id, an action finds its timer from the card it's
+  in, and the time's inputs share one `_change` on their fieldset. That took
+  it from 35.0 to 33.1 KB of DOM per timer, as little as _action's. The
   versions it came from re-rendered a whole timer, or the whole app, and
   morphed it in with idiomorph: that took 86 ms and 2.5 seconds, since
   re-rendering everything made each new timer cost more than the last. It
@@ -161,7 +170,7 @@ What stands out:
   in it, and of every binding's getter: 2.8–2.9 KB per timer. tsx-class makes
   each component a class. Its handlers are methods, and each binding compiles
   to one function per class that every instance calls with itself as `this`.
-  That's 1.0 KB per timer, 65% less, against Malina's 4.9 and _action's 0.4.
+  That's 1.0 KB per timer, 65% less, against Malina's 4.9 and _action's 0.3.
   What's left over _action is the bookkeeping for the bindings and the list,
   and the two closures App makes for each timer's `onDelete`. It costs `this.`
   everywhere, as _action does, 23 more lines, and 0.6 KB. And `render()` may
@@ -172,7 +181,7 @@ What stands out:
   to module level as a plain function, made once, that takes the instance's
   context first, and makes each variable those functions or the markup read a
   field of that one object: `toggle()` becomes `toggle($)`, and `state` becomes
-  `$.state`. That's 1,017 bytes per timer, against tsx-class's 1,025 and
+  `$.state`. That's 974 bytes per timer, against tsx-class's 1,020 and
   tsx-action's 2,925, with none of tsx-class's `this.`: 490 lines, the same as
   tsx-action. A timer keeps one context object in place of a class instance,
   and a `Bound` as tsx-class's does, less the label `for` and title `id`: the
@@ -194,10 +203,10 @@ What stands out:
   template has no `x` and a new card isn't searched for them. And its text and
   blocks' anchors are in the template, not swapped in: the time's text is one
   node, whose binding writes it whole (`" " + formatClock(...)`). That took a
-  text node off each card (33,170 bytes of DOM per timer, against 33,251),
-  but the JS column rose from 980 to 1,017, though a heap snapshot finds the
-  same objects kept: it moves with how the nodes are reached when a card is
-  made, not with what's kept.
+  text node off each card (33,170 bytes of DOM per timer, against 33,251).
+  The JS column showed it as a rise, from 980 to 1,017, until the measurement
+  set off minor GCs first: a full GC on its own kept the wrappers of nodes a
+  new card's values were written into.
   The compiler is the cost: it asks TypeScript's checker what each name refers
   to, and comes to about 950 lines against tsx-action's 440. And a component's
   functions can't use `arguments`, which would have the context first.
@@ -215,7 +224,7 @@ What stands out:
   not `childNodes[1]`, which Blink keeps a NodeList for: 280 bytes of DOM per
   timer), not swapped in. It adds 100 timers in 31–38 ms over the
   last three runs, against _action's 26–31 (tsx-context took 35 in the last),
-  and keeps 871 bytes per timer against tsx-context's 1,017 and _action's 409. Its startup and script time while running are
+  and keeps 790 bytes per timer against tsx-context's 974 and _action's 297. Its startup and script time while running are
   _action's, within what changes from one run to the next. But the code it
   writes for each component makes it 6.2 KB brotli against tsx-context's 6.0
   and _action's 4.5, and its compiler comes to about 1,100 lines.
@@ -229,7 +238,7 @@ What stands out:
   with a listener per control, and the components talk through document
   events. It's the shortest of the hand-written ones (519 lines) and adds 100
   timers in 37 ms, about as fast as they do, but the docs' patterns cost: a listener closure per
-  control makes 951 bytes of JS per timer, against vanilla's 729; the dialogs
+  control makes 937 bytes of JS per timer, against vanilla's 732; the dialogs
   waiting in the page make 452 elements; and Astro writes each component's
   script as a module of its own, 7 files in all, which start in 103 ms
   against 90–99 for the others like it. Astro itself adds nothing in the
@@ -250,7 +259,11 @@ What stands out:
   fields kept 495 bytes of JS and 33.4 KB of DOM; giving them ids
   (`clock1`) to find with `getElementById` kept 413 bytes of JS but cost
   33.9 KB of DOM, since each id is an attribute, an entry in the document's
-  id map and a string of its own.
+  id map and a string of its own. And a card gets its `Timer` only when one
+  of its actions first runs (`data-root="timer"` names what the dispatcher
+  makes), so a card no one has touched keeps no object, as html-tag-timer's
+  don't. That took it to 297 bytes of JS per timer, from 401 measured the
+  same way.
 - **Signals cost some memory back.** tsx-signal is tsx-class with its state
   in signals: each binding follows the signals it reads and runs again by
   itself when one changes, so nothing calls `update()`. That saves 5 lines (508
@@ -267,16 +280,17 @@ What stands out:
   before, and this column can measure twice as much from one run to the next. Startup and adding timers are the same.
 - **The DOM is most of a timer's memory, and it's about the same everywhere.**
   The JS each timer keeps varies sixtyfold. html-tag-timer keeps the least,
-  253 bytes, not much more than its saved data: it has no object per timer, and
-  it builds cards from HTML strings and finds elements by `id` when it needs
-  them, so it never holds one. The hand-written ones keep 0.4–1 KB, VanJS and Malina about 5, React 9–10, Svelte
+  251 bytes, not much more than its saved data: it has no object per timer, and
+  it builds cards from HTML strings and finds elements in their card when it
+  needs them, so it never holds one. The hand-written ones keep 0.3–1 KB, VanJS and Malina about 5, React 9–10, Svelte
   11.5, and Angular the most, 16.5. But each card's elements cost the browser 34–37 KB in every
   implementation, 2 to 100 times what the JS differs by. Counting both, a timer
   takes 34–38 KB in the template and hand-written versions, 40–41 KB in VanJS,
   Solid and Malina, 44–45 KB in React and Svelte, and 53 KB in Angular. The JSX versions keep
   33.2 KB: JSX drops the whitespace between tags, which leaves 9 text nodes
-  in a card instead of 26. _action keeps the least (33.1 KB), since it drops
-  that whitespace too and has no `<span>` for the time. What an element's
+  in a card instead of 26. _action and the html-tag versions keep the least
+  (33.1 KB), since they drop that whitespace too and have no attributes a card
+  doesn't need; _action has no `<span>` for the time either. What an element's
   attributes take is shared by every copy of a template until one of them is
   changed, removed or even written with the value it has: the compiled
   versions used to remove the `x` they find their elements by, which cost

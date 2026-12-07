@@ -52,7 +52,7 @@ document.body.insertAdjacentHTML("afterbegin", compact(`
 export let timers = document.getElementById("timers") as HTMLElement
 
 export let timerTemplate = template(`
-  <article data-root>
+  <article data-root="timer">
     <header class="timer-title">
       <label aria-label="Timer Title">&#9998;</label>
       <input _change="saveTitle" class="plain" name="title" type="text" placeholder="Title">

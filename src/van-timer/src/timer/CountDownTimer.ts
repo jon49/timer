@@ -21,7 +21,7 @@ export function CountDownTimer(id: number, timer: State<TimerData>, timerState: 
     let alarmTimeoutId: number | null = null
 
     function tick(now: number) {
-        timeLeft.val = totalTime - Math.floor(now - clockStartedTime)
+        timeLeft.val = totalTime - Math.floor((now - clockStartedTime) / 1e3)
     }
 
     function clearTimeouts() {
@@ -35,7 +35,7 @@ export function CountDownTimer(id: number, timer: State<TimerData>, timerState: 
         switch (timerState.val) {
             case "running":
                 totalTime = timerStore.getTotalTime(id)
-                clockStartedTime = Math.floor(Date.now() / 1e3)
+                clockStartedTime = Date.now()
                 timeLeft.val = totalTime
                 tickCoordinator.subscribe(id, tick)
                 timeoutId = setTimeout(() => timerState.val = "alarm", totalTime * 1e3)
@@ -54,9 +54,11 @@ export function CountDownTimer(id: number, timer: State<TimerData>, timerState: 
     })
 
     function ringAlarm() {
+        clearTimeouts()
+        // Stop after 2 minutes, with a sound or without one.
+        alarmTimeoutId = setTimeout(() => timerState.val = "stopped", 12e4)
         let soundInfo = getAlarm(timer.rawVal.sound, timerStore.data.allowedSounds)
         if (!soundInfo) return
-        clearTimeouts()
 
         if (!audioEl) {
             audioEl = new Audio()
@@ -75,9 +77,6 @@ export function CountDownTimer(id: number, timer: State<TimerData>, timerState: 
                 clearInterval(audioFadeIn)
             }
         }, 1200)
-
-        // Stop audio after 2 minutes
-        alarmTimeoutId = setTimeout(() => timerState.val = "stopped", 12e4)
 
         audio.play()
             .catch(x => console.error("Audio failed to start.", x))

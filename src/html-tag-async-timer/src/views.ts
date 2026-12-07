@@ -25,20 +25,20 @@ export function timerView(id: number) {
     <header class="timer-title">
         <label for="timer-title-${id}" aria-label="Timer Title">&#9998;</label>
         <input id="timer-title-${id}" class="plain" name="title" type="text" placeholder="Title"
-            value="${t.title}" data-id="${id}" _change="setTitle">
-        <button class="plain" data-id="${id}" _click="deleteTimer" aria-label="Delete timer">❌</button>
+            value="${t.title}" _change="setTitle">
+        <button class="plain" _click="deleteTimer" aria-label="Delete timer">❌</button>
     </header>
     ${timeView(id)}
-    <fieldset id="time-entry-${id}" class="nc-join time-entry" data-id="${id}" $${when(!showsTimeEntry(id), "hidden")}>
+    <fieldset class="nc-join time-entry" _change="setTime" $${when(!showsTimeEntry(id), "hidden")}>
         ${(["hours", "minutes", "seconds"] as const).map(name => html`
         <input name="${name}" type="number" placeholder="${name[0]}"
-            value="${formatTime(t[name])}" data-id="${id}" _change="setTime">`)}
+            value="${formatTime(t[name])}">`)}
     </fieldset>
     <div class="flex justify-between">
         <div class="flex">
             ${clockView(id)}
-            <button id="restart-${id}" data-id="${id}" _click="start" aria-label="Restart" $${when(!runs.has(id), "hidden")}>&#8635;</button>
-            <button data-id="${id}" _click="openTimerSettings" aria-label="Timer options">&#9881;</button>
+            <button _click="start" aria-label="Restart" $${when(!runs.has(id), "hidden")}>&#8635;</button>
+            <button _click="openTimerSettings" aria-label="Timer options">&#9881;</button>
         </div>
     </div>
 </article>`
@@ -49,11 +49,11 @@ export function timerView(id: number) {
 export function timeView(id: number) {
     let run = runs.get(id)
     let time = run?.state === "running"
-        ? html`<span _load="countdown" data-id="${id}" data-end="${run.end}"
+        ? html`<span _load="countdown" data-end="${run.end}"
     >${formatClock(Math.ceil((run.end - Date.now()) / 1e3))}</span>`
         : html`${formatClock(run ? 0 : timerStore.getTotalTime(id))}`
     return html`
-<button id="time-${id}" class="plain time" data-id="${id}" _click="editTime" title="Edit time" $${when(showsTimeEntry(id), "hidden")}
+<button class="plain time" _click="editTime" title="Edit time" $${when(showsTimeEntry(id), "hidden")}
     ><span aria-hidden="true">&#9998;</span> ${time}</button>`
 }
 
@@ -62,17 +62,17 @@ export function timeView(id: number) {
 export function clockView(id: number) {
     let run = runs.get(id)
     if (!run) return html`
-<button id="clock-${id}" class="clock" data-id="${id}" _click="start" style="width: 140px"
+<button class="clock" _click="start" style="width: 140px"
     title="Click to stop." aria-label="Click to start.">Start</button>`
 
     if (run.state === "running") return html`
-<button id="clock-${id}" class="clock" data-id="${id}" _click="stop" style="width: 140px"
+<button class="clock" _click="stop" style="width: 140px"
     title="Click to stop." aria-label="Click to stop.">Stop</button>`
 
     return html`
-<button id="clock-${id}" class="clock" data-id="${id}" _click="stop" style="width: 140px"
+<button class="clock" _click="stop" style="width: 140px"
     title="${run.sound?.title ?? ""}" aria-label="Click to start."
-    ><span _load="alarm" data-id="${id}" data-url="${run.sound?.url ?? ""}"
+    ><span _load="alarm" data-url="${run.sound?.url ?? ""}"
     >Stop</span></button>`
 }
 
@@ -102,16 +102,15 @@ function globalSettingsView() {
 <form id="allowed-sounds">${allowedSoundsView()}</form>`)
 }
 
-// The ids let the focus go back to the same control after a render.
 export function allowedSoundsView() {
     let allowed = timerStore.data.allowedSounds
     let allSelected = allowed.length === alarmSounds.length
     return html`
-<button id="toggle-sounds" type="button" _click="toggleAllSounds">${allSelected ? "Deselect All" : "Select All"}</button>
+<button type="button" _click="toggleAllSounds">${allSelected ? "Deselect All" : "Select All"}</button>
 <hr>
 ${alarmSounds.map(([value, text]) => html`
 <label>
-    <input id="allowed-${value}" type="checkbox" value="${value}" _change="setAllowedSounds" $${when(allowed.includes(value), "checked")}>
+    <input type="checkbox" value="${value}" _change="setAllowedSounds" $${when(allowed.includes(value), "checked")}>
     ${text}
 </label>`)}`
 }
@@ -119,7 +118,7 @@ ${alarmSounds.map(([value, text]) => html`
 function timerSettingsView(t: TimerData) {
     let option = (value: string, text: string, checked: boolean) => html`
 <label>
-    <input type="radio" name="sound" value="${value}" data-id="${t.id}" _change="setSound" $${when(checked, "checked")}>
+    <input type="radio" name="sound" value="${value}" _change="setSound" $${when(checked, "checked")}>
     ${text}
 </label>`
     return dialogShell(`dialog-timer-${t.id}`, "Options", html`

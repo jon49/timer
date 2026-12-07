@@ -14,7 +14,8 @@ import { editing, ring, start, stop, ui } from "./state"
 let alarmIds = soundOptions.slice(1).map(([value]) => value)
 let limits = { hours: 23, minutes: 59, seconds: 59 }
 
-let idOf = (el: HTMLElement) => +(el.dataset.id ?? 0)
+// The timer whose card `el` is in, from the card's id, `timer-${id}`.
+let idOf = (el: Element) => +el.closest("article")!.id.slice(6)
 
 function updateTimer(id: number, patch: Partial<ReturnType<typeof timerStore.getTimer>>) {
     timerStore.updateTimer({ ...timerStore.getTimer(id), ...patch })
@@ -71,7 +72,8 @@ export let actions = {
         let id = idOf(el)
         editing.add(id)
         renderTime(id)
-        document.querySelector<HTMLInputElement>(`#time-entry-${id} input`)?.focus()
+        // `el` was swapped out: find the card again.
+        document.getElementById(`timer-${id}`)!.querySelector<HTMLInputElement>(".time-entry input")!.focus()
     },
 
     start({ el }: AppActionContext) {
@@ -100,9 +102,11 @@ export let actions = {
     },
 
     setSound({ el }: AppActionContext) {
+        let dialog = ui.dialog
+        if (dialog?.type !== "timer") return
         let value = (el as HTMLInputElement).value
         // The radio already shows the choice.
-        updateTimer(idOf(el), { sound: value === "default" ? null : value })
+        updateTimer(dialog.id, { sound: value === "default" ? null : value })
     },
 
     setAllowedSounds({ form }: AppActionContext) {

@@ -23,7 +23,8 @@ class TickCoordinator {
 
   tick() {
     requestAnimationFrame(() => {
-      let now = Math.floor(Date.now() / 1e3)
+      // In milliseconds: each timer counts the whole seconds since its own start.
+      let now = Date.now()
       for (let subscriber of this.subscribers) {
         subscriber.tick(now)
       }

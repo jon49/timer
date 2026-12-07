@@ -81,12 +81,12 @@ export default class Timer extends Component<{ id: number, onDelete: () => void 
     // Also restarts a running or ringing timer.
     start() {
         this.clear()
-        let begin = Math.floor(Date.now() / 1e3)
+        let begin = Date.now()
         let total = timerStore.getTotalTime(this.props.id)
         this.timeLeft = total
         this.state = "running"
         tickCoordinator.subscribe(this.props.id, now => {
-            this.timeLeft = total - (now - begin)
+            this.timeLeft = total - Math.floor((now - begin) / 1e3)
             this.update()
         })
         this.timeout = setTimeout(() => this.ring(), total * 1e3)
@@ -109,12 +109,12 @@ export default class Timer extends Component<{ id: number, onDelete: () => void 
         if (sound) {
             this.alarmTitle = sound.title
             this.stopAudio = playAlarm(new Audio(), sound)
-            // Stop the alarm after 2 minutes.
-            this.autoStop = setTimeout(() => {
-                this.stop()
-                this.update()
-            }, 12e4)
         }
+        // Stop the alarm after 2 minutes, with a sound or without one.
+        this.autoStop = setTimeout(() => {
+            this.stop()
+            this.update()
+        }, 12e4)
         this.update()
     }
 

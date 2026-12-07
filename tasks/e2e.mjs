@@ -246,20 +246,46 @@ let checks = {
         await context.close()
     },
 
-    async "alarm stops itself after 2 minutes"(browser, path) {
-        let { context, page } = await open(browser, path, data([{ ...timer(1), seconds: 1 }]), { clock: true })
-        let card = cards(page).first()
-        let clock = clockOf(card)
-        await clock.click()
-        await page.clock.runFor(2000)
-        expect(await text(clock) === "Stop" && await timeText(card) === "00:00:00",
-            `rings, shows ${await text(clock)} and ${await timeText(card)}`)
-        await page.clock.runFor(118_000)
-        expect(await text(clock) === "Stop", "still ringing before 2 minutes")
-        await page.clock.runFor(4000)
-        expect(await text(clock) === "Start", `after 2 minutes shows ${await text(clock)}`)
-        expect((await audios(page)).every(a => a.paused), "audio stopped")
+    // The countdown runs from the moment Start was clicked, not from the whole
+    // second, though another timer's ticks fall at another point in the second.
+    async "the countdown shows 00:00:00 only when it rings"(browser, path) {
+        let { context, page } = await open(browser, path,
+            data([{ ...timer(1), minutes: 1 }, { ...timer(2), seconds: 2, sound: "forest" }]), { clock: true })
+        let [other, card] = [cards(page).nth(0), cards(page).nth(1)]
+        // 100 ms into a second.
+        let now = await page.evaluate(() => Date.now())
+        await page.clock.pauseAt(Math.ceil(now / 1e3) * 1e3 + 1100)
+        await clockOf(other).click()
+        await page.clock.runFor(800)
+        await clockOf(card).click()
+        await page.clock.runFor(1600)
+        expect(await text(clockOf(card)) === "Stop" && await timeText(card) === "00:00:01",
+            `0.4 s before it rings, the time shows ${await timeText(card)}`)
+        await page.clock.runFor(500)
+        expect(await timeText(card) === "00:00:00", `ringing, the time shows ${await timeText(card)}`)
+        let a = (await audios(page)).at(-1)
+        expect(a?.src === "/media/forest.wav" && !a.paused, `audio ${JSON.stringify(a)}`)
         await context.close()
+    },
+
+    // Also when the timer's sound is one this version doesn't have, which
+    // rings without a sound.
+    async "alarm stops itself after 2 minutes"(browser, path) {
+        for (let sound of [null, "gone"]) {
+            let { context, page } = await open(browser, path, data([{ ...timer(1), seconds: 1, sound }]), { clock: true })
+            let card = cards(page).first()
+            let clock = clockOf(card)
+            await clock.click()
+            await page.clock.runFor(2000)
+            expect(await text(clock) === "Stop" && await timeText(card) === "00:00:00",
+                `${sound}: rings, shows ${await text(clock)} and ${await timeText(card)}`)
+            await page.clock.runFor(118_000)
+            expect(await text(clock) === "Stop", `${sound}: still ringing before 2 minutes`)
+            await page.clock.runFor(4000)
+            expect(await text(clock) === "Start", `${sound}: after 2 minutes shows ${await text(clock)}`)
+            expect((await audios(page)).every(a => a.paused), `${sound}: audio stopped`)
+            await context.close()
+        }
     },
 
     async "Default and Random sounds pick from the allowed sounds"(browser, path) {

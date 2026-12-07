@@ -146,7 +146,15 @@ async function newPage(browser, { data, slowdown = 1 } = {}) {
     return { context, page, cdp }
 }
 
+// The used JS heap after GC. Garbage is made in the page first, enough to set
+// off minor GCs: a full GC keeps the wrapper of every node the page's script
+// touched, and a minor GC drops those nothing holds, so without them the
+// column would turn on whether the page had happened to allocate enough by
+// then.
 async function heap(cdp) {
+    await cdp.send("Runtime.evaluate", {
+        expression: "{ let keep = null; for (let i = 0; i < 2e6; i++) keep = { i, next: i % 1000 ? keep : null }; !!keep }",
+    })
     await cdp.send("HeapProfiler.collectGarbage")
     await cdp.send("HeapProfiler.collectGarbage")
     let { usedSize } = await cdp.send("Runtime.getHeapUsage")

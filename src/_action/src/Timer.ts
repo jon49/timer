@@ -3,6 +3,7 @@ import { timerStore } from "./shared/data-store.js"
 import { soundOptions } from "./shared/sounds.js"
 import { tickCoordinator } from "./shared/tick-coordinator.js"
 import type { TimerData } from "./shared/types.js"
+import { components } from "./shared/_action.js"
 import { cloneDialog, timerTemplate, timers } from "./page.js"
 import { formatTime, getXElements, showDialog, type TimerState } from "./shared/utils.js"
 
@@ -20,9 +21,38 @@ function querySelector<T extends HTMLElement>(card: HTMLElement, selector: strin
   return card.querySelector(selector) as T
 }
 
+// Shows the time as `text`, or its inputs in its place if `entry`. The time is
+// the text after the pencil, which is rewritten in place.
+function showTime(card: HTMLElement, entry: boolean, text: string) {
+  let time = querySelector(card, ".time");
+  (time.lastChild as Text).data = text
+  time.hidden = entry
+  querySelector(card, ".time-entry").hidden = !entry
+}
+
+// A saved timer's card, added after the others. It gets its Timer only when
+// one of its actions first runs (`data-root="timer"`), so a card no one has
+// touched keeps nothing but its elements.
+export function addTimerCard(timer: TimerData) {
+  let card = (timerTemplate.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement
+  let title = querySelector<HTMLInputElement>(card, "[name=title]")
+  title.id = querySelector<HTMLLabelElement>(card, "label").htmlFor = `timerTitle${timer.id}`
+  title.value = timer.title
+  for (let input of querySelector(card, ".time-entry").querySelectorAll("input")) {
+    input.value = formatTime(timer[input.name as keyof typeof limits])
+  }
+  // The inputs show while the time is zero (as a new timer's is), since
+  // there's nothing to show then.
+  let total = timerStore.getTotalTime(timer.id)
+  showTime(card, total === 0, formatClock(total))
+  timers.append(card)
+}
+
+components.timer = card => new Timer(card)
+
 // A timer's run state. Of its elements it keeps only the card, and finds the
 // rest in it when it changes them; its saved data is in the store.
-export class Timer {
+class Timer {
   id: number
   card: HTMLElement
   state: TimerState = "stopped"
@@ -33,23 +63,10 @@ export class Timer {
   alarmTimeoutId = 0
   stopAudio = noop
 
-  constructor(timer: TimerData) {
-    this.id = timer.id
-    let card = this.card = (timerTemplate.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement
-    let title = querySelector<HTMLInputElement>(card, "[name=title]")
-    title.id = querySelector<HTMLLabelElement>(card, "label").htmlFor = `timerTitle${timer.id}`
-    title.value = timer.title
-    for (let input of querySelector(card, ".time-entry").querySelectorAll("input")) {
-      input.value = formatTime(timer[input.name as keyof typeof limits])
-    }
-    card.app = this
-    this.showTime()
-    timers.append(card)
-  }
-
-  // The time is the text after the pencil, which is rewritten in place.
-  set time(text: string) {
-    (querySelector(this.card, ".time").lastChild as Text).data = text
+  constructor(card: HTMLElement) {
+    this.card = card
+    // The title's id, which its label needs, is `timerTitle${id}`.
+    this.id = +querySelector(card, "[name=title]").id.slice(10)
   }
 
   get clock() {
@@ -80,20 +97,17 @@ export class Timer {
     this.showTime()
   }
 
-  // The time's inputs show while it's being edited, and while it's zero (as a
-  // new timer's is), since there's nothing to show then.
+  // The time's inputs show while it's being edited, and while it's zero.
   showTime() {
-    let total = timerStore.getTotalTime(this.id)
-    let entry = this.editing || total === 0
-    this.time = this.timeText()
-    querySelector(this.card, ".time").hidden = entry
-    querySelector(this.card, ".time-entry").hidden = !entry
+    showTime(this.card, this.editing || timerStore.getTotalTime(this.id) === 0, this.timeText())
   }
 
   // The countdown while running, 00:00:00 while ringing, else the set time.
-  timeText() {
-    if (this.state === "running") return formatClock(this.totalTime - (Math.floor(Date.now() / 1e3) - this.startedAt))
-    return formatClock(this.state === "alarm" ? 0 : timerStore.getTotalTime(this.id))
+  timeText(now = Date.now()) {
+    return formatClock(
+      this.state === "running" ? this.totalTime - Math.floor((now - this.startedAt) / 1e3)
+      : this.state === "alarm" ? 0
+      : timerStore.getTotalTime(this.id))
   }
 
   editTime() {
@@ -130,7 +144,7 @@ export class Timer {
   }
 
   deleteTimer() {
-    this.stop()
+    this.clear()
     timerStore.deleteTimer(this.id)
     this.card.remove()
   }
@@ -143,31 +157,30 @@ export class Timer {
     }
   }
 
+  // Draws the clock button and Restart for `state`, and the time.
+  show(state: TimerState, title = "Click to stop.") {
+    this.state = state
+    let clock = this.clock
+    clock.textContent = state === "stopped" ? "Start" : "Stop"
+    clock.title = title
+    clock.ariaLabel = state === "running" ? "Click to stop." : "Click to start."
+    querySelector(this.card, ".restart").hidden = state === "stopped"
+    this.showTime()
+  }
+
   // Also restarts a running or ringing timer.
   start() {
     this.clear()
-    this.state = "running"
-    this.startedAt = Math.floor(Date.now() / 1e3)
+    this.startedAt = Date.now()
     this.totalTime = timerStore.getTotalTime(this.id)
-    let clock = this.clock
-    clock.textContent = "Stop"
-    clock.title = "Click to stop."
-    clock.ariaLabel = "Click to stop."
-    querySelector(this.card, ".restart").hidden = false
-    this.showTime()
+    this.show("running")
     tickCoordinator.subscribe(this)
     this.clockTimeoutId = setTimeout(() => this.startAlarm(), this.totalTime * 1e3)
   }
 
   stop() {
     this.clear()
-    this.state = "stopped"
-    let clock = this.clock
-    clock.textContent = "Start"
-    clock.title = "Click to stop."
-    clock.ariaLabel = "Click to start."
-    querySelector(this.card, ".restart").hidden = true
-    this.showTime()
+    this.show("stopped")
   }
 
   clear() {
@@ -180,26 +193,20 @@ export class Timer {
 
   startAlarm() {
     this.clear()
-    this.state = "alarm"
-    let clock = this.clock
-    clock.textContent = "Stop"
-    clock.ariaLabel = "Click to start."
+    let sound = getAlarm(this.timer.sound, timerStore.data.allowedSounds)
+    this.show("alarm", sound?.title)
     // With the focus ring, even after a mouse click (a plain focus() has none
     // then). Blurred first, since focusing the button that already has the
     // focus (Start was clicked) changes nothing.
+    let clock = this.clock
     clock.blur()
     clock.focus({ focusVisible: true })
-    this.showTime()
-
-    let sound = getAlarm(this.timer.sound, timerStore.data.allowedSounds)
-    if (!sound) return
-    clock.title = sound.title
-    this.stopAudio = playAlarm(new Audio(), sound)
-    // Stop the alarm after 2 minutes.
+    // Stop the alarm after 2 minutes, with a sound or without one.
     this.alarmTimeoutId = setTimeout(() => this.stop(), 12e4)
+    if (sound) this.stopAudio = playAlarm(new Audio(), sound)
   }
 
   tick(now: number) {
-    this.time = formatClock(this.totalTime - (now - this.startedAt))
+    (querySelector(this.card, ".time").lastChild as Text).data = this.timeText(now)
   }
 }

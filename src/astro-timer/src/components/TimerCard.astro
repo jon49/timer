@@ -127,9 +127,9 @@
         }
 
         // The countdown while running, 00:00:00 while ringing, else the set time.
-        timeText(now = Math.floor(Date.now() / 1e3)) {
+        timeText(now = Date.now()) {
             return formatClock(
-                this.state === "running" ? this.duration - (now - this.startedAt)
+                this.state === "running" ? this.duration - Math.floor((now - this.startedAt) / 1e3)
                 : this.state === "alarm" ? 0
                 : timerStore.getTotalTime(this.timerId))
         }
@@ -143,7 +143,7 @@
         // Also restarts a running or ringing timer.
         start() {
             this.clear()
-            this.startedAt = Math.floor(Date.now() / 1e3)
+            this.startedAt = Date.now()
             this.duration = timerStore.getTotalTime(this.timerId)
             this.setState("running")
             tickCoordinator.subscribe(this.timerId, now => this.time.data = this.timeText(now))
@@ -164,10 +164,9 @@
             // has the focus (Start was clicked) changes nothing.
             this.clock.blur()
             this.clock.focus({ focusVisible: true })
-            if (!sound) return
-            this.stopAudio = playAlarm(new Audio(), sound)
-            // Stop the alarm after 2 minutes.
+            // Stop the alarm after 2 minutes, with a sound or without one.
             this.autoStop = setTimeout(() => this.stop(), 12e4)
+            if (sound) this.stopAudio = playAlarm(new Audio(), sound)
         }
 
         setState(state: TimerState, title = "Click to stop.") {

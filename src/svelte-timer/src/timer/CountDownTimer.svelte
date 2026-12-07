@@ -28,10 +28,10 @@
     // (`startedAt` changes); the cleanup runs on stop, alarm, or unmount.
     $effect(() => {
         if (timerState !== "running") return
-        let start = Math.floor(startedAt / 1e3)
+        let start = startedAt
         let total = timerStore.getTotalTime(id)
         timeLeft = total
-        tickCoordinator.subscribe(id, now => timeLeft = total - (now - start))
+        tickCoordinator.subscribe(id, now => timeLeft = total - Math.floor((now - start) / 1e3))
         let timeout = setTimeout(() => timerState = "alarm", total * 1e3)
         return () => {
             tickCoordinator.unsubscribe(id)
@@ -48,13 +48,12 @@
         button.blur()
         button.focus({ focusVisible: true })
         let soundInfo = getAlarm(untrack(() => sound), timerStore.data.allowedSounds)
-        if (!soundInfo) return
-        alarmTitle = soundInfo.title
-        let stopAudio = playAlarm(new Audio(), soundInfo)
+        if (soundInfo) alarmTitle = soundInfo.title
+        let stopAudio = soundInfo && playAlarm(new Audio(), soundInfo)
         let autoStop = setTimeout(() => timerState = "stopped", 12e4)
         return () => {
             clearTimeout(autoStop)
-            stopAudio()
+            stopAudio?.()
         }
     })
 

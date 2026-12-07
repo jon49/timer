@@ -7,7 +7,7 @@ import type { Run } from "./Timer"
  * worked out from the wall clock, so it stays right when the tab is throttled.
  */
 export function useSecondsLeft(id: number, run: Run) {
-    // The ticker's time, in whole seconds. Before the first tick of a run it's
+    // The ticker's time, in milliseconds. Before the first tick of a run it's
     // from an earlier one (or 0), and none of the time counts as gone yet.
     let [now, setNow] = useState(0)
 
@@ -18,5 +18,5 @@ export function useSecondsLeft(id: number, run: Run) {
     }, [id, run])
 
     if (run.status !== "running") return 0
-    return run.seconds - Math.max(0, now - Math.floor(run.startedAt / 1e3))
+    return run.seconds - Math.max(0, Math.floor((now - run.startedAt) / 1e3))
 }

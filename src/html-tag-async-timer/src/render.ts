@@ -1,5 +1,5 @@
 // Puts views into the page. Each function renders only what one kind of change
-// touches, by setting `innerHTML`/`outerHTML` on it.
+// touches, by replacing it or its contents.
 //
 // A view is an async generator, so a render finishes a few microtasks after
 // the change that asked for it. Renders run one after another, so a later one
@@ -9,6 +9,10 @@ import { runs, showsTimeEntry } from "./state"
 import { allowedSoundsView, clockView, dialogView, timersView, timeView, timerView, type Html } from "./views"
 
 let $ = (id: string) => document.getElementById(id)
+
+// A timer's card, and the element in it that matches `selector`.
+let cardOf = (id: number) => $(`timer-${id}`)
+let inCard = (id: number, selector: string) => cardOf(id)?.querySelector<HTMLElement>(selector)
 
 let rendering = Promise.resolve()
 
@@ -22,36 +26,44 @@ function run(work: () => Promise<void>) {
     return rendering = rendering.then(work).catch(x => console.error(x))
 }
 
-// lib/_action.lifecycle.ts's "the DOM changed" signal: disconnects the `_load` components
-// that left and runs the new ones.
-let changed = () => document.dispatchEvent(new CustomEvent("hz:completed"))
-
-// Replaces the element with this id (or its contents). If the focus was in
-// what got replaced, it goes to the new element with the same id. The element
-// is looked up once the markup is ready, since an earlier render may have
+// Replaces the element `find` gives (or its contents) with the view. If the
+// focus was in what got replaced, it goes to the element in the same place in
+// the new markup, so a control that's re-rendered needs no id. Then
+// lib/_action.lifecycle.ts disconnects the `_load` components that left and
+// runs the new ones, which it looks for only in the new markup. The element is
+// looked up once the markup is ready, since an earlier render may have
 // replaced it.
-function swap(id: string, view: Html, where: "outerHTML" | "innerHTML") {
+function swap(find: () => Element | null | undefined, view: Html, where: "outerHTML" | "innerHTML") {
     return run(async () => {
         let html = await text(view)
-        let el = $(id)
+        let el = find()
         if (!el) return
+        let scope = where === "outerHTML" ? el.parentElement! : el
         let focused = document.activeElement
-        el[where] = html
-        if (focused && !focused.isConnected && focused.id) $(focused.id)?.focus()
-        changed()
+        let at = focused && scope.contains(focused) ? [...scope.querySelectorAll("*")].indexOf(focused) : -1
+        let root = el
+        if (where === "outerHTML") {
+            el.insertAdjacentHTML("afterend", html)
+            root = el.nextElementSibling!
+            el.remove()
+        } else {
+            el.innerHTML = html
+        }
+        if (at >= 0) (scope.querySelectorAll("*")[at] as HTMLElement | undefined)?.focus()
+        document.dispatchEvent(new CustomEvent("hz:completed", { detail: root }))
     })
 }
 
 // Every timer, once at startup.
 export function renderTimers() {
-    return swap("timers", timersView(), "innerHTML")
+    return swap(() => $("timers"), timersView(), "innerHTML")
 }
 
 // A timer's clock and time, after it starts, stops or rings.
 export function renderClock(id: number) {
-    swap(`clock-${id}`, clockView(id), "outerHTML")
+    swap(() => inCard(id, ".clock"), clockView(id), "outerHTML")
     run(async () => {
-        let restart = $(`restart-${id}`)
+        let restart = inCard(id, "[aria-label=Restart]")
         if (restart) restart.hidden = !runs.has(id)
     })
     return renderTime(id)
@@ -60,9 +72,9 @@ export function renderClock(id: number) {
 // A timer's time, after it changes or its inputs show or hide. The inputs are
 // only shown or hidden, so the one being typed in stays as it is.
 export function renderTime(id: number) {
-    swap(`time-${id}`, timeView(id), "outerHTML")
+    swap(() => inCard(id, ".time"), timeView(id), "outerHTML")
     return run(async () => {
-        let entry = $(`time-entry-${id}`)
+        let entry = inCard(id, ".time-entry")
         if (entry) entry.hidden = !showsTimeEntry(id)
     })
 }
@@ -77,15 +89,15 @@ export function appendTimer(id: number) {
 }
 
 export function removeTimer(id: number) {
-    return run(async () => $(`timer-${id}`)?.remove())
+    return run(async () => cardOf(id)?.remove())
 }
 
 // The dialog, when it opens or closes.
 export function renderDialog() {
-    return swap("dialog", dialogView(), "innerHTML")
+    return swap(() => $("dialog"), dialogView(), "innerHTML")
 }
 
 // The checkboxes and the Select All button in the global options.
 export function renderAllowedSounds() {
-    return swap("allowed-sounds", allowedSoundsView(), "innerHTML")
+    return swap(() => $("allowed-sounds"), allowedSoundsView(), "innerHTML")
 }

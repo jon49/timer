@@ -74,12 +74,12 @@ export default function Timer({ id, onDelete }: { id: number, onDelete: () => vo
     // Also restarts a running or ringing timer.
     function start() {
         clear()
-        let begin = Math.floor(Date.now() / 1e3)
+        let begin = Date.now()
         let total = timerStore.getTotalTime(id)
         timeLeft = total
         state = "running"
         tickCoordinator.subscribe(id, now => {
-            timeLeft = total - (now - begin)
+            timeLeft = total - Math.floor((now - begin) / 1e3)
             update()
         })
         timeout = setTimeout(ring, total * 1e3)
@@ -102,12 +102,12 @@ export default function Timer({ id, onDelete }: { id: number, onDelete: () => vo
         if (sound) {
             alarmTitle = sound.title
             stopAudio = playAlarm(new Audio(), sound)
-            // Stop the alarm after 2 minutes.
-            autoStop = setTimeout(() => {
-                stop()
-                update()
-            }, 12e4)
         }
+        // Stop the alarm after 2 minutes, with a sound or without one.
+        autoStop = setTimeout(() => {
+            stop()
+            update()
+        }, 12e4)
         update()
     }
 

@@ -234,7 +234,7 @@ class Timer extends HTMLElement {
 
     // The countdown while running, 00:00:00 while ringing, else the set time.
     timeText() {
-        if (this.state === "running") return formatClock(this.totalTime - (Math.floor(Date.now() / 1e3) - this.startedAt))
+        if (this.state === "running") return formatClock(this.totalTime - Math.floor((Date.now() - this.startedAt) / 1e3))
         return formatClock(this.state === "alarm" ? 0 : timerStore.getTotalTime(this.id_))
     }
 
@@ -257,13 +257,13 @@ class Timer extends HTMLElement {
         this.clear()
         let $ = this.$
         this.state = "running"
-        this.startedAt = Math.floor(Date.now() / 1e3)
+        this.startedAt = Date.now()
         this.totalTime = timerStore.getTotalTime(this.id_)
         $.clock = "Stop"
         $.$clock.ariaLabel = "Click to stop."
         $.$restart.hidden = false
         this.showTime()
-        tickCoordinator.subscribe(this.id_, now => $.time = formatClock(this.totalTime - (now - this.startedAt)))
+        tickCoordinator.subscribe(this.id_, now => $.time = formatClock(this.totalTime - Math.floor((now - this.startedAt) / 1e3)))
         this.clockTimeoutId = setTimeout(() => this.startAlarm(), this.totalTime * 1e3)
     }
 
@@ -298,12 +298,12 @@ class Timer extends HTMLElement {
         $.$clock.blur()
         $.$clock.focus({ focusVisible: true })
         this.showTime()
+        // Stop the alarm after 2 minutes, with a sound or without one.
+        this.alarmTimeoutId = setTimeout(() => this.stop(), 12e4)
         let sound = getAlarm(this.timer.sound, timerStore.data.allowedSounds)
         if (!sound) return
         $.$clock.title = sound.title
         this.stopAudio = playAlarm(new Audio(), sound)
-        // Stop the alarm after 2 minutes.
-        this.alarmTimeoutId = setTimeout(() => this.stop(), 12e4)
     }
 
     deleteTimer() {

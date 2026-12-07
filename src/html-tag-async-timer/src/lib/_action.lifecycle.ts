@@ -1,4 +1,6 @@
-// Copied from @jon49/web's lib/_action.lifecycle.ts, which its commit adbf370 removed.
+// Copied from @jon49/web's lib/_action.lifecycle.ts, which its commit adbf370 removed,
+// and changed to look for `_load` only in what changed: an `hz:completed` event
+// may name it as its `detail`.
 // Component lifecycle for `_load` actions. An action invoked via `_load` may
 // return an object with a `disconnectedCallback`; it is called once the element
 // leaves the document.
@@ -73,8 +75,10 @@ for (let event of ["click", "change", "submit"]) {
 // `_load` is left on the element. `hasLoaded` is what enforces run-once, and it
 // does so per element+action, so stripping the attribute buys nothing — idiomorph
 // restores it from the server markup on the next morph anyway.
-function handleLoad() {
-    for (let el of doc.querySelectorAll("[_load]")) {
+function handleLoad(root: ParentNode = doc) {
+    let els = [...root.querySelectorAll("[_load]")]
+    if (root instanceof Element && root.hasAttribute("_load")) els.unshift(root)
+    for (let el of els) {
         let action = el.getAttribute("_load")
         if (!action) continue
         // @ts-ignore
@@ -82,8 +86,8 @@ function handleLoad() {
     }
 }
 
-doc.addEventListener("hz:completed", handleLoad)
-w.addEventListener("load", handleLoad)
+doc.addEventListener("hz:completed", e => handleLoad((e as CustomEvent).detail ?? doc))
+w.addEventListener("load", () => handleLoad())
 
 function findAttr(target: EventTarget | null, attr: string): string | null | undefined {
     if (!target) return
