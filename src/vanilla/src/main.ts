@@ -370,10 +370,12 @@ function isInputElement(obj: HTMLElement) {
 
 function getXElements(fragment: ParentNode) {
     let o = {}
+    // The `x` stays: a copy of a template shares its elements' attributes
+    // with the template until one of them changes, and taking it out would
+    // give each element its own.
     for (let el of fragment.querySelectorAll(`[x]`)) {
         // @ts-ignore
         o[el.getAttribute('x') || ''] = el
-        el.removeAttribute('x')
     }
     return new Proxy(o, elHandler)
 }
