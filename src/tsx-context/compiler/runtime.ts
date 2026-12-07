@@ -152,12 +152,15 @@ interface BlockSpec {
 // What a template's elements show, made once per template: [x name, what,
 // value], [x name, "child", make] or [x name, block]. The name "" is the root.
 // `what` is an attribute, a property (`value`, `checked`, `hidden`, ...),
-// "text" for an element's text, or "data" for a `{value}` that shares its
+// "text" for an element's text, or "data" for a text node that shares its
 // element with other content. What's written once can also be a "slot", where
 // the content given to the component goes, or an "owner": an element of that
 // content with a handler, which calls the component that wrote it.
 // A binding's node can also be named by its path from the root, the index of
 // each child on the way, which the update follows when its value changes.
+// A "data" node or a block's anchor with a path is in the template (a run of
+// text and values, written whole, or a comment); one named by its `x` is a
+// placeholder <template>, swapped for it.
 export type Spec = ([string | number[], string, Get] | [string, BlockSpec] | [string, "owner"])[]
 
 let unset = {}
@@ -172,7 +175,9 @@ export function once($: Context, root: Element | null, x: Record<string, any>, s
             let content = get($) as Content | undefined
             content ? el.replaceWith(content.nodes) : el.remove()
         } else {
-            if (what === "data") el = swap(el, document.createTextNode(""))
+            // A text node with a path is in the template; one named by its
+            // `x` is a placeholder, swapped for one.
+            if (what === "data" && typeof at === "string") el = swap(el, document.createTextNode(""))
             set(el, what, get($, item, index))
         }
     }
@@ -216,7 +221,9 @@ export class Bound {
         for (let entry of spec) {
             let at = entry[0]
             if (entry.length === 2) {
-                this.nodes.push((entry[1] as BlockSpec).create(c, swap(nodeAt(root, x, at), document.createComment(""))))
+                // With a path, the anchor is a comment in the template.
+                let anchor = typeof at !== "string" ? follow(root!, at) as Comment : swap(nodeAt(root, x, at), document.createComment(""))
+                this.nodes.push((entry[1] as BlockSpec).create(c, anchor))
                 continue
             }
             if (entry[1] === "child") {
@@ -225,12 +232,13 @@ export class Bound {
                 this.nodes.push(made.bound ?? null)
                 continue
             }
-            // A node with a path is found here only if it's a placeholder
-            // to swap; the update finds the rest when it writes them.
-            if (entry[1] === "data") {
-                let text = swap(nodeAt(root, x, at), document.createTextNode(""))
-                if (typeof at === "string") this.nodes.push(text)
-            } else if (typeof at === "string") this.nodes.push(nodeAt(root, x, at))
+            // A node with a path isn't found here: the update finds it when
+            // it writes it. A text node named by its `x` is a placeholder,
+            // swapped for one.
+            if (typeof at === "string") {
+                let el = nodeAt(root, x, at)
+                this.nodes.push(entry[1] === "data" ? swap(el, document.createTextNode("")) : el)
+            }
             this.last.push(unset)
         }
     }
@@ -282,7 +290,8 @@ export function withContent($: Context, spec: Template, make: (children: Content
     return { root: make(content), bound: content }
 }
 
-// Puts `node` in place of a placeholder <template>.
+// Puts `node` in place of a placeholder <template>, where its place in the
+// template can't be counted.
 function swap<T extends Node>(placeholder: Element, node: T) {
     placeholder.replaceWith(node)
     return node

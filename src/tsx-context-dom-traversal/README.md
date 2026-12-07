@@ -6,7 +6,7 @@ not by a spec that the runtime's `Bound` walks. Each value is compared with the
 last one, kept on the context beside its node, and written straight to it, and
 the text nodes and blocks' anchors are in the template, found by traversing it
 (`$root.firstChild.nextSibling`) rather than swapped in. That adds 100 timers
-nearly as fast as [_action](../_action) does, with about 110 bytes less per timer
+nearly as fast as [_action](../_action) does, with about 150 bytes less per timer
 than tsx-context, but the code it writes for each component costs 0.2 KB more
 brotli.
 

@@ -75,32 +75,29 @@ The markup means what it does in [tsx-action](../tsx-action#what-you-write).
 import type { Life } from "../compiler/runtime.ts"
 import Options from "./Options.tsx"
 
-import { Bound, after, clone, each, follow, on, once, template, update, when } from "../compiler/runtime.ts"
+import { Bound, after, clone, each, follow, on, template, update, when } from "../compiler/runtime.ts"
 
 on("click")
 
 let $t0 = template(`<section data-root>\
-<h2><template></template>: <template></template></h2>\
+<h2>: </h2>\
 <button _click="add">Add</button>\
 <button _click="click0">Options</button>\
 <ul>\
-<template></template>\
+<!---->\
 </ul>\
-<template></template>\
+<!---->\
 </section>`)
-let $t1 = template(`<li></li>`)
+let $t1 = template(`<li> </li>`)
 
 let $b0 = [
     ["", "text", ($, item) => item.name],
 ]
 let $b1 = [
-    [[0,2], "data", $ => $.count],
+    [[0,0], "data", $ => "" + (($.props.title) ?? "") + ": " + (($.count) ?? "")],
     [[1], "disabled", $ => $.count >= 10],
     [[3,0], each($ => $.items, ($, item) => item.id, { t: $t1, b: $b0 })],
     [[4], when($ => $.open, $ => Options({ onClose: after(() => $.open = false, $) }))],
-]
-let $o0 = [
-    [[0,0], "data", $ => $.props.title],
 ]
 
 function add($) {
@@ -140,7 +137,6 @@ export default function Counter(props: { title: string }) {
     $.items = []
     let [$root, $x] = clone($t0)
     $.addButton = follow($root, [1])
-    once($, $root, $x, $o0)
     $.$bound = new Bound($, $root, $x, $b1)
     $root.app = $
     $.$bound.update()
@@ -180,10 +176,20 @@ export default function Counter(props: { title: string }) {
   may rearrange, in content, or in a component with more than one root) gets
   an `x` attribute, and a copy of a template with none isn't searched for
   them.
+- **Text and anchors are in the template.** A run of text and values, which
+  the parser makes one text node of, is that node in the template, and its
+  binding writes the whole run: `"" + $.props.title + ": " + $.count`. A run
+  with no text of its own holds a space, so that there's a node, and so does
+  an element whose only child is a value. A block's anchor is a comment
+  (`<!---->`). Where the place can't be counted, or beside an entity (`&amp;`,
+  whose parsed text isn't the source's), a value or a block is a placeholder
+  `<template x>` instead, which the runtime swaps for its node.
 - **What can't change is written once.** A binding that reads only literals,
   module constants and variables of the component that are never reassigned
-  (`props`, here) goes in `$o0`, which `once(...)` writes and the instance
-  doesn't keep. So does a binding in a list without a `key`, of what it reads
+  (such as `props`) goes in `$o0`, which `once(...)` writes and the instance
+  doesn't keep. A run of text is written once only if all its values are, so
+  `props.title` here, which shares its run with `count`, is read again with
+  it. So does a binding in a list without a `key`, of what it reads
   only from the item, since an item there is its own key. The timer's label
   `for` and the title's `id` are written this way.
 - **`update` and the hooks come from the runtime.** `update()` becomes
@@ -244,5 +250,5 @@ item or in other content. `{props.children}` goes in once, outside any block.
   explicit, `event.currentTarget` is the document, props are read once, a block
   holds one element or one component, and a `let` that changes needs widening
   (`let state = "stopped" as TimerState`).
-- **An instance keeps about 1.0 KB of JavaScript per timer** (980 bytes),
+- **An instance keeps about 1.0 KB of JavaScript per timer** (1,017 bytes),
   against 2.9 KB for tsx-action's closures and 1.0 KB for tsx-class's classes.
