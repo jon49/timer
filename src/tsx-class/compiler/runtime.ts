@@ -111,9 +111,11 @@ export function fill(host: Element, t: HTMLTemplateElement) {
 // The elements under `root` with an `x` attribute, by that name.
 export function getXElements(root: ParentNode) {
     let x: Record<string, any> = {}
+    // The `x` stays: a copy of a template shares its elements' attributes
+    // with the template until one of them changes, and taking it out would
+    // give each element its own (about 55 bytes of DOM each).
     for (let el of root.querySelectorAll("[x]")) {
         x[el.getAttribute("x")!] = el
-        el.removeAttribute("x")
     }
     return x
 }

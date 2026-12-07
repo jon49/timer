@@ -760,7 +760,9 @@ class Module {
         return `each(${this.getter(f.scope, node.list)}, ${key}, ${this.make(node.children, scope)})`
     }
 
-    html(f, node, isRoot) {
+    // `path`: how the element is found from the component's root, after
+    // anything has moved (".firstChild.nextSibling"), if it can be.
+    html(f, node, isRoot, path = isRoot ? "" : null) {
         let ref = node.attrs.find(a => a.kind === "ref")
         if (ref && f.scope) this.fail(node.node, f.scope.content ? "a ref can't go in a component's content" : "a ref can't go in a block")
         let soleText = node.children.length === 1 && node.children[0].type === "expr"
@@ -793,14 +795,14 @@ class Module {
                 else {
                     let has = node.attrs.some(b => b.kind === "static" && b.name === a.name)
                     let initial = has || a.name === "value" ? null : booleanProperties.has(a.name) ? "false" : "null"
-                    this.directBind(f, this.elementNode(f, x, ref), a.name, a.expr, { initial })
+                    this.directBind(f, this.elementNode(f, x, ref, path), a.name, a.expr, { initial })
                 }
             } else if (a.kind === "event") attrs.push(`_${a.name}="${this.handler(f, a)}"`)
         }
         let inner = ""
         if (f.direct) {
-            if (soleText && !parent) this.directBind(f, this.elementNode(f, x, ref), "text", node.children[0].expr)
-            else inner = this.directNodes(f, node.children, parent ? (isRoot ? "$root" : `$x.${x}`) : null)
+            if (soleText && !parent) this.directBind(f, this.elementNode(f, x, ref, path), "text", node.children[0].expr)
+            else inner = this.directNodes(f, node.children, parent ? (isRoot ? "$root" : `$x.${x}`) : null, parent ? path : null)
         } else if (soleText) this.bind(f, x, "text", node.children[0].expr)
         else inner = this.nodes(f, node.children)
         if (isRoot && !f.scope) attrs.unshift("data-root")
@@ -811,24 +813,40 @@ class Module {
     // --- The component's own markup, written by code ---
 
     // An element of the component's markup, named `x` (the root is "").
-    elementNode(f, x, ref) {
+    elementNode(f, x, ref, path) {
         if (ref) return { once: () => `$.${ref.name}`, field: () => `$.${ref.name}` }
         let at = x ? `$x.${x}` : "$root"
-        return { once: () => at, field: () => this.handle(f, `$${x || "root"}`, at).field() }
+        return { once: () => at, field: () => this.handle(f, `$${x || "root"}`, at, path).field() }
     }
 
     // A node the update writes (`field`) or that's written once (`once`),
-    // found by `at` when the instance is made, before anything moves.
-    handle(f, name, at) {
+    // found by `at` when the instance is made, before anything moves. The
+    // update finds it by its `path` from the root, if it has one, so that the
+    // instance keeps only the root, not every node it writes: holding a node
+    // costs its JS wrapper as well as the reference.
+    handle(f, name, at, path = null) {
         let h = f.handles.get(name)
         if (h) return h
         let local, field
         h = {
             once: () => local ??= (f.nodeLines.push(`let ${local = this.next("$n")} = ${at}`), local),
-            field: () => field ??= (f.fields.push(`${name}: undefined`), f.nodeLines.push(`$.${name} = ${at}`), `$.${name}`),
+            field: () => field ??= path == null
+                ? (f.fields.push(`${name}: undefined`), f.nodeLines.push(`$.${name} = ${at}`), `$.${name}`)
+                : `${this.rootField(f)}${path}`,
         }
         f.handles.set(name, h)
         return h
+    }
+
+    // The context's field for the component's root, which the update finds
+    // its nodes from.
+    rootField(f) {
+        if (!f.rootField) {
+            f.rootField = "$.$r"
+            f.fields.push("$r: undefined")
+            f.nodeLines.push("$.$r = $root")
+        }
+        return f.rootField
     }
 
     // Writes `expr` to a node: once, if nothing can change it, else in the
@@ -864,11 +882,16 @@ class Module {
     // The component's own markup into HTML, with code for what's in it.
     // `parent`: how its parent is found, if its text and anchors can be found
     // by their place in it; else they're placeholders that are swapped.
-    directNodes(f, nodes, parent) {
+    // `parentPath`: the parent's path from the root, if it has one.
+    directNodes(f, nodes, parent, parentPath = null) {
         let html = "", index = 0, text = false
         // Not `childNodes[index]`: Blink keeps the NodeList that makes for as
         // long as the element lives.
         let at = () => `${parent}.firstChild${".nextSibling".repeat(index)}`
+        // A path holds until a block, slot or component, which can put any
+        // number of nodes in, and so move the ones after it.
+        let moves = false
+        let path = () => parentPath == null || moves ? null : `${parentPath}.firstChild${".nextSibling".repeat(index)}`
         let one = () => {
             index++
             text = false
@@ -884,7 +907,7 @@ class Module {
                     // One text node, with the text around it. The template
                     // holds its text, or a space so that there's a node.
                     html += run.map(n => n.type === "expr" ? (statics.length ? "" : " ") : n.value).join("")
-                    let handle = this.handle(f, `$${this.next("t")}`, at())
+                    let handle = this.handle(f, `$${this.next("t")}`, at(), path())
                     if (exprs.length === 1) {
                         let k = run.indexOf(exprs[0])
                         let side = part => part.filter(n => n.value !== lineBreak).map(n => n.value).join("")
@@ -917,6 +940,7 @@ class Module {
                 continue
             }
             i++
+            if (node.type === "slot" || node.type === "if" || node.type === "each" || node.type === "element" && node.component) moves = true
             if (node.type === "slot") {
                 if (!this.fixed(node.expr, null)) this.fail(node.node, "{props.children} needs props that are never reassigned")
                 let x = this.next("s")
@@ -934,7 +958,7 @@ class Module {
                 } else f.createLines.push(`putChild($x.${x}, ${this.call(node, null)})`)
                 html += `<template x="${x}"></template>`
             } else if (node.type === "element") {
-                html += this.html(f, node, false)
+                html += this.html(f, node, false, path())
             } else if (node.type === "if" || node.type === "each") {
                 let x = this.next("b")
                 let spec = this.fresh("$w")
