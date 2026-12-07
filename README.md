@@ -29,9 +29,9 @@ switch between them without losing your timers.
 | [tsx-action](src/tsx-action) | `/tsx-action/` | The same compiled code, written as typed `.tsx` components: TypeScript checks the markup against the DOM's own element types, and [the compiler](src/tsx-action/compiler) reads it with TypeScript's parser. |
 | [tsx-class](src/tsx-class) | `/tsx-class/` | The same, with class components: state in fields, handlers as methods, and every binding [compiled](src/tsx-class/compiler) to a function made once per class, so an instance carries no closures. |
 | [tsx-signal](src/tsx-signal) | `/tsx-signal/` | The same classes with their state in signals: each binding [follows](src/tsx-signal/compiler) the signals it reads and runs again on its own when one changes, so nothing calls `update()`. |
-| [tsx-context](src/tsx-context) | `/` and `/tsx-context/` | tsx-action's own source, [compiled](src/tsx-context/compiler) so that an instance holds no closures: each of a component's functions is lifted to module level as a function that takes the instance's context first, and its variables become fields of that one context object. The main site. |
+| [tsx-context](src/tsx-context) | `/tsx-context/` | tsx-action's own source, [compiled](src/tsx-context/compiler) so that an instance holds no closures: each of a component's functions is lifted to module level as a function that takes the instance's context first, and its variables become fields of that one context object. |
 | [tsx-context-dom-traversal](src/tsx-context-dom-traversal) | `/tsx-context-dom-traversal/` | tsx-context, with each component's own markup [compiled](src/tsx-context-dom-traversal/compiler) to an update function that writes straight to nodes it finds by traversing the template, not through a spec. |
-| [_action](src/_action) | `/_action/` | `<template>` clones and a small `_click="method"` attribute dispatcher. |
+| [_action](src/_action) | `/` and `/_action/` | `<template>` clones and a small `_click="method"` attribute dispatcher. The main site. |
 | [vanilla](src/vanilla) | `/vanilla/` | Custom elements and DOM APIs only. |
 | [astro-timer](src/astro-timer) | `/astro/` | [Astro](https://astro.build/) the way its docs teach it, with no UI framework: `.astro` components rendered at build time, each with its own `<script>`, and custom elements that copy each card from a `<template>`. |
 

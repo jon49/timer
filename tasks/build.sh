@@ -6,7 +6,8 @@ mkdir dist
 
 (cd src/react-timer/ && npm run build) &
 
-(cd src/_action/ && npm run build) &
+# The main site too, after: Vite won't run two builds of one project at once.
+(cd src/_action/ && npm run build && npm run build:main) &
 
 (cd src/svelte-timer/ && npm run build) &
 
@@ -28,8 +29,7 @@ mkdir dist
 
 (cd src/tsx-signal/ && npm run build) &
 
-# The main site too, after: Vite won't run two builds of one project at once.
-(cd src/tsx-context/ && npm run build && npm run build:main) &
+(cd src/tsx-context/ && npm run build) &
 (cd src/tsx-context-dom-traversal/ && npm run build) &
 
 (cd src/van-timer/ && npm run build) &

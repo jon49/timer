@@ -6,6 +6,7 @@
   "scripts": {
     "start": "vite",
     "build": "tsc -b && vite build --emptyOutDir --outDir ../../dist/_action --base /_action/",
+    "build:main": "tsc -b && vite build --outDir ../../dist/ --base /",
     "check": "tsc -b --noEmit"
   },
   "keywords": [

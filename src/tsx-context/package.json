@@ -7,7 +7,6 @@
   "scripts": {
     "start": "vite",
     "build": "tsc --noEmit && vite build --emptyOutDir --outDir ../../dist/tsx-context --base /tsx-context/",
-    "build:main": "tsc --noEmit && vite build --outDir ../../dist/ --base /",
     "check": "tsc --noEmit",
     "show": "node compiler/print.js"
   },

@@ -30,7 +30,9 @@ This repo holds **multiple independent implementations of the same multi-timer w
 
 `tsx-context-dom-traversal` is tsx-context (the same `src/`, but for the footer links) with one change to the compiler, kept apart because the code it writes for each component makes the bundle 0.3 KB brotli bigger. A component's own markup is written by a function compiled for it (`$update0`, the `$update` entry of its table, which `update()` becomes and the runtime calls after a handler): each binding compares its value with the last one, kept as a context field (`$v0`), and writes the node directly. The context keeps only the component's root (`$.$r`) and the update finds each node by its path from it (`$.$r.firstChild.nextSibling.data = ...`), since holding a node costs its JS wrapper as well as the reference (135 bytes per timer for seven nodes). A path holds until a block, slot or component among the node's siblings, which can put in any number of nodes; a node after one, or under an element the parser may rearrange, is kept in a field as before, and so are refs, which the component's own code reads. Only a node with no path has an `x`; the rest, refs and what's written once included, are found by their path when the instance is made. Its text nodes and blocks' anchors (`<!---->`) are in the template, found by `childNodes[i]` of a named parent, except under elements the parser may rearrange (`unsafeParents`: `p`, `select`, tables...) or beside an entity, where a placeholder `<template x>` is swapped. Blocks' and content's markup still goes through specs and the runtime's `Bound`. Its text nodes are found by `firstChild`/`nextSibling`, never `childNodes[i]`: Blink keeps the NodeList `childNodes` makes for as long as the element lives, 280 bytes of DOM heap per timer. A change to tsx-context's compiler or runtime that isn't about how the markup is written belongs in both.
 
-`src/tsx-context` is the **primary, actively maintained** implementation (typed `.tsx` components + its own compiler + TypeScript + Vite) and is what gets deployed to the main site path. Default work here unless told otherwise. `html-tag-timer` was the main site before it, and `van-timer` before that; they're now among the others, at `/html-tag/` and `/van/`.
+`src/_action` is the **primary, actively maintained** implementation (hand-written TypeScript + Vite, no framework or compiler) and is what gets deployed to the main site path. Default work here unless told otherwise. `tsx-context` was the main site before it, `html-tag-timer` before that, and `van-timer` before that; they're now among the others, at `/tsx-context/`, `/html-tag/` and `/van/`.
+
+`_action`'s `page.ts` draws the header, `<main>` and footer and makes the card's and dialogs' `<template>`s (with the whitespace between tags taken out, which would otherwise be text nodes). `shared/_action.ts` is one document listener per event (`click`, `change`, `focusin`, `focusout`): it runs the method an element's `_click="name"` (and so on) names on the element's own `app`, else on the nearest `[data-root]` element's, else on `window.app` (`global-actions.ts`). A `[data-root]` element without an `app` gets one the first time it's needed, from the `components` factory its `data-root` value names, so a card no one has touched has no `Timer` (`data-root="timer"`). A `Timer` keeps only its card and finds the rest in it by class when it changes them (`querySelector(card, ".clock")`), since holding a node costs its JS wrapper; the time is the text node after the pencil, written in place, and `show(state, title)` draws the clock button and Restart. A dialog is cloned from its template when it opens, with `app` set to what handles it (`showDialog`), and removed when it closes.
 
 Every `index.html` (but astro-timer's, above) has an empty `<body>` and its module script in `<head>`: each implementation draws the header, `<main>` and footer from its script (where the markup would otherwise sit in the page, from a `src/page.ts` that `main.ts` imports first), so that startup times compare the same work. Vite doesn't add the base path to URLs inside JS, so images there are relative (`images/timer.svg`).
 
@@ -38,15 +40,14 @@ Shared, framework-agnostic assets (sounds, CSS, images, `manifest.json`) live in
 
 ## Commands
 
-Run inside `src/tsx-context`:
+Run inside `src/_action`:
 
 - `npm start` — Vite dev server.
-- `npm run check` — typecheck only (`tsc --noEmit`), the markup included. Use this to validate changes; there is no unit test suite or linter (behavior is checked by `./tasks/e2e.sh`).
-- `npm run build` — typecheck + build to `../../dist/tsx-context/` with base `/tsx-context/`.
+- `npm run check` — typecheck only (`tsc -b --noEmit`). Use this to validate changes; there is no unit test suite or linter (behavior is checked by `./tasks/e2e.sh`).
+- `npm run build` — typecheck + build to `../../dist/_action/` with base `/_action/`.
 - `npm run build:main` — typecheck + build to `../../dist/` with base `/` (the main published site). It doesn't empty `dist/`, because the other builds write into it at the same time.
-- `npm run show src/Timer.tsx` — print what a file's components compile to.
 
-Every other implementation has `start` and `build` (to `../../dist/<name>/`), and most have `check`.
+Every other implementation has `start` and `build` (to `../../dist/<name>/`), and most have `check`. The compiled ones (`compiled-action` and the `tsx-*`) have `npm run show src/Timer.tsx` (or `.xht`), which prints what a file's components compile to.
 
 Repo-root commands:
 
