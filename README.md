@@ -17,23 +17,23 @@ switch between them without losing your timers.
 
 | Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add 100 timers, ms | JS heap idle / running, MB | Heap per timer, JS / DOM, bytes | DOM elements | Script time while running, ms/s |
 |---|---|---|---|---|---|---|---|---|
-| van-timer | 13.9 / 5.8 / 5.1 | 597 | 101 | 56 | 0.87 / 1.72 | 5227 / 36525 | $\color{#2da44e}\mathbf{359}$ | 0.59 |
-| react-timer | 230.3 / 72.2 / 62.3 | 535 | 167 | 357 | 1.48 / 2.74 | 9545 / 35944 | $\color{#2da44e}\mathbf{359}$ | 2.53 |
-| svelte-timer | 68.3 / 26.1 / 23.4 | 526 | 122 | 122 | 1.26 / 2.18 | 11501 / 34523 | $\color{#2da44e}\mathbf{359}$ | 1.21 |
-| solid-timer | 56.8 / 21.9 / 19.8 | 572 | 105 | 77 | 1.07 / 1.96 | 6958 / 34275 | $\color{#2da44e}\mathbf{359}$ | 0.70 |
-| angular-timer | 171.6 / 57.5 / 51.7 | 554 | 172 | 127 | 2.32 / 3.35 | 16477 / 36803 | 362 | 1.89 |
-| html-tag-timer | 15.1 / 5.9 / 5.1 | 580 | $\color{#2da44e}\mathbf{91}$ | 42 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 35033 | 361 | 0.30 |
-| html-tag-async-timer | 16.7 / 6.5 / 5.6 | 601 | 95 | 49 | 0.69 / 1.63 | 279 / 35031 | 361 | 0.33 |
-| malinajs | 18.0 / 7.4 / 6.5 | 512 | 96 | 64 | 0.86 / 1.72 | 4883 / 36072 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.21}$ |
-| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 94 | 43 | 0.76 / 1.61 | 2835 / 35034 | 360 | 0.34 |
-| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 93 | 37 | 0.77 / 1.62 | 2925 / 33249 | 360 | 0.53 |
-| tsx-class | 18.2 / 6.6 / 5.8 | 513 | 95 | 40 | 0.75 / 1.60 | 1205 / 33252 | 360 | 0.38 |
-| tsx-signal | 20.2 / 7.2 / 6.4 | 508 | 94 | 42 | 0.78 / 1.64 | 1858 / 33250 | 360 | 0.58 |
-| tsx-context | 17.6 / 6.6 / 5.8 | 490 | $\color{#2da44e}\mathbf{91}$ | 40 | 0.74 / 1.60 | 1153 / 33250 | 360 | 0.45 |
-| tsx-context-dom-traversal | 18.7 / 6.9 / 6.1 | 490 | 93 | 40 | 0.73 / 1.58 | 825 / 33175 | 360 | 0.58 |
-| _action | 13.9 / $\color{#2da44e}\mathbf{5.2}$ / $\color{#2da44e}\mathbf{4.5}$ | 608 | $\color{#2da44e}\mathbf{91}$ | $\color{#2da44e}\mathbf{29}$ | 0.69 / $\color{#2da44e}\mathbf{1.53}$ | 409 / $\color{#2da44e}\mathbf{33060}$ | $\color{#2da44e}\mathbf{359}$ | 0.32 |
-| vanilla | 14.1 / 5.3 / $\color{#2da44e}\mathbf{4.5}$ | 603 | 92 | 40 | 0.69 / 1.54 | 729 / 37370 | 400 | 0.39 |
-| astro-timer | $\color{#2da44e}\mathbf{13.7}$ / 5.5 / 4.6 | 519 | 102 | 34 | 0.70 / 1.56 | 951 / 35494 | 452 | 0.28 |
+| van-timer | 13.9 / 5.8 / 5.1 | 597 | 101 | 58 | 0.85 / 1.70 | 5227 / 36528 | $\color{#2da44e}\mathbf{359}$ | 0.47 |
+| react-timer | 230.3 / 72.2 / 62.3 | 535 | 168 | 352 | 1.48 / 2.74 | 9546 / 35944 | $\color{#2da44e}\mathbf{359}$ | 2.73 |
+| svelte-timer | 68.3 / 26.1 / 23.4 | 526 | 127 | 128 | 1.26 / 2.18 | 11500 / 34523 | $\color{#2da44e}\mathbf{359}$ | 1.33 |
+| solid-timer | 56.8 / 21.9 / 19.8 | 572 | 105 | 76 | 1.07 / 1.96 | 6958 / 34275 | $\color{#2da44e}\mathbf{359}$ | 0.83 |
+| angular-timer | 171.6 / 57.5 / 51.7 | 554 | 175 | 129 | 2.32 / 3.36 | 16473 / 36803 | 362 | 1.61 |
+| html-tag-timer | 15.1 / 5.9 / 5.1 | 580 | 91 | 41 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 35034 | 361 | 0.35 |
+| html-tag-async-timer | 16.7 / 6.5 / 5.6 | 601 | 94 | 49 | 0.69 / 1.63 | 279 / 35030 | 361 | 0.36 |
+| malinajs | 18.0 / 7.4 / 6.5 | 512 | 111 | 69 | 0.86 / 1.72 | 4882 / 36075 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.26}$ |
+| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 96 | 45 | 0.76 / 1.61 | 2835 / 35030 | 360 | 0.49 |
+| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 92 | 40 | 0.77 / 1.62 | 2925 / 33251 | 360 | 0.50 |
+| tsx-class | 18.3 / 6.7 / 5.8 | 513 | 104 | 45 | 0.76 / 1.61 | 1021 / 33250 | 360 | 0.61 |
+| tsx-signal | 20.4 / 7.3 / 6.4 | 508 | 93 | 44 | 0.79 / 1.65 | 1741 / 33247 | 360 | 0.67 |
+| tsx-context | 17.8 / 6.7 / 5.9 | 490 | 92 | 42 | 0.75 / 1.61 | 968 / 33247 | 360 | 0.49 |
+| tsx-context-dom-traversal | 18.7 / 6.9 / 6.1 | 490 | 92 | 42 | 0.73 / 1.58 | 825 / 33173 | 360 | 0.50 |
+| _action | 13.9 / $\color{#2da44e}\mathbf{5.2}$ / $\color{#2da44e}\mathbf{4.5}$ | 608 | $\color{#2da44e}\mathbf{90}$ | $\color{#2da44e}\mathbf{28}$ | 0.69 / $\color{#2da44e}\mathbf{1.53}$ | 409 / $\color{#2da44e}\mathbf{33060}$ | $\color{#2da44e}\mathbf{359}$ | 0.34 |
+| vanilla | 14.1 / 5.3 / $\color{#2da44e}\mathbf{4.5}$ | 602 | 92 | 38 | 0.69 / 1.54 | 728 / 36584 | 400 | 0.50 |
+| astro-timer | $\color{#2da44e}\mathbf{13.7}$ / 5.5 / 4.6 | 519 | 98 | 36 | 0.70 / 1.56 | 951 / 35497 | 452 | 0.31 |
 
 Shared assets ([nimble.css](https://github.com/Leftium/nimble.css), `main.css`, images and sounds) live in `static/`. Each
 implementation keeps its own copy of the few framework-neutral modules (the
@@ -46,23 +46,23 @@ saved timers. `./tasks/measure.sh` builds everything and prints this table.
 
 | Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add 100 timers, ms | JS heap idle / running, MB | Heap per timer, JS / DOM, bytes | DOM elements | Script time while running, ms/s |
 |---|---|---|---|---|---|---|---|---|
-| van-timer | 13.9 / 5.8 / 5.1 | 597 | 101 | 56 | 0.87 / 1.72 | 5227 / 36525 | $\color{#2da44e}\mathbf{359}$ | 0.59 |
-| react-timer | 230.3 / 72.2 / 62.3 | 535 | 167 | 357 | 1.48 / 2.74 | 9545 / 35944 | $\color{#2da44e}\mathbf{359}$ | 2.53 |
-| svelte-timer | 68.3 / 26.1 / 23.4 | 526 | 122 | 122 | 1.26 / 2.18 | 11501 / 34523 | $\color{#2da44e}\mathbf{359}$ | 1.21 |
-| solid-timer | 56.8 / 21.9 / 19.8 | 572 | 105 | 77 | 1.07 / 1.96 | 6958 / 34275 | $\color{#2da44e}\mathbf{359}$ | 0.70 |
-| angular-timer | 171.6 / 57.5 / 51.7 | 554 | 172 | 127 | 2.32 / 3.35 | 16477 / 36803 | 362 | 1.89 |
-| html-tag-timer | 15.1 / 5.9 / 5.1 | 580 | $\color{#2da44e}\mathbf{91}$ | 42 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 35033 | 361 | 0.30 |
-| html-tag-async-timer | 16.7 / 6.5 / 5.6 | 601 | 95 | 49 | 0.69 / 1.63 | 279 / 35031 | 361 | 0.33 |
-| malinajs | 18.0 / 7.4 / 6.5 | 512 | 96 | 64 | 0.86 / 1.72 | 4883 / 36072 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.21}$ |
-| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 94 | 43 | 0.76 / 1.61 | 2835 / 35034 | 360 | 0.34 |
-| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 93 | 37 | 0.77 / 1.62 | 2925 / 33249 | 360 | 0.53 |
-| tsx-class | 18.2 / 6.6 / 5.8 | 513 | 95 | 40 | 0.75 / 1.60 | 1205 / 33252 | 360 | 0.38 |
-| tsx-signal | 20.2 / 7.2 / 6.4 | 508 | 94 | 42 | 0.78 / 1.64 | 1858 / 33250 | 360 | 0.58 |
-| tsx-context | 17.6 / 6.6 / 5.8 | 490 | $\color{#2da44e}\mathbf{91}$ | 40 | 0.74 / 1.60 | 1153 / 33250 | 360 | 0.45 |
-| tsx-context-dom-traversal | 18.7 / 6.9 / 6.1 | 490 | 93 | 40 | 0.73 / 1.58 | 825 / 33175 | 360 | 0.58 |
-| _action | 13.9 / $\color{#2da44e}\mathbf{5.2}$ / $\color{#2da44e}\mathbf{4.5}$ | 608 | $\color{#2da44e}\mathbf{91}$ | $\color{#2da44e}\mathbf{29}$ | 0.69 / $\color{#2da44e}\mathbf{1.53}$ | 409 / $\color{#2da44e}\mathbf{33060}$ | $\color{#2da44e}\mathbf{359}$ | 0.32 |
-| vanilla | 14.1 / 5.3 / $\color{#2da44e}\mathbf{4.5}$ | 603 | 92 | 40 | 0.69 / 1.54 | 729 / 37370 | 400 | 0.39 |
-| astro-timer | $\color{#2da44e}\mathbf{13.7}$ / 5.5 / 4.6 | 519 | 102 | 34 | 0.70 / 1.56 | 951 / 35494 | 452 | 0.28 |
+| van-timer | 13.9 / 5.8 / 5.1 | 597 | 101 | 58 | 0.85 / 1.70 | 5227 / 36528 | $\color{#2da44e}\mathbf{359}$ | 0.47 |
+| react-timer | 230.3 / 72.2 / 62.3 | 535 | 168 | 352 | 1.48 / 2.74 | 9546 / 35944 | $\color{#2da44e}\mathbf{359}$ | 2.73 |
+| svelte-timer | 68.3 / 26.1 / 23.4 | 526 | 127 | 128 | 1.26 / 2.18 | 11500 / 34523 | $\color{#2da44e}\mathbf{359}$ | 1.33 |
+| solid-timer | 56.8 / 21.9 / 19.8 | 572 | 105 | 76 | 1.07 / 1.96 | 6958 / 34275 | $\color{#2da44e}\mathbf{359}$ | 0.83 |
+| angular-timer | 171.6 / 57.5 / 51.7 | 554 | 175 | 129 | 2.32 / 3.36 | 16473 / 36803 | 362 | 1.61 |
+| html-tag-timer | 15.1 / 5.9 / 5.1 | 580 | 91 | 41 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 35034 | 361 | 0.35 |
+| html-tag-async-timer | 16.7 / 6.5 / 5.6 | 601 | 94 | 49 | 0.69 / 1.63 | 279 / 35030 | 361 | 0.36 |
+| malinajs | 18.0 / 7.4 / 6.5 | 512 | 111 | 69 | 0.86 / 1.72 | 4882 / 36075 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.26}$ |
+| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 96 | 45 | 0.76 / 1.61 | 2835 / 35030 | 360 | 0.49 |
+| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 92 | 40 | 0.77 / 1.62 | 2925 / 33251 | 360 | 0.50 |
+| tsx-class | 18.3 / 6.7 / 5.8 | 513 | 104 | 45 | 0.76 / 1.61 | 1021 / 33250 | 360 | 0.61 |
+| tsx-signal | 20.4 / 7.3 / 6.4 | 508 | 93 | 44 | 0.79 / 1.65 | 1741 / 33247 | 360 | 0.67 |
+| tsx-context | 17.8 / 6.7 / 5.9 | 490 | 92 | 42 | 0.75 / 1.61 | 968 / 33247 | 360 | 0.49 |
+| tsx-context-dom-traversal | 18.7 / 6.9 / 6.1 | 490 | 92 | 42 | 0.73 / 1.58 | 825 / 33173 | 360 | 0.50 |
+| _action | 13.9 / $\color{#2da44e}\mathbf{5.2}$ / $\color{#2da44e}\mathbf{4.5}$ | 608 | $\color{#2da44e}\mathbf{90}$ | $\color{#2da44e}\mathbf{28}$ | 0.69 / $\color{#2da44e}\mathbf{1.53}$ | 409 / $\color{#2da44e}\mathbf{33060}$ | $\color{#2da44e}\mathbf{359}$ | 0.34 |
+| vanilla | 14.1 / 5.3 / $\color{#2da44e}\mathbf{4.5}$ | 602 | 92 | 38 | 0.69 / 1.54 | 728 / 36584 | 400 | 0.50 |
+| astro-timer | $\color{#2da44e}\mathbf{13.7}$ / 5.5 / 4.6 | 519 | 98 | 36 | 0.70 / 1.56 | 951 / 35497 | 452 | 0.31 |
 
 Lower is better in every column, and the best in each is in bold green.
 
@@ -161,7 +161,7 @@ What stands out:
   in it, and of every binding's getter: 2.8–2.9 KB per timer. tsx-class makes
   each component a class. Its handlers are methods, and each binding compiles
   to one function per class that every instance calls with itself as `this`.
-  That's 1.2 KB per timer, 60% less, against Malina's 4.9 and _action's 0.4.
+  That's 1.0 KB per timer, 65% less, against Malina's 4.9 and _action's 0.4.
   What's left over _action is the bookkeeping for the bindings and the list,
   and the two closures App makes for each timer's `onDelete`. It costs `this.`
   everywhere, as _action does, 23 more lines, and 0.6 KB. And `render()` may
@@ -172,12 +172,18 @@ What stands out:
   to module level as a plain function, made once, that takes the instance's
   context first, and makes each variable those functions or the markup read a
   field of that one object: `toggle()` becomes `toggle($)`, and `state` becomes
-  `$.state`. That's 1,133 bytes per timer, against tsx-class's 1,184 and
-  tsx-action's 2,927, with none of tsx-class's `this.`: 490 lines, the same as
+  `$.state`. That's 968 bytes per timer, against tsx-class's 1,021 and
+  tsx-action's 2,925, with none of tsx-class's `this.`: 490 lines, the same as
   tsx-action. A timer keeps one context object in place of a class instance,
   and a `Bound` as tsx-class's does, less the label `for` and title `id`: the
   compiler can see that nothing reassigns the `id` they read, so it writes them
-  once and doesn't keep them. A call passes the context on (`later($)`), so
+  once and doesn't keep them. Its `Bound` keeps the timer's root and the
+  last values, not the nodes: the compiler names each node by its path from
+  the root (`[1, 2]`: the second child, then its third node), which the update
+  follows when a value changes, since holding a node costs its JS wrapper as
+  well as the reference. That, with its arrays copied to their length (a
+  pushed-to array keeps room for about 16), took it from 1,153 bytes to 968,
+  and tsx-class, which got the same, from 1,205 to 1,021. A call passes the context on (`later($)`), so
   nothing is made when a handler runs or a binding updates; only a function
   passed on as a value becomes a closure, there. It's 5.6 KB brotli, like
   tsx-class, and adds 100 timers as fast as tsx-action and tsx-class (40 ms
@@ -197,9 +203,9 @@ What stands out:
   bytes per timer, as keeping five cost _action 86. The text and blocks'
   anchors are in the template, found by traversing it (`firstChild.nextSibling`,
   not `childNodes[1]`, which Blink keeps a NodeList for: 280 bytes of DOM per
-  timer), not swapped in. It adds 100 timers in 40 ms against _action's 29
-  (tsx-context takes 40), and keeps 825 bytes per timer against tsx-context's
-  1,153 and _action's 409. Its startup and script time while running are
+  timer), not swapped in. It adds 100 timers in 42 ms against _action's 28
+  (tsx-context takes 42), and keeps 825 bytes per timer against tsx-context's
+  968 and _action's 409. Its startup and script time while running are
   _action's, within what changes from one run to the next. But the code it
   writes for each component makes it 6.1 KB brotli against tsx-context's 5.8
   and _action's 4.5, and its compiler comes to about 1,100 lines.
@@ -238,7 +244,7 @@ What stands out:
 - **Signals cost some memory back.** tsx-signal is tsx-class with its state
   in signals: each binding follows the signals it reads and runs again by
   itself when one changes, so nothing calls `update()`. That saves 5 lines (508
-  against 513), and costs 0.6 KB of runtime and 1.9 KB per timer against 1.2,
+  against 513), and costs 0.6 KB of runtime and 1.7 KB per timer against 1.0,
   still less than tsx-action's closures (2.9). Each binding that reads a signal
   (11 of a timer's 13) is an effect object of its own, each signal is one, and
   the two hold each other. An effect that read one signal holds it in a field,

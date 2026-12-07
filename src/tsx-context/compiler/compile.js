@@ -53,6 +53,10 @@ const voidTags = new Set(["area", "base", "br", "col", "embed", "hr", "img", "in
 const identifier = /^[A-Za-z_$][\w$]*$/
 // A line break in a template literal's source, after a backslash, adds nothing to the string.
 const lineBreak = "\u0000"
+// Elements whose children the HTML parser may move or drop, so a child's
+// place in the template isn't its place in the copy.
+const unsafeParents = new Set(["table", "thead", "tbody", "tfoot", "tr", "colgroup", "select", "optgroup", "option", "datalist",
+    "pre", "textarea", "listing", "title", "script", "style", "template", "noscript", "iframe", "p"])
 // What the compiled code imports from the runtime, which a lifted function mustn't hide.
 const runtimeNames = ["Bound", "after", "clone", "each", "fill", "on", "once", "template", "update", "when", "withContent"]
 
@@ -664,10 +668,13 @@ class Module {
 
     // A binding of an element's attribute or text, written once if nothing
     // can change it.
-    bind(f, x, what, expr) {
-        let entry = `["${x}", ${JSON.stringify(what)}, ${this.getter(f.scope, expr)}]`
-        if (this.fixed(expr, f.scope)) f.once.push(entry)
-        else f.entries.push(entry)
+    // `path`: the node's place from the template's root (the index of each
+    // child on the way), by which the update finds it, so that an instance
+    // keeps the root rather than each node it writes.
+    bind(f, x, what, expr, path = null) {
+        let getter = this.getter(f.scope, expr)
+        if (this.fixed(expr, f.scope)) f.once.push(`["${x}", ${JSON.stringify(what)}, ${getter}]`)
+        else f.entries.push(`[${path && path.length ? `[${path}]` : `"${x}"`}, ${JSON.stringify(what)}, ${getter}]`)
     }
 
     // A template and its spec: the component's own, or a block's (in
@@ -680,7 +687,9 @@ class Module {
         let f = { refs: [], entries: [], once: [], scope, host: !single, named: new Set() }
         // Its template comes before those of the blocks in it.
         f.t = this.templates.push("") - 1
-        let html = single ? this.html(f, nodes[0], true) : this.nodes(f, nodes)
+        // Paths are from the root, so a template needs one, and the content
+        // between a component's tags has none of its own.
+        let html = single ? this.html(f, nodes[0], true, f.scope?.content ? null : []) : this.nodes(f, nodes, null)
         this.templates[f.t] = html.replace(/[\\`]|\$\{/g, m => "\\" + m).replaceAll(lineBreak, "\\\n")
         // Its spec comes after those of the blocks in it, which it names.
         f.b = this.spec(`$b`, f.entries)
@@ -696,11 +705,31 @@ class Module {
         return name
     }
 
-    nodes(f, nodes) {
-        let html = ""
+    // `path`: the parent's, if its children's places can be counted.
+    nodes(f, nodes, path) {
+        let html = "", index = 0, text = false
+        // A child's path, until a block, slot or component, which can put
+        // any number of nodes in and so move the ones after it.
+        let at = () => path && [...path, index]
+        let one = () => {
+            index++
+            text = false
+        }
         for (let node of nodes) {
-            if (node.type === "text") html += node.value
-            else if (node.type === "slot") {
+            if (node.type === "text") {
+                html += node.value
+                // A run of text is one node; a line break the template's
+                // source drops is none.
+                if (node.value !== lineBreak && !text) {
+                    index++
+                    text = true
+                }
+                continue
+            }
+            let place = at()
+            one()
+            if (node.type === "slot" || node.type === "if" || node.type === "each" || node.type === "element" && node.component) path = null
+            if (node.type === "slot") {
                 if (f.scope) this.fail(node.node, "{props.children} can't go in a block or in content")
                 if (!this.fixed(node.expr, null)) this.fail(node.node, "{props.children} needs props that are never reassigned")
                 let x = this.next("s")
@@ -708,14 +737,14 @@ class Module {
                 html += `<template x="${x}"></template>`
             } else if (node.type === "expr") {
                 let x = this.next("t")
-                this.bind(f, x, "data", node.expr)
+                this.bind(f, x, "data", node.expr, place)
                 html += `<template x="${x}"></template>`
             } else if (node.type === "element" && node.component) {
                 let x = this.next("c")
                 f.entries.push(`["${x}", "child", ${this.make([node], f.scope)}]`)
                 html += `<template x="${x}"></template>`
             } else if (node.type === "element") {
-                html += this.html(f, node, false)
+                html += this.html(f, node, false, place)
             } else if (node.type === "if") {
                 let x = this.next("b")
                 this.use("when")
@@ -740,7 +769,7 @@ class Module {
         return html
     }
 
-    html(f, node, isRoot) {
+    html(f, node, isRoot, path) {
         let ref = node.attrs.find(a => a.kind === "ref")
         if (ref && f.scope) this.fail(node.node, f.scope.content ? "a ref can't go in a component's content" : "a ref can't go in a block")
         let soleText = node.children.length === 1 && node.children[0].type === "expr"
@@ -764,12 +793,12 @@ class Module {
         if (x) attrs.push(`x="${x}"`)
         for (let a of node.attrs) {
             if (a.kind === "static") attrs.push(a.value === true ? a.name : `${a.name}="${a.value.replace(/"/g, "&quot;")}"`)
-            else if (a.kind === "dynamic") this.bind(f, x, a.name, a.expr)
+            else if (a.kind === "dynamic") this.bind(f, x, a.name, a.expr, path)
             else if (a.kind === "event") attrs.push(`_${a.name}="${this.handler(f, a)}"`)
         }
         let inner = ""
-        if (soleText) this.bind(f, x, "text", node.children[0].expr)
-        else inner = this.nodes(f, node.children)
+        if (soleText) this.bind(f, x, "text", node.children[0].expr, path)
+        else inner = this.nodes(f, node.children, unsafeParents.has(node.tag) ? null : path)
         if (isRoot && !f.scope) attrs.unshift("data-root")
         let open = `<${node.tag}${attrs.map(a => " " + a).join("")}>`
         return voidTags.has(node.tag) ? open : `${open}${inner}</${node.tag}>`

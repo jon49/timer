@@ -303,7 +303,19 @@ interface BlockSpec {
 // "slot" is where the content given to the component goes, and an "owner" an
 // element of that content with a handler, which calls the component that
 // wrote the content.
-export type Spec = ([string, string, Get] | [string, "owner"] | [string, BlockSpec])[]
+// A binding's node can also be named by its path from the root, the index of
+// each child on the way, which the binding follows when it writes.
+export type Spec = ([string | number[], string, Get] | [string, "owner"] | [string, BlockSpec])[]
+
+// The node at `path` from `root`.
+function follow(root: Node, path: number[]) {
+    let node = root
+    for (let i of path) {
+        node = node.firstChild!
+        while (i--) node = node.nextSibling!
+    }
+    return node
+}
 
 // The effects a block made for what it shows, which it disposes when it
 // removes it.
@@ -315,9 +327,12 @@ let owner: Scope | null = null
 let unset = {}
 
 // One binding: an element, or its text, written with the getter's value.
+// `node` is the node it writes, or, if its entry has a path, the root it
+// finds it from: holding a node costs its JS wrapper as well as the
+// reference, and every binding of an instance holds the same root.
 class Binding extends Effect {
     last: unknown = unset
-    constructor(readonly c: Component<any>, readonly entry: [string, string, Get], readonly node: Node) {
+    constructor(readonly c: Component<any>, readonly entry: [string | number[], string, Get], readonly node: Node) {
         super()
     }
 
@@ -328,13 +343,14 @@ class Binding extends Effect {
     write(value: unknown) {
         if (value === this.last) return
         this.last = value
-        set(this.node, this.entry[1], value)
+        let at = this.entry[0]
+        set(typeof at === "string" ? this.node : follow(this.node, at), this.entry[1], value)
     }
 }
 
 // A binding in a list item, whose getter takes the item and its index.
 class ItemBinding extends Binding implements ItemEffect {
-    constructor(c: Component<any>, entry: [string, string, Get], node: Node, public item: unknown, public index: number) {
+    constructor(c: Component<any>, entry: [string | number[], string, Get], node: Node, public item: unknown, public index: number) {
         super(c, entry, node)
     }
 
@@ -356,7 +372,8 @@ class ItemBinding extends Binding implements ItemEffect {
 export function bind(c: Component<any>, root: Element | null, x: Record<string, any>, spec: Spec, item?: unknown, index?: number) {
     let items = index === undefined ? undefined : [] as ItemEffect[]
     for (let entry of spec) {
-        let el = entry[0] ? x[entry[0]] : root
+        let at = entry[0]
+        let el = typeof at !== "string" ? follow(root!, at) : at ? x[at] : root
         if (entry[1] === "owner") el.owner = c
         else if (entry[1] === "slot") {
             let content = entry[2].call(c) as Content | undefined
@@ -372,6 +389,7 @@ export function bind(c: Component<any>, root: Element | null, x: Record<string, 
             owner?.push(block)
         } else {
             let node = entry[1] === "data" ? swap(el, document.createTextNode("")) : el
+            if (typeof at !== "string") node = root!
             let binding = items ? new ItemBinding(c, entry, node, item, index!) : new Binding(c, entry, node)
             binding.run()
             if (items) items.push(binding as ItemBinding)
@@ -444,12 +462,17 @@ function build(c: Component<any>, make: Make, item?: unknown, index?: number): M
     active = null
     owner = scope
     try {
+        // The scope is copied to its length once it's made: an array that's
+        // pushed to keeps room to grow, about 16 elements, which a block
+        // would carry for as long as it's shown.
         if (typeof make === "function") {
             let child = make.call(c, item, index) as Component<any>
-            return { root: child.render(), scope, items: contentOf(child)?.items, item, index }
+            let root = child.render()
+            return { root, scope: scope.slice(), items: contentOf(child)?.items, item, index }
         }
         let [root, x] = clone(make.t)
-        return { root, scope, items: bind(c, root, x, make.b, item, index), item, index }
+        let items = bind(c, root, x, make.b, item, index)
+        return { root, scope: scope.slice(), items: items?.slice(), item, index }
     } finally {
         active = wasActive
         owner = wasOwner

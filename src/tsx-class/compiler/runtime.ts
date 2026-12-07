@@ -138,54 +138,74 @@ interface BlockSpec {
 // "slot" is where the content given to the component goes, and an "owner" an
 // element of that content with a handler, which calls the component that
 // wrote the content.
-export type Spec = ([string, string, Get] | [string, "owner"] | [string, BlockSpec])[]
+// A binding's node can also be named by its path from the root, the index of
+// each child on the way, which the update follows when its value changes.
+export type Spec = ([string | number[], string, Get] | [string, "owner"] | [string, BlockSpec])[]
 
 let unset = {}
 
 // One instance's elements for a spec, and the values last written to them.
+// The node at `path` from `root`.
+function follow(root: Node, path: number[]) {
+    let node = root
+    for (let i of path) {
+        node = node.firstChild!
+        while (i--) node = node.nextSibling!
+    }
+    return node
+}
+
+// One instance's nodes for a spec, and the values last written to them. A
+// node with a path isn't kept: the update finds it from the root, since
+// holding a node costs its JS wrapper as well as the reference.
 export class Bound {
+    // Only blocks, children's content and the nodes found by `x`, in the
+    // spec's order.
     nodes: any[] = []
+    // A value for each binding, in order.
     last: unknown[] = []
 
-    constructor(readonly c: Component<any>, root: Element | null, x: Record<string, any>, readonly spec: Spec, item?: unknown, index?: number) {
+    constructor(readonly c: Component<any>, readonly root: Element | null, x: Record<string, any>, readonly spec: Spec, item?: unknown, index?: number) {
         for (let entry of spec) {
-            let el = entry[0] ? x[entry[0]] : root
-            if (entry[1] === "owner") {
-                el.owner = c
-                this.nodes.push(el)
-            } else if (entry[1] === "slot") {
+            let at = entry[0]
+            let el = typeof at !== "string" ? follow(root!, at) : at ? x[at] : root
+            if (entry[1] === "owner") el.owner = c
+            else if (entry[1] === "slot") {
                 let content = entry[2].call(c) as Content | undefined
                 content ? el.replaceWith(content.nodes) : el.remove()
-                this.nodes.push(null)
             } else if (entry.length === 2) this.nodes.push(entry[1].create(c, swap(el, document.createComment(""))))
-            else if (entry[1] === "data") this.nodes.push(swap(el, document.createTextNode("")))
             else if (entry[1] === "child") {
                 let child = entry[2].call(c, item, index) as Component<any>
                 swap(el, child.render())
                 this.nodes.push(contentOf(child))
+            } else {
+                if (entry[1] === "data") el = swap(el, document.createTextNode(""))
+                if (typeof at === "string") this.nodes.push(el)
+                this.last.push(unset)
             }
-            else this.nodes.push(el)
-            this.last.push(unset)
         }
+        // Copied to their length: an array that's pushed to keeps room to
+        // grow, about 16 elements, which an instance would carry.
+        this.nodes = this.nodes.slice()
+        this.last = this.last.slice()
     }
 
     update(item?: unknown, index?: number) {
         let { c, spec, nodes, last } = this
-        for (let i = 0; i < spec.length; i++) {
-            let entry = spec[i]
+        // The next of `nodes` and of `last`.
+        let n = 0, l = 0
+        for (let entry of spec) {
             if (entry[1] === "owner" || entry[1] === "slot") continue
-            if (entry.length === 2) {
-                nodes[i].update(item, index)
+            if (entry.length === 2 || entry[1] === "child") {
+                nodes[n++]?.update(item, index)
                 continue
             }
-            if (entry[1] === "child") {
-                nodes[i]?.update(item, index)
-                continue
-            }
+            let at = entry[0]
+            let node = typeof at === "string" ? nodes[n++] : null
             let value = entry[2].call(c, item, index)
-            if (value === last[i]) continue
-            last[i] = value
-            set(nodes[i], entry[1], value)
+            if (value === last[l++]) continue
+            last[l - 1] = value
+            set(node ?? follow(this.root!, at as number[]), entry[1], value)
         }
     }
 }
