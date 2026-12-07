@@ -14,16 +14,17 @@ let noop = () => { }
 let soundRadiosHTML = [["default", "Default"], ...soundOptions].map(([value, text]) =>
   `<label><input type="radio" name="sound" value="${value}">${text}</label>`).join("")
 
+// The first element in `card` that matches `selector`. A function, not a
+// method, so the minifier can shorten its name.
+function querySelector<T extends HTMLElement>(card: HTMLElement, selector: string) {
+  return card.querySelector(selector) as T
+}
+
+// A timer's run state. Of its elements it keeps only the card, and finds the
+// rest in it when it changes them; its saved data is in the store.
 export class Timer {
   id: number
-  root: HTMLElement
-  // Only the elements it changes after it's made. The time is the text after
-  // the pencil, which it rewrites in place.
-  time: Text
-  timeButton: HTMLButtonElement
-  timeEntry: HTMLFieldSetElement
-  clock: HTMLButtonElement
-  restart: HTMLButtonElement
+  card: HTMLElement
   state: TimerState = "stopped"
   editing = false
   startedAt = 0
@@ -33,25 +34,26 @@ export class Timer {
   stopAudio = noop
 
   constructor(timer: TimerData) {
-    let root = (timerTemplate.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement
-    let $ = getXElements<TimerElements>(root)
     this.id = timer.id
-
-    $.title.id = $.titleLabel.htmlFor = `timerTitle${timer.id}`
-    $.title.value = timer.title
-    for (let input of $.timeEntry.querySelectorAll("input")) {
+    let card = this.card = (timerTemplate.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement
+    let title = querySelector<HTMLInputElement>(card, "[name=title]")
+    title.id = querySelector<HTMLLabelElement>(card, "label").htmlFor = `timerTitle${timer.id}`
+    title.value = timer.title
+    for (let input of querySelector(card, ".time-entry").querySelectorAll("input")) {
       input.value = formatTime(timer[input.name as keyof typeof limits])
     }
-
-    this.time = $.timeButton.lastChild as Text
-    this.timeButton = $.timeButton
-    this.timeEntry = $.timeEntry
-    this.clock = $.clock
-    this.restart = $.restart
-    this.root = root
-    root.app = this
+    card.app = this
     this.showTime()
-    timers.append(root)
+    timers.append(card)
+  }
+
+  // The time is the text after the pencil, which is rewritten in place.
+  set time(text: string) {
+    (querySelector(this.card, ".time").lastChild as Text).data = text
+  }
+
+  get clock() {
+    return querySelector<HTMLButtonElement>(this.card, ".clock")
   }
 
   get timer() {
@@ -83,9 +85,9 @@ export class Timer {
   showTime() {
     let total = timerStore.getTotalTime(this.id)
     let entry = this.editing || total === 0
-    this.time.data = this.timeText()
-    this.timeButton.hidden = entry
-    this.timeEntry.hidden = !entry
+    this.time = this.timeText()
+    querySelector(this.card, ".time").hidden = entry
+    querySelector(this.card, ".time-entry").hidden = !entry
   }
 
   // The countdown while running, 00:00:00 while ringing, else the set time.
@@ -97,7 +99,7 @@ export class Timer {
   editTime() {
     this.editing = true
     this.showTime()
-    this.timeEntry.querySelector("input")!.focus()
+    querySelector<HTMLInputElement>(this.card, ".time-entry input").focus()
   }
 
   // The inputs stay while the focus is in them.
@@ -106,7 +108,7 @@ export class Timer {
   }
 
   stopEditing(e: FocusEvent) {
-    if (this.timeEntry.contains(e.relatedTarget as Node | null)) return
+    if (querySelector(this.card, ".time-entry").contains(e.relatedTarget as Node | null)) return
     this.editing = false
     this.showTime()
   }
@@ -130,7 +132,7 @@ export class Timer {
   deleteTimer() {
     this.stop()
     timerStore.deleteTimer(this.id)
-    this.root.remove()
+    this.card.remove()
   }
 
   toggleTimerState() {
@@ -147,11 +149,12 @@ export class Timer {
     this.state = "running"
     this.startedAt = Math.floor(Date.now() / 1e3)
     this.totalTime = timerStore.getTotalTime(this.id)
-    this.clock.textContent = "Stop"
+    let clock = this.clock
+    clock.textContent = "Stop"
+    clock.title = "Click to stop."
+    clock.ariaLabel = "Click to stop."
+    querySelector(this.card, ".restart").hidden = false
     this.showTime()
-    this.clock.title = "Click to stop."
-    this.clock.ariaLabel = "Click to stop."
-    this.restart.hidden = false
     tickCoordinator.subscribe(this)
     this.clockTimeoutId = setTimeout(() => this.startAlarm(), this.totalTime * 1e3)
   }
@@ -159,10 +162,11 @@ export class Timer {
   stop() {
     this.clear()
     this.state = "stopped"
-    this.clock.textContent = "Start"
-    this.clock.title = "Click to stop."
-    this.clock.ariaLabel = "Click to start."
-    this.restart.hidden = true
+    let clock = this.clock
+    clock.textContent = "Start"
+    clock.title = "Click to stop."
+    clock.ariaLabel = "Click to start."
+    querySelector(this.card, ".restart").hidden = true
     this.showTime()
   }
 
@@ -177,33 +181,25 @@ export class Timer {
   startAlarm() {
     this.clear()
     this.state = "alarm"
-    this.clock.textContent = "Stop"
-    this.clock.ariaLabel = "Click to start."
+    let clock = this.clock
+    clock.textContent = "Stop"
+    clock.ariaLabel = "Click to start."
     // With the focus ring, even after a mouse click (a plain focus() has none
     // then). Blurred first, since focusing the button that already has the
     // focus (Start was clicked) changes nothing.
-    this.clock.blur()
-    this.clock.focus({ focusVisible: true })
+    clock.blur()
+    clock.focus({ focusVisible: true })
     this.showTime()
 
     let sound = getAlarm(this.timer.sound, timerStore.data.allowedSounds)
     if (!sound) return
-    this.clock.title = sound.title
+    clock.title = sound.title
     this.stopAudio = playAlarm(new Audio(), sound)
     // Stop the alarm after 2 minutes.
     this.alarmTimeoutId = setTimeout(() => this.stop(), 12e4)
   }
 
   tick(now: number) {
-    this.time.data = formatClock(this.totalTime - (now - this.startedAt))
+    this.time = formatClock(this.totalTime - (now - this.startedAt))
   }
-}
-
-interface TimerElements {
-  title: HTMLInputElement
-  titleLabel: HTMLLabelElement
-  timeButton: HTMLButtonElement
-  timeEntry: HTMLFieldSetElement
-  clock: HTMLButtonElement
-  restart: HTMLButtonElement
 }

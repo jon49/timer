@@ -54,22 +54,22 @@ export let timers = document.getElementById("timers") as HTMLElement
 export let timerTemplate = template(`
   <article data-root>
     <header class="timer-title">
-      <label x="titleLabel" aria-label="Timer Title">&#9998;</label>
-      <input x="title" _change="saveTitle" class="plain" name="title" type="text" placeholder="Title">
+      <label aria-label="Timer Title">&#9998;</label>
+      <input _change="saveTitle" class="plain" name="title" type="text" placeholder="Title">
       <button _click="deleteTimer" class="plain" aria-label="Delete timer">❌</button>
     </header>
-    <button x="timeButton" _click="editTime" class="plain time" title="Edit time"
+    <button _click="editTime" class="plain time" title="Edit time"
       ><span aria-hidden="true">&#9998; </span>00:00:00</button>
-    <fieldset x="timeEntry" _focusin="startEditing" _focusout="stopEditing" class="nc-join time-entry">
-      <input _change="saveTime" name="hours" type="number" placeholder="h">
-      <input _change="saveTime" name="minutes" type="number" placeholder="m">
-      <input _change="saveTime" name="seconds" type="number" placeholder="s">
+    <fieldset _change="saveTime" _focusin="startEditing" _focusout="stopEditing" class="nc-join time-entry">
+      <input name="hours" type="number" placeholder="h">
+      <input name="minutes" type="number" placeholder="m">
+      <input name="seconds" type="number" placeholder="s">
     </fieldset>
     <div class="flex justify-between">
       <div class="flex">
-        <button x="clock" class="clock" _click="toggleTimerState" style="width: 140px;"
+        <button class="clock" _click="toggleTimerState" style="width: 140px;"
           title="Click to stop." aria-label="Click to start.">Start</button>
-        <button x="restart" _click="start" hidden aria-label="Restart">&#8635;</button>
+        <button class="restart" _click="start" hidden aria-label="Restart">&#8635;</button>
         <button _click="openSettings" aria-label="Timer options">&#9881;</button>
       </div>
     </div>
