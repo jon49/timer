@@ -82,15 +82,7 @@ import Options from "./Options.xht"
 
 on("click")
 
-let $t0 = template(`<section data-root>
-    <h2><template x="t0"></template>: <template x="t1"></template></h2>
-    <button x="addButton" _click="add">Add</button>
-    <button _click="click0">Options</button>
-    <ul>
-        <template x="b0"></template>
-    </ul>
-    <template x="b1"></template>
-</section>`)
+let $t0 = template(`<section data-root><h2><template x="t0"></template>: <template x="t1"></template></h2><button x="addButton" _click="add">Add</button><button _click="click0">Options</button><ul><template x="b0"></template></ul><template x="b1"></template></section>`)
 let $t1 = template(`<li></li>`)
 
 export default function Counter($props = {}) {
@@ -136,8 +128,11 @@ export default function Counter($props = {}) {
 }
 ```
 
-- **The markup becomes a `<template>`,** written as you wrote it, whitespace
-  and all, and cloned for each instance.
+- **The markup becomes a `<template>`,** written as you wrote it but for the
+  whitespace between tags that breaks the line, which the browser would keep
+  as text nodes (20 in each timer card), and cloned for each instance. Text
+  keeps its own spaces, so a space that matters goes on the same line as what
+  it separates, as `_action`'s `page.ts` does.
 - **Only the elements the code changes get an `x`.** An element is named after
   its ref, else its `name` attribute, else a number (`e0`). Where a block goes
   there's a placeholder `<template x="b0">`, which becomes a comment. A `{value}`

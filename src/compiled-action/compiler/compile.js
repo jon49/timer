@@ -14,6 +14,7 @@
 //   {#if expr}...{:else}...{/if}
 //   {#each list as item, i (key)}...{/each}
 //   <Child prop={expr} @event={code} />   `$emit("event", detail)` in Child
+// Whitespace between tags that breaks the line is dropped; text keeps its own.
 // A block holds one element or one component. A component has one top-level
 // element, unless it is only ever mounted (`mount(document.body, App)`).
 //
@@ -115,7 +116,9 @@ class Component {
     nodes(f, nodes) {
         let html = ""
         for (let node of nodes) {
-            if (node.type === "text") html += node.value
+            // Whitespace that breaks the line between tags goes, as _action's
+            // page.ts drops it: the browser would keep each as a text node.
+            if (node.type === "text") html += isLineBreak(node) ? "" : node.value
             else if (node.type === "expr") {
                 let x = this.next("t")
                 this.use("text")
@@ -258,6 +261,10 @@ function key(name) {
 
 function isSpace(node) {
     return node.type === "text" && !node.value.trim()
+}
+
+function isLineBreak(node) {
+    return isSpace(node) && node.value.includes("\n")
 }
 
 function trim(nodes) {

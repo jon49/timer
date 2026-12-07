@@ -94,10 +94,9 @@
         clock.blur()
         clock.focus({ focusVisible: true })
         let sound = getAlarm(timer.sound, timerStore.data.allowedSounds)
-        if (sound) {
-            alarmTitle = sound.title
-            stopAudio = playAlarm(new Audio(), sound)
-        }
+        // The sound's name, or without one, the clock's usual title.
+        alarmTitle = sound?.title ?? "Click to stop."
+        if (sound) stopAudio = playAlarm(new Audio(), sound)
         // Stop the alarm after 2 minutes, with a sound or without one.
         autoStop = setTimeout(() => {
             stop()
@@ -121,7 +120,7 @@
     </header>
 
     <button class="plain time" @click={editTime} title="Edit time" hidden={showEntry()}
-        ><span aria-hidden="true">&#9998;</span> {formatClock(state === "running" ? timeLeft : state === "alarm" ? 0 : total())}</button>
+        ><span aria-hidden="true">&#9998; </span>{formatClock(state === "running" ? timeLeft : state === "alarm" ? 0 : total())}</button>
     <fieldset #timeEntry class="nc-join time-entry" hidden={!showEntry()} @change={setTime}
         @focusin={editing = true} @focusout={leaveTimeEntry}>
         <input #hours value={formatTime(timer.hours)} name="hours" type="number" placeholder="h">
