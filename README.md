@@ -15,25 +15,25 @@ auto-stop, sounds, both options dialogs, delete, download/upload, the theme
 toggle and arrow-key navigation. They all keep their data in the same `localStorage` key, so you can
 switch between them without losing your timers.
 
-| Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add 100 timers, ms | JS heap idle / running, MB | Heap per timer, JS / DOM, bytes | DOM elements | Script time while running, ms/s |
-|---|---|---|---|---|---|---|---|---|
-| van-timer | 13.9 / 5.8 / 5.1 | 597 | 103 | 74 | 0.85 / 1.70 | 5227 / 36525 | $\color{#2da44e}\mathbf{359}$ | 0.61 |
-| react-timer | 230.3 / 72.2 / 62.3 | 535 | 167 | 349 | 1.48 / 2.74 | 9546 / 35944 | $\color{#2da44e}\mathbf{359}$ | 2.98 |
-| svelte-timer | 68.3 / 26.1 / 23.4 | 526 | 133 | 125 | 1.26 / 2.18 | 11501 / 34522 | $\color{#2da44e}\mathbf{359}$ | 1.21 |
-| solid-timer | 56.8 / 21.9 / 19.8 | 572 | 105 | 80 | 1.07 / 1.96 | 6958 / 34272 | $\color{#2da44e}\mathbf{359}$ | 0.79 |
-| angular-timer | 171.6 / 57.5 / 51.7 | 554 | 170 | 124 | 2.32 / 3.35 | 16478 / 36801 | 362 | 1.93 |
-| html-tag-timer | 15.1 / 5.9 / 5.1 | 580 | 94 | 41 | $\color{#2da44e}\mathbf{0.67}$ / 1.60 | $\color{#2da44e}\mathbf{253}$ / 35032 | 361 | 0.36 |
-| html-tag-async-timer | 16.7 / 6.5 / 5.6 | 601 | 90 | 52 | 0.69 / 1.63 | 279 / 35033 | 361 | 0.40 |
-| malinajs | 18.0 / 7.4 / 6.5 | 512 | 98 | 64 | 0.86 / 1.71 | 4882 / 36071 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.23}$ |
-| compiled-action | 15.0 / 5.7 / 4.9 | $\color{#2da44e}\mathbf{481}$ | 98 | 41 | 0.76 / 1.61 | 2835 / 35033 | 360 | 0.57 |
-| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 95 | 44 | 0.77 / 1.62 | 2925 / 33249 | 360 | 0.49 |
-| tsx-class | 18.6 / 6.8 / 5.9 | 513 | 94 | 42 | 0.76 / 1.62 | 1025 / 33251 | 360 | 0.77 |
-| tsx-signal | 20.7 / 7.5 / 6.6 | 508 | 98 | 43 | 0.80 / 1.65 | 1744 / 33248 | 360 | 0.66 |
-| tsx-context | 18.1 / 6.8 / 6.0 | 490 | 93 | 38 | 0.76 / 1.61 | 980 / 33251 | 360 | 0.60 |
-| tsx-context-dom-traversal | 19.1 / 7.0 / 6.2 | 490 | 90 | 33 | 0.74 / 1.58 | 871 / 33172 | 360 | 0.39 |
-| _action | 13.9 / $\color{#2da44e}\mathbf{5.2}$ / $\color{#2da44e}\mathbf{4.5}$ | 608 | $\color{#2da44e}\mathbf{89}$ | $\color{#2da44e}\mathbf{26}$ | 0.69 / $\color{#2da44e}\mathbf{1.53}$ | 409 / $\color{#2da44e}\mathbf{33062}$ | $\color{#2da44e}\mathbf{359}$ | 0.40 |
-| vanilla | 14.1 / 5.3 / $\color{#2da44e}\mathbf{4.5}$ | 602 | 97 | 39 | 0.69 / 1.54 | 728 / 36590 | 400 | 0.34 |
-| astro-timer | $\color{#2da44e}\mathbf{13.7}$ / 5.5 / 4.6 | 519 | 98 | 36 | 0.70 / 1.56 | 951 / 35498 | 452 | 0.37 |
+| Implementation | Path | How it's built |
+|---|---|---|
+| [van-timer](src/van-timer) | `/van/` | [VanJS](https://vanjs.org/) states and `van.tags`. |
+| [react-timer](src/react-timer) | `/react/` | [React 19](https://react.dev/) written the way React's docs teach: one reducer for the saved data, handed down through props and a context, controlled inputs, and effects for the countdown, the alarm and the focus. |
+| [svelte-timer](src/svelte-timer) | `/svelte/` | [Svelte 5](https://svelte.dev/) with runes. |
+| [solid-timer](src/solid-timer) | `/solid/` | [SolidJS 2.0](https://www.solidjs.com/) signals and split effects. |
+| [angular-timer](src/angular-timer) | `/angular/` | [Angular 22](https://angular.dev/) standalone components with signals, `model()` two-way bindings and effects, with zone.js, built with the Angular CLI. |
+| [html-tag-timer](src/html-tag-timer) | `/html-tag/` | `_click`/`_change`/`_load` actions from [@jon49/web](https://github.com/jon49/jon49-web), with no morphing. Each renders only what it changed (one timer's clock or time, or the dialog) with [html-template-tag](https://github.com/AntonioVdlC/html-template-tag) and swaps it in with `outerHTML`/`innerHTML`. |
+| [html-tag-async-timer](src/html-tag-async-timer) | `/html-tag-async/` | html-tag-timer with [html-template-tag-stream](https://github.com/jon49/html-template-tag-async)'s async generator templates in place of strings, so each render is awaited and renders queue one after another. |
+| [malinajs](src/malinajs) | `/malinajs/` | [Malina.js](https://malinajs.github.io/) components, compiled with Rollup. |
+| [compiled-action](src/compiled-action) | `/compiled-action/` | Malina-like `.xht` components, compiled by [its own small compiler](src/compiled-action/compiler) into what _action is written as by hand: a `<template>`, `x` elements and `_click` actions, plus one list of bindings per component that writes only what changed. |
+| [tsx-action](src/tsx-action) | `/tsx-action/` | The same compiled code, written as typed `.tsx` components: TypeScript checks the markup against the DOM's own element types, and [the compiler](src/tsx-action/compiler) reads it with TypeScript's parser. |
+| [tsx-class](src/tsx-class) | `/tsx-class/` | The same, with class components: state in fields, handlers as methods, and every binding [compiled](src/tsx-class/compiler) to a function made once per class, so an instance carries no closures. |
+| [tsx-signal](src/tsx-signal) | `/tsx-signal/` | The same classes with their state in signals: each binding [follows](src/tsx-signal/compiler) the signals it reads and runs again on its own when one changes, so nothing calls `update()`. |
+| [tsx-context](src/tsx-context) | `/` and `/tsx-context/` | tsx-action's own source, [compiled](src/tsx-context/compiler) so that an instance holds no closures: each of a component's functions is lifted to module level as a function that takes the instance's context first, and its variables become fields of that one context object. The main site. |
+| [tsx-context-dom-traversal](src/tsx-context-dom-traversal) | `/tsx-context-dom-traversal/` | tsx-context, with each component's own markup [compiled](src/tsx-context-dom-traversal/compiler) to an update function that writes straight to nodes it finds by traversing the template, not through a spec. |
+| [_action](src/_action) | `/_action/` | `<template>` clones and a small `_click="method"` attribute dispatcher. |
+| [vanilla](src/vanilla) | `/vanilla/` | Custom elements and DOM APIs only. |
+| [astro-timer](src/astro-timer) | `/astro/` | [Astro](https://astro.build/) the way its docs teach it, with no UI framework: `.astro` components rendered at build time, each with its own `<script>`, and custom elements that copy each card from a `<template>`. |
 
 Shared assets ([nimble.css](https://github.com/Leftium/nimble.css), `main.css`, images and sounds) live in `static/`. Each
 implementation keeps its own copy of the few framework-neutral modules (the
