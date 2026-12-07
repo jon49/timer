@@ -2,15 +2,9 @@ rm -rf dist
 
 mkdir dist
 
-(cd src/stage-left/ && npm run build) &
-
 (cd src/vanilla/ && npm run build) &
 
 (cd src/react-timer/ && npm run build) &
-
-(cd src/react-imperative-timer/ && npm run build) &
-
-(cd src/data-action/ && npm run build) &
 
 (cd src/_action/ && npm run build) &
 
@@ -19,10 +13,6 @@ mkdir dist
 (cd src/solid-timer/ && npm run build) &
 
 (cd src/angular-timer/ && npm run build) &
-
-(cd src/morph-timer/ && npm run build) &
-
-(cd src/morph-scoped-timer/ && npm run build) &
 
 (cd src/html-tag-timer/ && npm run build) &
 

@@ -16,12 +16,9 @@ let base = `http://localhost:${port}`
 let apps = [
     ["van-timer", "/van/", "src/van-timer", "VanJS", "vanjs-core"],
     ["react-timer", "/react/", "src/react-timer", "React 19", "react, react-dom"],
-    ["react-imperative-timer", "/react-imperative/", "src/react-imperative-timer", "React 19, imperative", "react, react-dom"],
     ["svelte-timer", "/svelte/", "src/svelte-timer", "Svelte 5", "svelte (compiled in)"],
     ["solid-timer", "/solid/", "src/solid-timer", "SolidJS 2", "solid-js, @solidjs/web"],
     ["angular-timer", "/angular/", "src/angular-timer", "Angular 22", "@angular/core, @angular/common, @angular/platform-browser"],
-    ["morph-timer", "/morph/", "src/morph-timer", "HTML template tags + idiomorph", "html-template-tag-stream, idiomorph, @jon49/web"],
-    ["morph-scoped-timer", "/morph-scoped/", "src/morph-scoped-timer", "HTML template tags + idiomorph, one element at a time", "html-template-tag-stream, idiomorph, @jon49/web"],
     ["html-tag-timer", "/html-tag/", "src/html-tag-timer", "HTML template tags, no morphing", "html-template-tag, @jon49/web"],
     ["html-tag-async-timer", "/html-tag-async/", "src/html-tag-async-timer", "Async HTML template tags, no morphing", "html-template-tag-stream, @jon49/web"],
     ["malinajs", "/malinajs/", "src/malinajs", "Malina.js", "malinajs (compiled in)"],
@@ -32,8 +29,6 @@ let apps = [
     ["tsx-context", "/tsx-context/", "src/tsx-context", "Typed .tsx functions lifted to module level with their context, compiled to `_action` templates", "none (own compiler)"],
     ["tsx-context-dom-traversal", "/tsx-context-dom-traversal/", "src/tsx-context-dom-traversal", "tsx-context, its markup compiled to update code that writes nodes found by traversing the template", "none (own compiler)"],
     ["_action", "/_action/", "src/_action", "`_action` attributes", "none"],
-    ["data-action", "/data-action/", "src/data-action", "`data-action` attributes", "none"],
-    ["stage-left", "/stage-left/", "src/stage-left", "stage-left templates + custom elements", "none"],
     ["vanilla", "/vanilla/", "src/vanilla", "custom elements", "none"],
     ["astro-timer", "/astro/", "src/astro-timer", "Astro components with their own scripts + custom elements", "none (Astro runs at build time)"],
 ]
