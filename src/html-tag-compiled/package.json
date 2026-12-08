@@ -1,0 +1,20 @@
+{
+  "name": "html-tag-compiled",
+  "version": "1.0.0",
+  "description": "html-tag-timer with its html`...` templates compiled at build time into plain template literals, so no tag runs in the browser",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "vite",
+    "build": "tsc --noEmit && vite build --emptyOutDir --outDir ../../dist/html-tag-compiled --base /html-tag-compiled/",
+    "check": "tsc --noEmit",
+    "show": "node compiler/print.js"
+  },
+  "author": "Jon Nyman",
+  "license": "ISC",
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^8.3.8",
+    "vite-plugin-compression2": "^2.5.4"
+  }
+}

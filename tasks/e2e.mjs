@@ -33,6 +33,7 @@ export let apps = [
     ["angular-timer", "/angular/"],
     ["html-tag-timer", "/html-tag/"],
     ["html-tag-async-timer", "/html-tag-async/"],
+    ["html-tag-compiled", "/html-tag-compiled/"],
     ["_action", "/_action/"],
     ["vanilla", "/vanilla/"],
     ["astro-timer", "/astro/"],

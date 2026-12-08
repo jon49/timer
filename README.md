@@ -6,7 +6,7 @@ A timer page which allows multiple timers to run at the same time.
 
 ## Implementations
 
-The same app is written seventeen times, once per directory in `src/`, to compare
+The same app is written eighteen times, once per directory in `src/`, to compare
 ways of building a front end. They look and behave the same. `./tasks/e2e.sh`
 runs one set of checks against every build to keep it that way: adding,
 editing and validating timers (the time takes a click to edit, and a running
@@ -24,6 +24,7 @@ switch between them without losing your timers.
 | [angular-timer](src/angular-timer) | `/angular/` | [Angular 22](https://angular.dev/) standalone components with signals, `model()` two-way bindings and effects, with zone.js, built with the Angular CLI. |
 | [html-tag-timer](src/html-tag-timer) | `/html-tag/` | `_click`/`_change`/`_load` actions from [@jon49/web](https://github.com/jon49/jon49-web), with no morphing. Each renders only what it changed (one timer's clock or time, or the dialog) with [html-template-tag](https://github.com/AntonioVdlC/html-template-tag) and swaps it in with `outerHTML`/`innerHTML`. |
 | [html-tag-async-timer](src/html-tag-async-timer) | `/html-tag-async/` | html-tag-timer with [html-template-tag-stream](https://github.com/jon49/html-template-tag-async)'s async generator templates in place of strings, so each render is awaited and renders queue one after another. |
+| [html-tag-compiled](src/html-tag-compiled) | `/html-tag-compiled/` | html-tag-timer with its `html` templates [compiled](src/html-tag-compiled/compiler) at build time into plain template literals: no tag runs in the browser, values TypeScript knows need no escaping go in as they are, and small helpers such as `when(...)` are written out in place. |
 | [malinajs](src/malinajs) | `/malinajs/` | [Malina.js](https://malinajs.github.io/) components, compiled with Rollup. |
 | [compiled-action](src/compiled-action) | `/compiled-action/` | Malina-like `.xht` components, compiled by [its own small compiler](src/compiled-action/compiler) into what _action is written as by hand: a `<template>`, `x` elements and `_click` actions, plus one list of bindings per component that writes only what changed. |
 | [tsx-action](src/tsx-action) | `/tsx-action/` | The same compiled code, written as typed `.tsx` components: TypeScript checks the markup against the DOM's own element types, and [the compiler](src/tsx-action/compiler) reads it with TypeScript's parser. |
@@ -41,28 +42,29 @@ store, alarm, ticker and download/upload), so each one stands alone.
 
 ## Comparison
 
-Measured 2026-12-07 with Chromium 145 on an Intel Core i5-1235U laptop, with 20
+Measured 2026-12-08 with Chromium 145 on an Intel Core i5-1235U laptop, with 20
 saved timers. `./tasks/measure.sh` builds everything and prints this table.
 
 | Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add 100 timers, ms | JS heap idle / running, MB | Heap per timer, JS / DOM, bytes | DOM elements | Script time while running, ms/s |
 |---|---|---|---|---|---|---|---|---|
-| van-timer | 13.9 / 5.8 / 5.1 | 597 | 104 | 71 | 0.85 / 1.70 | 5224 / 36525 | $\color{#2da44e}\mathbf{359}$ | 0.57 |
-| react-timer | 230.3 / 72.2 / 62.2 | 535 | 171 | 374 | 1.48 / 2.75 | 9515 / 35942 | $\color{#2da44e}\mathbf{359}$ | 2.62 |
-| svelte-timer | 68.3 / 26.1 / 23.5 | 525 | 125 | 129 | 1.25 / 2.18 | 11508 / 34523 | $\color{#2da44e}\mathbf{359}$ | 1.14 |
-| solid-timer | 56.8 / 21.9 / 19.8 | 571 | 111 | 80 | 1.07 / 1.96 | 6955 / 34276 | $\color{#2da44e}\mathbf{359}$ | 0.57 |
-| angular-timer | 171.6 / 57.5 / 51.7 | 553 | 174 | 132 | 2.32 / 3.36 | 16480 / 36802 | 362 | 1.45 |
-| html-tag-timer | 15.1 / 6.0 / 5.2 | 592 | 97 | 36 | $\color{#2da44e}\mathbf{0.66}$ / 1.61 | $\color{#2da44e}\mathbf{251}$ / 33058 | 361 | 0.25 |
-| html-tag-async-timer | 16.8 / 6.6 / 5.7 | 613 | 98 | 48 | 0.68 / 1.64 | 274 / $\color{#2da44e}\mathbf{33054}$ | 361 | 0.30 |
-| malinajs | 18.0 / 7.4 / 6.5 | 512 | 107 | 67 | 0.86 / 1.71 | 4888 / 36074 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.17}$ |
-| compiled-action | 14.4 / 5.6 / 4.9 | $\color{#2da44e}\mathbf{479}$ | 99 | 42 | 0.76 / 1.61 | 2834 / 33167 | 360 | 0.43 |
-| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 97 | 41 | 0.77 / 1.62 | 2925 / 33252 | 360 | 0.40 |
-| tsx-class | 18.5 / 6.8 / 5.9 | 513 | 100 | 41 | 0.76 / 1.62 | 1019 / 33249 | 360 | 0.46 |
-| tsx-signal | 20.7 / 7.5 / 6.6 | 508 | 100 | 43 | 0.80 / 1.65 | 1735 / 33248 | 360 | 0.49 |
-| tsx-context | 17.5 / 6.8 / 6.0 | 490 | 99 | 37 | 0.76 / 1.61 | 977 / 33167 | 360 | 0.48 |
-| tsx-context-dom-traversal | 18.6 / 7.0 / 6.1 | 490 | $\color{#2da44e}\mathbf{92}$ | 35 | 0.73 / 1.58 | 791 / 33171 | 360 | 0.36 |
-| _action | 13.8 / $\color{#2da44e}\mathbf{5.2}$ / $\color{#2da44e}\mathbf{4.5}$ | 600 | 94 | $\color{#2da44e}\mathbf{27}$ | 0.68 / $\color{#2da44e}\mathbf{1.54}$ | 297 / 33060 | $\color{#2da44e}\mathbf{359}$ | 0.35 |
-| vanilla | 14.1 / 5.3 / $\color{#2da44e}\mathbf{4.5}$ | 602 | 96 | 38 | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 732 / 36586 | 400 | 0.34 |
-| astro-timer | $\color{#2da44e}\mathbf{13.7}$ / 5.5 / 4.6 | 518 | 110 | 36 | 0.70 / 1.56 | 937 / 35493 | 452 | 0.27 |
+| van-timer | 13.9 / 5.8 / 5.1 | 597 | 98 | 56 | 0.87 / 1.72 | 5224 / 36525 | $\color{#2da44e}\mathbf{359}$ | 0.45 |
+| react-timer | 230.3 / 72.2 / 62.2 | 535 | 163 | 353 | 1.49 / 2.76 | 9515 / 35944 | $\color{#2da44e}\mathbf{359}$ | 3.00 |
+| svelte-timer | 68.3 / 26.1 / 23.5 | 525 | 123 | 116 | 1.25 / 2.18 | 11507 / 34524 | $\color{#2da44e}\mathbf{359}$ | 1.34 |
+| solid-timer | 56.8 / 21.9 / 19.8 | 571 | 106 | 87 | 1.07 / 1.96 | 6956 / 34273 | $\color{#2da44e}\mathbf{359}$ | 0.70 |
+| angular-timer | 171.6 / 57.5 / 51.7 | 553 | 168 | 125 | 2.32 / 3.36 | 16475 / 36804 | 362 | 1.71 |
+| html-tag-timer | 15.1 / 6.0 / 5.2 | 592 | $\color{#2da44e}\mathbf{93}$ | 39 | $\color{#2da44e}\mathbf{0.66}$ / 1.61 | 251 / $\color{#2da44e}\mathbf{33047}$ | 361 | 0.30 |
+| html-tag-async-timer | 16.8 / 6.6 / 5.7 | 613 | 94 | 45 | 0.68 / 1.64 | 274 / 33053 | 361 | 0.33 |
+| html-tag-compiled | 14.7 / 5.9 / 5.0 | 591 | $\color{#2da44e}\mathbf{93}$ | 32 | $\color{#2da44e}\mathbf{0.66}$ / 1.61 | $\color{#2da44e}\mathbf{242}$ / 33057 | 360 | 0.33 |
+| malinajs | 18.0 / 7.4 / 6.5 | 512 | 97 | 66 | 0.86 / 1.71 | 4888 / 36074 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.17}$ |
+| compiled-action | 14.4 / 5.6 / 4.9 | $\color{#2da44e}\mathbf{479}$ | 96 | 40 | 0.76 / 1.61 | 2834 / 33167 | 360 | 0.45 |
+| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 95 | 39 | 0.77 / 1.62 | 2925 / 33249 | 360 | 0.53 |
+| tsx-class | 18.5 / 6.8 / 5.9 | 513 | 106 | 44 | 0.76 / 1.62 | 1020 / 33250 | 360 | 0.58 |
+| tsx-signal | 20.7 / 7.5 / 6.6 | 508 | 99 | 42 | 0.80 / 1.65 | 1736 / 33247 | 360 | 0.62 |
+| tsx-context | 17.5 / 6.8 / 6.0 | 490 | 95 | 36 | 0.76 / 1.61 | 977 / 33169 | 360 | 0.52 |
+| tsx-context-dom-traversal | 18.6 / 7.0 / 6.1 | 490 | 97 | 33 | 0.73 / 1.58 | 790 / 33174 | 360 | 0.43 |
+| _action | 13.8 / $\color{#2da44e}\mathbf{5.2}$ / $\color{#2da44e}\mathbf{4.5}$ | 600 | $\color{#2da44e}\mathbf{93}$ | $\color{#2da44e}\mathbf{27}$ | 0.68 / $\color{#2da44e}\mathbf{1.54}$ | 297 / 33056 | $\color{#2da44e}\mathbf{359}$ | 0.33 |
+| vanilla | 14.1 / 5.3 / $\color{#2da44e}\mathbf{4.5}$ | 602 | 95 | 39 | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 732 / 36587 | 400 | 0.36 |
+| astro-timer | $\color{#2da44e}\mathbf{13.7}$ / 5.5 / 4.6 | 518 | 102 | 35 | 0.70 / 1.56 | 937 / 35493 | 452 | 0.31 |
 
 Lower is better in every column, and the best in each is in bold green.
 
@@ -124,10 +126,10 @@ What stands out:
   change detection over the whole app: 1.85 ms of script a second with 20
   running, against 0.94 without it, the most after React.
 - **Startup is mostly the browser's own work.** Everything but Svelte,
-  Angular and React draws its 20 timers in 90–108 ms. About half of that is the
+  Angular and React draws its 20 timers in 93–106 ms. About half of that is the
   frame's style, layout and paint, which every page pays alike, so the
-  scripts differ by only a few milliseconds. Svelte takes 123 ms, Angular 162
-  and React 169.
+  scripts differ by only a few milliseconds. Svelte takes 123 ms, React 163
+  and Angular 168.
 - **The dependency-free versions are the smallest and lightest**, but not by
   much. VanJS and Malina.js are within 1–2 KB of them, with about the same heap.
 - **Rendering only what changed needs no morph.** html-tag-timer builds its
@@ -135,7 +137,7 @@ What stands out:
   giving the focus back to the element in the same place in the new markup.
   A start, stop or ring changes only the clock button, so that's all it
   replaces. It's 5.2 KB brotli, about the size of the hand-written ones, and
-  it adds 100 timers about as fast as they do (38 ms against 29–41). It used
+  it adds 100 timers about as fast as they do (39 ms against 27–39). It used
   to give every control it re-renders an `id`, so the focus could find it
   again, and every element an action reads a `data-id`, about 15 attributes
   a card. Now a card has one id, an action finds its timer from the card it's
@@ -148,6 +150,17 @@ What stands out:
   far against 444 attribute names for every value it fills in. That costs
   about 1 ms per card with the CPU slowed 4×, and tripled the time to add 20
   timers (34 ms).
+- **Compiling the tag away saves a little.** html-tag-compiled is
+  html-tag-timer with each `html` template compiled at build time into a plain
+  template literal (`npm run show src/views.ts` prints it): TypeScript's
+  checker says which values need escaping (a number or a fixed string
+  doesn't), arrays get `.join("")`, a nested view becomes part of its parent,
+  and `when(...)` is written out in place. Building a card's string goes from
+  about 2.8 µs to 0.8 µs, but that's about 1% of adding a timer, most of
+  which is saving to `localStorage` and parsing the HTML. It's 0.2 KB brotli
+  smaller, with no tag in the bundle. It added 100 timers in 32 ms against
+  html-tag-timer's 39 (36 in the run before), more than that 1% explains, so
+  some of it is likely noise.
 - **A compiler can write the hand-written version.** compiled-action's
   components read like Malina.js's (`{value}`, `@click={...}`, `{#if}`,
   `{#each}`), and they're the shortest of all, at 481 lines against Malina's 512.
@@ -279,10 +292,10 @@ What stands out:
   0.64 against 0.48, 0.66 against 0.51), but 0.54 against 0.53 in the one
   before, and this column can measure twice as much from one run to the next. Startup and adding timers are the same.
 - **The DOM is most of a timer's memory, and it's about the same everywhere.**
-  The JS each timer keeps varies sixtyfold. html-tag-timer keeps the least,
-  251 bytes, not much more than its saved data: it has no object per timer, and
-  it builds cards from HTML strings and finds elements in their card when it
-  needs them, so it never holds one. The hand-written ones keep 0.3–1 KB, VanJS and Malina about 5, React 9–10, Svelte
+  The JS each timer keeps varies sixtyfold. The html-tag versions keep the
+  least, 242–274 bytes, not much more than their saved data: they have no object per timer,
+  and they build cards from HTML strings and find elements in their card when
+  they need them, so they never hold one. The hand-written ones keep 0.3–1 KB, VanJS and Malina about 5, React 9–10, Svelte
   11.5, and Angular the most, 16.5. But each card's elements cost the browser 34–37 KB in every
   implementation, 2 to 100 times what the JS differs by. Counting both, a timer
   takes 34–38 KB in the template and hand-written versions, 40–41 KB in VanJS,
