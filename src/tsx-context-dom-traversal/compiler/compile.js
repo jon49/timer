@@ -37,7 +37,11 @@
 // - `ref={variable}` puts the element in the variable.
 // - `{cond && <X/>}`, `{cond ? <X/> : <Y/>}` and `{list.map(x => <X key={...}/>)}`
 //   are blocks. A block holds one element or one component. A list item can't
-//   hold another list, a ref, or a handler that uses the item.
+//   hold another list or a ref. A handler in a list item may use the item
+//   (`onclick={() => remove(item)}`): it's lifted out once, and finds its
+//   item from the element (`itemOf`), which the list keeps it on.
+// - `innerHTML={html}` sets an element's HTML (an SVG made as a string); the
+//   element has nothing else between its tags.
 // - On a component, an `onSomething={fn}` prop updates this component after
 //   `fn` runs. Props are read once, when the component is made.
 // - A component has one top-level element, or a <>fragment</> if it is only
@@ -61,7 +65,7 @@ const identifier = /^[A-Za-z_$][\w$]*$/
 // A line break in a template literal's source, after a backslash, adds nothing to the string.
 const lineBreak = "\u0000"
 // What the compiled code imports from the runtime, which a lifted function mustn't hide.
-const runtimeNames = ["after", "clone", "each", "fill", "newAnchor", "newText", "on", "putChild", "putSlot", "setAny", "setAttr", "template", "unset", "when", "withContent"]
+const runtimeNames = ["after", "clone", "each", "fill", "itemOf", "newAnchor", "newText", "on", "putChild", "putSlot", "setAny", "setAttr", "template", "unset", "when", "withContent"]
 // Properties the runtime sets as booleans, as `set()` does.
 const booleanProperties = new Set(["checked", "hidden", "disabled", "selected", "open", "required", "multiple"])
 // Elements whose children the HTML parser may not keep as written, so their
@@ -669,6 +673,7 @@ class Module {
             list: e.expression.expression,
             pattern,
             index: index ? this.text(index.name) : null,
+            indexName: index?.name,
             key: item.key,
             children: [item],
             node: e,
@@ -766,10 +771,16 @@ class Module {
         let pattern = this.text(node.pattern.name)
         let params = node.index ? `${pattern}, ${node.index}` : pattern
         // Without a key, an item is its own key, so it never changes.
-        let names = bindingNames(node.pattern.name).map(id => id.text)
-        let scope = { params, each: true, names: new Set([...names, ...(node.index ? [node.index] : [])]), fixed: new Set(node.key ? [] : names) }
+        let names = bindingNames(node.pattern.name)
+        // What the item and index are, for the checker to tell them from
+        // a name in a handler that only looks the same.
+        let symbols = new Set([...names, ...(node.indexName ? bindingNames(node.indexName) : [])].map(id => this.resolve(id)))
+        let scope = { params, each: true, symbols, fixed: new Set(node.key ? [] : names.map(id => id.text)) }
         let key = node.key ? this.getter(scope, node.key) : "null"
-        return `each(${this.getter(f.scope, node.list)}, ${key}, ${this.make(node.children, scope)})`
+        let make = this.make(node.children, scope)
+        // A handler in an item that uses it: the list keeps each item on its
+        // element, for the handler to find.
+        return `each(${this.getter(f.scope, node.list)}, ${key}, ${make}${scope.items ? ", true" : ""})`
     }
 
     // `path`: how the element is found from the component's root, after
@@ -802,9 +813,14 @@ class Module {
         if (ref) f.refs.push(`${ref.field} = ${found}`)
         if (owned) f.once.push(`["${x}", "owner"]`)
 
+        // `innerHTML` replaces whatever is between the tags, and with it the
+        // nodes a binding would find there by its path.
+        let html = node.attrs.find(a => a.name === "innerHTML")
+        if (html && node.children.some(c => c.value !== lineBreak)) this.fail(node.node, "an element with innerHTML has nothing else between its tags")
         let attrs = []
         if (x) attrs.push(`x="${x}"`)
         for (let a of node.attrs) {
+            if (a === html && a.kind === "static") continue
             if (a.kind === "static") attrs.push(a.value === true ? a.name : `${a.name}="${a.value.replace(/"/g, "&quot;")}"`)
             else if (a.kind === "dynamic") {
                 if (!f.direct) this.bind(f, x, a.name, a.expr)
@@ -816,7 +832,9 @@ class Module {
             } else if (a.kind === "event") attrs.push(`_${a.name}="${this.handler(f, a)}"`)
         }
         let inner = ""
-        if (f.direct) {
+        // Written as it is into the template.
+        if (html?.kind === "static") inner = html.value === true ? "" : html.value
+        else if (f.direct) {
             if (soleText && !parent) this.directBind(f, this.elementNode(f, found, ref, path), "text", node.children[0].expr)
             else inner = this.directNodes(f, node.children, parent ? found : null, parent ? path : null)
         } else if (soleText) this.bind(f, x, "text", node.children[0].expr)
@@ -887,6 +905,7 @@ class Module {
             return `${node}.data = ${text.length > 1 ? text.join(" + ") : `${v} ?? ""`}`
         }
         if (what === "value") return `${node}.value = ${v} ?? ""`
+        if (what === "innerHTML") return `${node}.innerHTML = ${v} ?? ""`
         if (booleanProperties.has(what)) return `${node}.${what} = !!${v}`
         if (what === "text") {
             this.use("setAny")
@@ -1008,15 +1027,41 @@ class Module {
             if (!this.cx.on.includes(fn.as)) this.cx.on.push(fn.as)
             return fn.as
         }
-        for (let name of f.scope?.names ?? []) {
-            let uses = false
-            this.names(a.expr, id => uses ||= id.text === name)
-            if (uses) this.fail(a.expr, `a handler in a list item can't use ${name}: it's lifted out once for every item`)
-        }
-        let name = this.fresh(a.name)
-        this.cx.lifted.push(this.callable(name, a.expr))
+        // The item and index themselves, not a name of the handler's own
+        // that looks the same (`players.filter(player => ...)`).
+        let symbols = f.scope?.symbols
+        let uses = false
+        if (symbols) this.names(a.expr, id => uses ||= symbols.has(this.resolve(id)))
+        let name = this.fresh(this.callee(e) ?? a.name)
+        if (uses) {
+            // Lifted out once for every item: it finds its item, and index,
+            // from the element, where the list keeps them.
+            f.scope.items = true
+            this.use("itemOf")
+            if (ts.isArrowFunction(e) || ts.isFunctionExpression(e)) noArguments(this, e)
+            let code = dedent(this.code(e), indentOf(this.sf.text, e.getStart(this.sf)))
+            this.cx.lifted.push(`function ${name}($, $e, $el) {\n    let [${f.scope.params}] = itemOf($el)\n    return (${code})($e, $el)\n}`)
+        } else this.cx.lifted.push(this.callable(name, a.expr))
         this.cx.on.push(name)
         return name
+    }
+
+    // A handler written in place that only calls one of the component's
+    // functions (`() => remove(item)`) is named for it (`remove$0`), so
+    // that it reads as what it does: in the markup, and to whatever reports
+    // which handler ran.
+    callee(e) {
+        if (!ts.isArrowFunction(e) && !ts.isFunctionExpression(e)) return
+        let body = e.body
+        if (ts.isBlock(body)) {
+            let only = body.statements.length === 1 && body.statements[0]
+            body = only && (ts.isReturnStatement(only) || ts.isExpressionStatement(only)) && only.expression
+        }
+        body = body && unparen(body)
+        if (body && ts.isAwaitExpression(body)) body = unparen(body.expression)
+        if (!body || !ts.isCallExpression(body) || !ts.isIdentifier(body.expression)) return
+        let fn = this.cx.fns.get(this.resolve(body.expression))
+        return fn && `${fn.as}$`
     }
 
     // A block's content: a function that makes a component, or a template
@@ -1026,7 +1071,7 @@ class Module {
         if (nodes.length === 1 && nodes[0].type === "element" && nodes[0].component) {
             return `${arrow(scope)} => ${this.call(nodes[0], scope)}`
         }
-        let f = this.fragment(nodes, scope ?? { params: "", names: new Set() })
+        let f = this.fragment(nodes, scope ?? { params: "" })
         return `{ t: $t${f.t}, b: ${f.b}${f.once ? `, o: ${f.once}` : ""} }`
     }
 
@@ -1050,7 +1095,7 @@ class Module {
         }
         if (!hasContent(node)) return `${node.tag}(${props.length ? `{ ${props.join(", ")} }` : "{}"})`
         if (scope?.params || scope?.content) this.fail(node.node, `<${node.tag}> with content can't go in a list item or in other content`)
-        let c = this.fragment(node.children, { params: "", names: new Set(), content: true }, true)
+        let c = this.fragment(node.children, { params: "", content: true }, true)
         this.use("withContent")
         props.push("children: $children")
         return `withContent($, { t: $t${c.t}, b: ${c.b}${c.once ? `, o: ${c.once}` : ""} }, $children => ${node.tag}({ ${props.join(", ")} }))`

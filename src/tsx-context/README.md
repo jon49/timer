@@ -241,8 +241,21 @@ item or in other content. `{props.children}` goes in once, outside any block.
   for every instance.
 - **A component's functions can't use `arguments`,** which would have the
   context first. Nor can a component use the name `$`, which is the context's.
-- **A list item can't hold another list, a ref, or a handler that uses the
-  item.** A handler is lifted out once for every item, so it has no item to use.
+- **A list item can't hold another list or a ref.** A handler in one may use
+  the item (`onclick={() => remove(item)}`): it's still lifted out once, and
+  finds its item and index from the element it ran on (`itemOf`), which the
+  list keeps on each item's root, only in a list that has such a handler. The
+  checker tells the item from a name of the handler's own that looks the same
+  (`players.filter(player => ...)`).
+- **A handler written in place that only calls one of the component's
+  functions is named for it** (`() => remove(item)` is `remove$0` in the
+  markup and the table), else for its event (`click0`).
+- **`innerHTML={html}` sets an element's HTML,** for an SVG made as a string.
+  Nothing else goes between its tags, and the HTML is set as it is, so it's
+  for strings the app makes, never user text.
+- **Code outside a component mustn't add, remove or move nodes beside or above
+  ones the component writes,** since a binding finds its node by its path from
+  the component's root. Writing an element's own text or attributes is fine.
 - **A closure that the component's code makes itself is still made for each
   instance.** `let stopAudio = () => { }` is one per timer, and so is each
   `onDelete` App passes to a timer, as in tsx-class.

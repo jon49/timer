@@ -17,6 +17,10 @@ declare global {
         app?: Context
         // The component whose handlers an element in another's content calls.
         owner?: Context
+        // A list item's root, in a list whose items have handlers that use
+        // them: its item and index (`itemOf`).
+        $item?: unknown
+        $index?: number
     }
 }
 
@@ -307,6 +311,9 @@ function set(node: Node, what: string, value: unknown) {
         else node.textContent = String(value ?? "")
     } else if (what === "value") {
         (node as HTMLInputElement).value = String(value ?? "")
+    } else if (what === "innerHTML") {
+        // An element's HTML, as it is: a string the app made, never user text.
+        (node as Element).innerHTML = String(value ?? "")
     } else if (properties.has(what)) {
         (node as any)[what] = !!value
     } else if (value == null || value === false) {
@@ -391,16 +398,31 @@ class When {
 }
 
 // {list.map(item => <X key={...} />)}: one per item, by key (else the item
-// itself), in the list's order.
-export function each(list: Get, key: Get | null, make: Make): BlockSpec {
-    return { create: ($, at) => new Each($, at, list, key, make) }
+// itself), in the list's order. `items`: its items have handlers that use
+// them, so each one's root keeps its item and index.
+export function each(list: Get, key: Get | null, make: Make, items = false): BlockSpec {
+    return { create: ($, at) => new Each($, at, list, key, make, items) }
+}
+
+// The item and index of the list item `el` is in, for a handler there that
+// uses them.
+export function itemOf(el: Element): [any, number] {
+    let at: Element | null = el
+    while (at && !("$item" in at)) at = at.parentElement
+    return at ? [at.$item, at.$index!] : [undefined, -1]
 }
 
 class Each {
     // What's shown, and the key of each, in the list's order.
     shown: Made[] = []
     keys: unknown[] = []
-    constructor(readonly c: Context, readonly at: Comment, readonly list: Get, readonly key: Get | null, readonly make: Make) { }
+    constructor(readonly c: Context, readonly at: Comment, readonly list: Get, readonly key: Get | null, readonly make: Make, readonly items: boolean) { }
+
+    // Keeps `one` and its index on its root, for its handlers (`itemOf`).
+    private keep(made: Made, one: unknown, i: number) {
+        made.root.$item = one
+        made.root.$index = i
+    }
 
     // The items with the same key in the same place as last time update where
     // they are, with no Map, so adding to the end of a long list touches only
@@ -413,6 +435,7 @@ class Each {
             if (rest) rest.push(one)
             else if (i < keys.length && keys[i] === (key ? key(c, one, i) : one)) {
                 shown[i].bound?.update(one, i)
+                if (this.items) this.keep(shown[i], one, i)
                 i++
             } else rest = [one]
         }
@@ -448,6 +471,7 @@ class Each {
                 fresh.push(made)
                 from.push(-1)
             }
+            if (this.items) this.keep(made, one, i)
             shown.push(made)
             keys.push(k)
             i++

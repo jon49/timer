@@ -46,23 +46,23 @@ saved timers. `./tasks/measure.sh` builds everything and prints this table.
 
 | Implementation | HTML + JS, KB (raw / gzip / brotli) | Source lines | Startup, ms | Add 100 timers, ms | JS heap idle / running, MB | Heap per timer, JS / DOM, bytes | DOM elements | Script time while running, ms/s |
 |---|---|---|---|---|---|---|---|---|
-| van-timer | 13.9 / 5.8 / 5.1 | 597 | 103 | 64 | 0.87 / 1.72 | 5224 / 36527 | $\color{#2da44e}\mathbf{359}$ | 0.52 |
-| react-timer | 230.3 / 72.2 / 62.2 | 535 | 171 | 365 | 1.48 / 2.75 | 9516 / 35944 | $\color{#2da44e}\mathbf{359}$ | 2.85 |
-| svelte-timer | 68.3 / 26.1 / 23.5 | 525 | 122 | 130 | 1.25 / 2.18 | 11508 / 34523 | $\color{#2da44e}\mathbf{359}$ | 1.28 |
-| solid-timer | 56.8 / 21.9 / 19.8 | 571 | 111 | 85 | 1.07 / 1.96 | 6956 / 34273 | $\color{#2da44e}\mathbf{359}$ | 0.55 |
-| angular-timer | 171.6 / 57.5 / 51.7 | 553 | 175 | 129 | 2.32 / 3.36 | 16477 / 36805 | 362 | 1.53 |
-| html-tag-timer | 15.1 / 6.0 / 5.2 | 592 | 93 | 37 | $\color{#2da44e}\mathbf{0.66}$ / 1.61 | $\color{#2da44e}\mathbf{251}$ / 33060 | 361 | 0.27 |
-| html-tag-async-timer | 16.8 / 6.6 / 5.7 | 613 | 97 | 48 | 0.68 / 1.64 | 274 / $\color{#2da44e}\mathbf{33054}$ | 361 | 0.32 |
-| malinajs | 18.0 / 7.4 / 6.5 | 512 | 98 | 67 | 0.86 / 1.71 | 4888 / 36072 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.18}$ |
-| compiled-action | 14.4 / 5.6 / 4.9 | $\color{#2da44e}\mathbf{479}$ | 95 | 39 | 0.76 / 1.61 | 2834 / 33167 | 360 | 0.24 |
-| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 95 | 38 | 0.77 / 1.62 | 2925 / 33249 | 360 | 0.34 |
-| tsx-class | 18.5 / 6.8 / 5.9 | 513 | 101 | 43 | 0.76 / 1.62 | 1019 / 33252 | 360 | 0.50 |
-| tsx-signal | 20.7 / 7.5 / 6.6 | 508 | 97 | 46 | 0.80 / 1.65 | 1735 / 33246 | 360 | 0.55 |
-| tsx-context | 17.4 / 6.8 / 5.9 | 490 | 102 | 37 | 0.75 / 1.61 | 975 / 33171 | 360 | 0.45 |
-| tsx-context-dom-traversal | 18.5 / 6.9 / 6.1 | 490 | 99 | 35 | 0.73 / 1.58 | 789 / 33172 | 360 | 0.29 |
-| _action | 13.8 / $\color{#2da44e}\mathbf{5.2}$ / $\color{#2da44e}\mathbf{4.5}$ | 600 | $\color{#2da44e}\mathbf{89}$ | $\color{#2da44e}\mathbf{26}$ | 0.68 / $\color{#2da44e}\mathbf{1.54}$ | 297 / 33056 | $\color{#2da44e}\mathbf{359}$ | 0.25 |
-| vanilla | 14.1 / 5.3 / $\color{#2da44e}\mathbf{4.5}$ | 602 | 97 | 41 | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 732 / 36584 | 400 | 0.38 |
-| astro-timer | $\color{#2da44e}\mathbf{13.7}$ / 5.5 / 4.6 | 518 | 105 | 38 | 0.70 / 1.56 | 937 / 35497 | 452 | 0.25 |
+| van-timer | 13.9 / 5.8 / 5.1 | 597 | 104 | 71 | 0.85 / 1.70 | 5224 / 36525 | $\color{#2da44e}\mathbf{359}$ | 0.57 |
+| react-timer | 230.3 / 72.2 / 62.2 | 535 | 171 | 374 | 1.48 / 2.75 | 9515 / 35942 | $\color{#2da44e}\mathbf{359}$ | 2.62 |
+| svelte-timer | 68.3 / 26.1 / 23.5 | 525 | 125 | 129 | 1.25 / 2.18 | 11508 / 34523 | $\color{#2da44e}\mathbf{359}$ | 1.14 |
+| solid-timer | 56.8 / 21.9 / 19.8 | 571 | 111 | 80 | 1.07 / 1.96 | 6955 / 34276 | $\color{#2da44e}\mathbf{359}$ | 0.57 |
+| angular-timer | 171.6 / 57.5 / 51.7 | 553 | 174 | 132 | 2.32 / 3.36 | 16480 / 36802 | 362 | 1.45 |
+| html-tag-timer | 15.1 / 6.0 / 5.2 | 592 | 97 | 36 | $\color{#2da44e}\mathbf{0.66}$ / 1.61 | $\color{#2da44e}\mathbf{251}$ / 33058 | 361 | 0.25 |
+| html-tag-async-timer | 16.8 / 6.6 / 5.7 | 613 | 98 | 48 | 0.68 / 1.64 | 274 / $\color{#2da44e}\mathbf{33054}$ | 361 | 0.30 |
+| malinajs | 18.0 / 7.4 / 6.5 | 512 | 107 | 67 | 0.86 / 1.71 | 4888 / 36074 | $\color{#2da44e}\mathbf{359}$ | $\color{#2da44e}\mathbf{0.17}$ |
+| compiled-action | 14.4 / 5.6 / 4.9 | $\color{#2da44e}\mathbf{479}$ | 99 | 42 | 0.76 / 1.61 | 2834 / 33167 | 360 | 0.43 |
+| tsx-action | 14.5 / 5.7 / 5.0 | 490 | 97 | 41 | 0.77 / 1.62 | 2925 / 33252 | 360 | 0.40 |
+| tsx-class | 18.5 / 6.8 / 5.9 | 513 | 100 | 41 | 0.76 / 1.62 | 1019 / 33249 | 360 | 0.46 |
+| tsx-signal | 20.7 / 7.5 / 6.6 | 508 | 100 | 43 | 0.80 / 1.65 | 1735 / 33248 | 360 | 0.49 |
+| tsx-context | 17.5 / 6.8 / 6.0 | 490 | 99 | 37 | 0.76 / 1.61 | 977 / 33167 | 360 | 0.48 |
+| tsx-context-dom-traversal | 18.6 / 7.0 / 6.1 | 490 | $\color{#2da44e}\mathbf{92}$ | 35 | 0.73 / 1.58 | 791 / 33171 | 360 | 0.36 |
+| _action | 13.8 / $\color{#2da44e}\mathbf{5.2}$ / $\color{#2da44e}\mathbf{4.5}$ | 600 | 94 | $\color{#2da44e}\mathbf{27}$ | 0.68 / $\color{#2da44e}\mathbf{1.54}$ | 297 / 33060 | $\color{#2da44e}\mathbf{359}$ | 0.35 |
+| vanilla | 14.1 / 5.3 / $\color{#2da44e}\mathbf{4.5}$ | 602 | 96 | 38 | 0.70 / $\color{#2da44e}\mathbf{1.54}$ | 732 / 36586 | 400 | 0.34 |
+| astro-timer | $\color{#2da44e}\mathbf{13.7}$ / 5.5 / 4.6 | 518 | 110 | 36 | 0.70 / 1.56 | 937 / 35493 | 452 | 0.27 |
 
 Lower is better in every column, and the best in each is in bold green.
 
