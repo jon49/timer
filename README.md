@@ -155,12 +155,15 @@ What stands out:
   template literal (`npm run show src/views.ts` prints it): TypeScript's
   checker says which values need escaping (a number or a fixed string
   doesn't), arrays get `.join("")`, a nested view becomes part of its parent,
-  and `when(...)` is written out in place. Building a card's string goes from
-  about 2.8 µs to 0.8 µs, but that's about 1% of adding a timer, most of
-  which is saving to `localStorage` and parsing the HTML. It's 0.2 KB brotli
-  smaller, with no tag in the bundle. It added 100 timers in 32 ms against
-  html-tag-timer's 39 (36 in the run before), more than that 1% explains, so
-  some of it is likely noise.
+  and `when(...)` is written out in place. It's 0.2 KB brotli smaller, with
+  no tag in the bundle, and adds 100 timers in 30–33 ms against
+  html-tag-timer's 37, in three runs of each. Once the code is warm, building
+  a card's string goes from about 2.8 µs to 0.8 µs, about 1% of adding a
+  timer, most of which is saving to `localStorage` and parsing the HTML. But
+  adding 100 timers to a fresh page runs it mostly before the engine has
+  optimized it, where the tag's generic loop is much slower than a template
+  literal: the first 100 cards take about 13 µs each with the tag and 3 µs
+  compiled, which with the CPU slowed 4× is most of the gap.
 - **A compiler can write the hand-written version.** compiled-action's
   components read like Malina.js's (`{value}`, `@click={...}`, `{#if}`,
   `{#each}`), and they're the shortest of all, at 481 lines against Malina's 512.
