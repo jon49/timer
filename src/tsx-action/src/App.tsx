@@ -50,7 +50,7 @@ export default function App() {
             <small>Created with <a href="https://github.com/jon49/timer/tree/master/src/tsx-action/compiler">a TSX compiler</a> to
                 {" "}<a href="https://github.com/jon49/timer/tree/master/src/_action">_action</a> templates</small>
             <br />
-            <small>Created with <a href="https://www.freesoundeffects.com/">Sounds</a>.</small>
+            <small><a href="credits.html">Credits</a></small>
         </footer>
     </>
 }

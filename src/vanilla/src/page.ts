@@ -26,6 +26,6 @@ document.body.insertAdjacentHTML("afterbegin", `
         <a href="https://github.com/jon49/timer/tree/master/src/vanilla">Source Code</a>
         <br><small>Created with <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components">Custom
                 Elements</a>.</small>
-        <br><small>Created with <a href="https://www.freesoundeffects.com/">Sounds</a>.</small>
+        <br><small><a href="credits.html">Credits</a></small>
     </footer>
 `)

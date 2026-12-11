@@ -52,7 +52,7 @@ export default class App extends Component {
                 <small>Created with <a href="https://github.com/jon49/timer/tree/master/src/tsx-signal/compiler">a TSX class compiler</a> to
                     {" "}<a href="https://github.com/jon49/timer/tree/master/src/_action">_action</a> templates and signals</small>
                 <br />
-                <small>Created with <a href="https://www.freesoundeffects.com/">Sounds</a>.</small>
+                <small><a href="credits.html">Credits</a></small>
             </footer>
         </>
     }

@@ -38,7 +38,7 @@ This repo holds **multiple independent implementations of the same multi-timer w
 
 Every `index.html` (but astro-timer's, above) has an empty `<body>` and its module script in `<head>`: each implementation draws the header, `<main>` and footer from its script (where the markup would otherwise sit in the page, from a `src/page.ts` that `main.ts` imports first), so that startup times compare the same work. Vite doesn't add the base path to URLs inside JS, so images there are relative (`images/timer.svg`).
 
-Shared, framework-agnostic assets (sounds, CSS, images, `manifest.json`) live in the top-level `static/` directory — not inside any implementation. Vite serves it via `publicDir: '../../static'`, so asset URLs are root-relative (e.g. `/media/forest.wav`, `/css/main.css`).
+Shared, framework-agnostic assets (sounds, CSS, images, `manifest.json`) live in the top-level `static/` directory — not inside any implementation. Vite serves it via `publicDir: '../../static'`, so asset URLs are root-relative (e.g. `/media/forest.wav`, `/css/main.css`). `static/credits.html` is the one credits page, which every implementation's footer links to as `credits.html` (relative, so it stays under that implementation's base); its own links are relative for the same reason. A new sound needs a line there: e2e checks that every sound in the options is credited.
 
 ## Commands
 

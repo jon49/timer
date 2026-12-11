@@ -92,7 +92,7 @@ function App() {
             br(),
             small(`Created with `, a({ href: "https://vanjs.org/" }, "Van JS")),
             br(),
-            small("Created with ", a({ href: "https://www.freesoundeffects.com/" }, "Sounds"), "."))
+            small(a({ href: "credits.html" }, "Credits")))
     ]
 }
 

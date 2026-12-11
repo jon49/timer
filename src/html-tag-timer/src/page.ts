@@ -34,6 +34,6 @@ document.body.insertAdjacentHTML("afterbegin", `
       <a href="https://github.com/AntonioVdlC/html-template-tag">html-template-tag</a> and
       <a href="https://github.com/jon49/jon49-web">@jon49/web</a></small>
     <br>
-    <small>Created with <a href="https://www.freesoundeffects.com/">Sounds</a>.</small>
+    <small><a href="credits.html">Credits</a></small>
   </footer>
 `)

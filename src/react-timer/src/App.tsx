@@ -85,7 +85,7 @@ export default function App() {
                 <br />
                 <small>Created with <a href="https://react.dev/">React</a></small>
                 <br />
-                <small>Created with <a href="https://www.freesoundeffects.com/">Sounds</a>.</small>
+                <small><a href="credits.html">Credits</a></small>
             </footer>
         </TimersDispatch>
     )

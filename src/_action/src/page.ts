@@ -45,7 +45,7 @@ document.body.insertAdjacentHTML("afterbegin", compact(`
     <br>
     <small>Created with <a href="https://github.com/jon49/timer/blob/master/src/_action/src/shared/_action.ts">_action attributes</a></small>
     <br>
-    <small>Created with <a href="https://www.freesoundeffects.com/">Sounds</a>.</small>
+    <small><a href="credits.html">Credits</a></small>
   </footer>
 `))
 
