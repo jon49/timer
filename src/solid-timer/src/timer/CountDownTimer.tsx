@@ -69,6 +69,7 @@ export function CountDownTimer(props: {
         <button
             ref={button}
             class="clock"
+            focusgroupstart=""
             onClick={toggle}
             style={{ width: "140px" }}
             title={props.state === "alarm" ? alarmTitle() : "Click to stop."}

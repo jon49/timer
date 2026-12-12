@@ -3,7 +3,7 @@
 
 document.body.insertAdjacentHTML("afterbegin", `
     <header>
-        <nav>
+        <nav focusgroup="toolbar">
             <ul>
                 <li class="pb-0 pt-0">
                     <h1 class="m-0"><img data-action=addTimer class="pointer" src="images/timer.svg"
@@ -12,7 +12,7 @@ document.body.insertAdjacentHTML("afterbegin", `
             </ul>
             <ul>
                 <li><button class="theme-toggle" aria-label="Toggle theme" title="Toggle theme"></button></li>
-                <li><button data-action=addTimer>Add Timer</button></li>
+                <li><button data-action=addTimer focusgroupstart>Add Timer</button></li>
                 <li><button data-action=openAppSettings aria-label="Options for all timers">&#9881;</button></li>
                 <li><button data-action=downloadData aria-label="Download timer data" title="Download timer data">&#11015;</button></li>
                 <li><button data-action=uploadData aria-label="Upload timer data" title="Upload timer data">&#11014;</button></li>

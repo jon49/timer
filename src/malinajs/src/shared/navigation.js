@@ -1,46 +1,10 @@
-document.body.addEventListener("keydown", handleKeyDown);
-function handleKeyDown(e) {
-  if (e.target instanceof HTMLInputElement) {
-    leaveTimeEntry(e, e.target);
-    return;
-  }
-  if (!(e.target instanceof HTMLElement))
-    return;
-  // Only the arrows are ours: every other key does what it always does.
-  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight")
-    return;
-  let $article = e.target.closest("article");
-  if (!$article) {
-    $article = document.querySelector("article");
-    if (!$article)
-      return;
-    handleTimerNavigation(e, $article, "none");
-    return;
-  }
-  if (e.key === "ArrowLeft") {
-    handleTimerNavigation(e, $article, "prev");
-  }
-  if (e.key === "ArrowRight") {
-    handleTimerNavigation(e, $article, "next");
-  }
-}
-function handleTimerNavigation(e, $article, direction) {
-  e.preventDefault();
-  if (e.target instanceof HTMLInputElement)
-    return;
-  if (!(e.target instanceof HTMLElement))
-    return;
-  if (!$article)
-    return;
-  let target = direction === "next" ? $article.nextElementSibling : direction === "prev" ? $article.previousElementSibling : $article;
-  if (target instanceof HTMLElement) {
-    // The clock, not the first button: that is Delete, in the corner.
-    let firstButton = target.querySelector("button.clock");
-    if (firstButton instanceof HTMLButtonElement) {
-      firstButton.focus();
-    }
-  }
-}
+// Moving between timers is the browser's: the header's buttons and each card
+// are a focusgroup (see the markup and main.css), so Tab goes from group to
+// group and the arrows move within one.
+
+document.body.addEventListener("keydown", e => {
+  if (e.target instanceof HTMLInputElement) leaveTimeEntry(e, e.target);
+});
 
 // Enter or Escape in a time's inputs is done editing: the focus leaves them,
 // so the change saves and the time shows again. Enter moves it on to the

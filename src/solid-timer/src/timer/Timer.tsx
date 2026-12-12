@@ -75,6 +75,14 @@ export function Timer(props: { id: number, onDelete: () => void }) {
                 <button class="plain" onClick={() => props.onDelete()} aria-label="Delete timer">❌</button>
             </header>
 
+            <CountDownTimer
+                id={props.id}
+                sound={timer().sound}
+                state={timerState()}
+                startedAt={startedAt()}
+                onStart={start}
+                onStateChange={setTimerState}
+                onTimeLeft={setTimeLeft} />
             <button class="plain time" onClick={editTime} title="Edit time" hidden={showEntry()}>
                 <span aria-hidden="true">&#9998;</span> {formatClock(
                     timerState() === "running" ? timeLeft() : timerState() === "alarm" ? 0 : total())}
@@ -86,26 +94,14 @@ export function Timer(props: { id: number, onDelete: () => void }) {
                 <input onChange={setValue("seconds")} defaultValue={formatTime(timer().seconds)} name="seconds" type="number" placeholder="s" />
             </fieldset>
 
-            <div class="flex justify-between">
-                <div class="flex">
-                    <CountDownTimer
-                        id={props.id}
-                        sound={timer().sound}
-                        state={timerState()}
-                        startedAt={startedAt()}
-                        onStart={start}
-                        onStateChange={setTimerState}
-                        onTimeLeft={setTimeLeft} />
-                    <button onClick={start} hidden={timerState() === "stopped"} aria-label="Restart">&#8635;</button>
-                    <button onClick={() => setSettingsOpen(true)} aria-label="Timer options">&#9881;</button>
-                </div>
-                <Show when={settingsOpen()}>
-                    <TimerSettings
-                        sound={timer().sound}
-                        onSoundChange={sound => update({ sound })}
-                        onClose={() => setSettingsOpen(false)} />
-                </Show>
-            </div>
+            <button onClick={start} hidden={timerState() === "stopped"} aria-label="Restart">&#8635;</button>
+            <button onClick={() => setSettingsOpen(true)} aria-label="Timer options">&#9881;</button>
+            <Show when={settingsOpen()}>
+                <TimerSettings
+                    sound={timer().sound}
+                    onSoundChange={sound => update({ sound })}
+                    onClose={() => setSettingsOpen(false)} />
+            </Show>
         </>
     )
 }

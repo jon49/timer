@@ -20,7 +20,7 @@ export default function App() {
     return (
         <>
             <header>
-                <nav>
+                <nav focusgroup="toolbar">
                     <ul>
                         <li class="pb-0 pt-0">
                             <h1 class="m-0">
@@ -35,7 +35,7 @@ export default function App() {
                     </ul>
                     <ul>
                         <li><button class="theme-toggle" aria-label="Toggle theme" title="Toggle theme"></button></li>
-                        <li><button onClick={addTimer}>Add Timer</button></li>
+                        <li><button onClick={addTimer} focusgroupstart="">Add Timer</button></li>
                         <li><GlobalSettings /></li>
                         <li>
                             <button onClick={downloadData} aria-label="Download timer data" title="Download timer data">&#11015;</button>
@@ -51,7 +51,7 @@ export default function App() {
                 <section class="grid timer-cards">
                     <For each={timerIds()}>
                         {id => (
-                            <article>
+                            <article focusgroup="toolbar nomemory">
                                 <Timer id={id} onDelete={() => removeTimer(id)} />
                             </article>
                         )}

@@ -43,6 +43,10 @@ declare namespace JSX {
         form?: string
         rel?: string
         role?: string
+        // focusgroup (Chromium 150): its DOM properties are focusGroup and
+        // focusGroupStart, which the DOM's types don't have yet.
+        focusgroup?: string
+        focusgroupstart?: boolean
         [data: `data-${string}`]: Value
         [aria: `aria-${string}`]: Value
     }

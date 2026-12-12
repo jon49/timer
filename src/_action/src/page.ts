@@ -17,7 +17,7 @@ function template(html: string) {
 
 document.body.insertAdjacentHTML("afterbegin", compact(`
   <header>
-    <nav>
+    <nav focusgroup="toolbar">
       <ul>
         <li class="pb-0 pt-0">
           <h1 class="m-0">
@@ -28,7 +28,7 @@ document.body.insertAdjacentHTML("afterbegin", compact(`
       </ul>
       <ul>
         <li><button class="theme-toggle" aria-label="Toggle theme" title="Toggle theme"></button></li>
-        <li><button _click="addTimer">Add Timer</button></li>
+        <li><button _click="addTimer" focusgroupstart>Add Timer</button></li>
         <li><button _click="openAppSettings" aria-label="Options for all timers">&#9881;</button></li>
         <li><button _click="downloadData" aria-label="Download timer data" title="Download timer data">&#11015;</button></li>
         <li><button _click="uploadData" aria-label="Upload timer data" title="Upload timer data">&#11014;</button></li>
@@ -52,12 +52,14 @@ document.body.insertAdjacentHTML("afterbegin", compact(`
 export let timers = document.getElementById("timers") as HTMLElement
 
 export let timerTemplate = template(`
-  <article data-root="timer">
+  <article data-root="timer" focusgroup="toolbar nomemory">
     <header class="timer-title">
       <label aria-label="Timer Title">&#9998;</label>
       <input _change="saveTitle" class="plain" name="title" type="text" placeholder="Title">
       <button _click="deleteTimer" class="plain" aria-label="Delete timer">❌</button>
     </header>
+    <button class="clock" _click="toggleTimerState" style="width: 140px;" focusgroupstart
+      title="Click to stop." aria-label="Click to start.">Start</button>
     <button _click="editTime" class="plain time" title="Edit time"
       ><span aria-hidden="true">&#9998; </span>00:00:00</button>
     <fieldset _change="saveTime" _focusin="startEditing" _focusout="stopEditing" class="nc-join time-entry">
@@ -65,14 +67,8 @@ export let timerTemplate = template(`
       <input name="minutes" type="number" placeholder="m">
       <input name="seconds" type="number" placeholder="s">
     </fieldset>
-    <div class="flex justify-between">
-      <div class="flex">
-        <button class="clock" _click="toggleTimerState" style="width: 140px;"
-          title="Click to stop." aria-label="Click to start.">Start</button>
-        <button class="restart" _click="start" hidden aria-label="Restart">&#8635;</button>
-        <button _click="openSettings" aria-label="Timer options">&#9881;</button>
-      </div>
-    </div>
+    <button class="restart" _click="start" hidden aria-label="Restart">&#8635;</button>
+    <button _click="openSettings" aria-label="Timer options">&#9881;</button>
   </article>
 `)
 

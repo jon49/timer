@@ -1,6 +1,7 @@
 ---
-// The saved timers, as <timer-card>s made from TimerCard's template, and the
-// arrow keys that move between them.
+// The saved timers, as <timer-card>s made from TimerCard's template. Moving
+// between them is the browser's: each card is a focusgroup, so Tab goes from
+// card to card and the arrows move within one.
 import TimerCard from "./TimerCard.astro"
 ---
 <timer-list class="grid timer-cards"></timer-list>
@@ -27,22 +28,7 @@ import TimerCard from "./TimerCard.astro"
 
     document.body.addEventListener("keydown", e => {
         if (e.target instanceof HTMLInputElement) leaveTimeEntry(e, e.target)
-        else if (e.key === "ArrowLeft" || e.key === "ArrowRight") moveBetweenTimers(e)
     })
-
-    // From a card, to the next or previous one; from outside them, to the first.
-    // The focus goes to the clock, not the first button: that's Delete, in the
-    // corner.
-    function moveBetweenTimers(e: KeyboardEvent) {
-        if (!(e.target instanceof Element)) return
-        const from = e.target.closest("timer-card")
-        const to = !from ? document.querySelector("timer-card")
-            : e.key === "ArrowRight" ? from.nextElementSibling
-            : from.previousElementSibling
-        if (!to && !from) return
-        e.preventDefault()
-        to?.querySelector<HTMLButtonElement>("button.clock")?.focus()
-    }
 
     // Enter or Escape in a time's inputs is done editing: the focus leaves them,
     // so the change saves and the time shows again. Enter moves it on to the

@@ -20,6 +20,13 @@ const limits = { hours: 23, minutes: 59, seconds: 59 }
             <button class="plain" (click)="deleted.emit()" aria-label="Delete timer">❌</button>
         </header>
 
+        <button app-count-down-timer focusgroupstart
+            [timerId]="timerId()"
+            [sound]="timer().sound"
+            [startedAt]="startedAt()"
+            [(state)]="timerState"
+            (started)="start()"
+            (timeLeft)="timeLeft.set($event)"></button>
         <button class="plain time" (click)="editTime(hours)" title="Edit time" [hidden]="showEntry()">
             <span aria-hidden="true">&#9998;</span> {{ clock() }}
         </button>
@@ -33,24 +40,13 @@ const limits = { hours: 23, minutes: 59, seconds: 59 }
                 name="seconds" type="number" placeholder="s">
         </fieldset>
 
-        <div class="flex justify-between">
-            <div class="flex">
-                <button app-count-down-timer
-                    [timerId]="timerId()"
-                    [sound]="timer().sound"
-                    [startedAt]="startedAt()"
-                    [(state)]="timerState"
-                    (started)="start()"
-                    (timeLeft)="timeLeft.set($event)"></button>
-                <button (click)="start()" [hidden]="timerState() === 'stopped'" aria-label="Restart">&#8635;</button>
-                <button (click)="settingsOpen.set(true)" aria-label="Timer options">&#9881;</button>
-            </div>
-            @if (settingsOpen()) {
-                <dialog app-dialog (closed)="settingsOpen.set(false)">
-                    <article app-timer-settings data-box [sound]="timer().sound" (soundChange)="update({ sound: $event })"></article>
-                </dialog>
-            }
-        </div>
+        <button (click)="start()" [hidden]="timerState() === 'stopped'" aria-label="Restart">&#8635;</button>
+        <button (click)="settingsOpen.set(true)" aria-label="Timer options">&#9881;</button>
+        @if (settingsOpen()) {
+            <dialog app-dialog (closed)="settingsOpen.set(false)">
+                <article app-timer-settings data-box [sound]="timer().sound" (soundChange)="update({ sound: $event })"></article>
+            </dialog>
+        }
     `,
 })
 export class Timer {

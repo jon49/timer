@@ -7,7 +7,7 @@ import "./timer/TimerNavigation"
 let { a, article, br, button, footer, h1, header, li, main, img, nav, section, small, ul } = van.tags
 
 function createTimer(id: number) {
-    return article({ id: `appTimer${id}` }, Timer(id))
+    return article({ id: `appTimer${id}`, focusgroup: "toolbar nomemory" }, Timer(id))
 }
 
 function downloadData() {
@@ -52,7 +52,7 @@ function App() {
 
     return [
         header(
-            nav(
+            nav({ focusgroup: "toolbar" },
                 ul(
                     li({ class: "pb-0 pt-0" },
                         h1({ class: "m-0" },
@@ -66,7 +66,7 @@ function App() {
                 ),
                 ul(
                     li(button({ class: "theme-toggle", ariaLabel: "Toggle theme", title: "Toggle theme" })),
-                    li(button({ onclick: addTimer }, "Add Timer")),
+                    li(button({ onclick: addTimer, focusgroupstart: "" }, "Add Timer")),
                     li(GlobalSettings()),
                     li(button({
                         onclick: downloadData,

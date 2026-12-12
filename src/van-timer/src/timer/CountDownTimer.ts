@@ -89,6 +89,7 @@ export function CountDownTimer(id: number, timer: State<TimerData>, timerState: 
             onclick: () => timerState.val = timerState.val === "stopped" ? "running" : "stopped",
             class: "clock",
             style: "width: 140px",
+            focusgroupstart: "",
             title: () => timerState.val === "alarm" ? alarmTitle : "Click to stop.",
             ariaLabel: () => timerState.val === "running" ? "Click to stop." : "Click to start."
         }, () => {

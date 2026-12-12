@@ -17,7 +17,7 @@
 </script>
 
 <header>
-    <nav>
+    <nav focusgroup="toolbar">
         <ul>
             <li class="pb-0 pt-0">
                 <h1 class="m-0">
@@ -33,7 +33,7 @@
         </ul>
         <ul>
             <li><button class="theme-toggle" aria-label="Toggle theme" title="Toggle theme"></button></li>
-            <li><button onclick={addTimer}>Add Timer</button></li>
+            <li><button onclick={addTimer} focusgroupstart>Add Timer</button></li>
             <li><GlobalSettings /></li>
             <li>
                 <button onclick={downloadData} aria-label="Download timer data" title="Download timer data">&#11015;</button>
@@ -48,7 +48,7 @@
 <main id="timer">
     <section class="grid timer-cards">
         {#each timerIds as id (id)}
-            <article>
+            <article focusgroup="toolbar nomemory">
                 <Timer {id} onDelete={() => removeTimer(id)} />
             </article>
         {/each}

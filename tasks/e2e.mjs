@@ -8,12 +8,14 @@
 //   "Download timer data", "Upload timer data";
 // - each timer is a top-level <article> in <main>. Its <header> holds, in
 //   order, the pencil <label>, the input named title and the "Delete timer"
-//   button. Then the time: a button titled "Edit time" that shows it (the
-//   countdown while running, 00:00:00 while ringing), and inputs named hours,
-//   minutes and seconds, shown instead while it's being edited (or while it's
-//   zero, as a new timer's is). Then the clock button (Start, or Stop while
-//   running or ringing, labeled "Click to start." or "Click to stop."), and
-//   "Restart" and "Timer options" buttons;
+//   button. Then the clock button (Start, or Stop while running or ringing,
+//   labeled "Click to start." or "Click to stop."), then the time: a button
+//   titled "Edit time" that shows it (the countdown while running, 00:00:00
+//   while ringing), and inputs named hours, minutes and seconds, shown
+//   instead while it's being edited (or while it's zero, as a new timer's
+//   is). Then "Restart" and "Timer options" buttons;
+// - the header's <nav> and each card are a focusgroup ("toolbar"; the card's
+//   "nomemory"), which Tab enters at Add Timer and at the clock.
 // - dialogs are modal <dialog>s with a "Close" button.
 import { chromium } from "playwright"
 import { spawn } from "node:child_process"
@@ -423,34 +425,48 @@ let checks = {
         await context.close()
     },
 
-    async "arrow keys move between timers"(browser, path) {
-        let { context, page } = await open(browser, path, data([timer(1), timer(2), timer(3)]))
-        let focusedCard = () => page.evaluate(() => {
+    async "Tab moves from group to group, the arrows within one"(browser, path) {
+        let set = n => ({ ...timer(n), seconds: 5 })
+        let { context, page } = await open(browser, path, data([set(1), set(2), set(3)]))
+        // The focused control's card (-1 outside them) and its name.
+        let focused = () => page.evaluate(() => {
             let all = [...document.querySelectorAll("main article")].filter(a => !a.parentElement.closest("article"))
-            return all.findIndex(a => a.contains(document.activeElement))
+            let el = document.activeElement
+            return `${all.findIndex(a => a.contains(el))} ${el.getAttribute("aria-label") || el.title || el.name || el.textContent.trim()}`
         })
-        await page.locator("footer").click()
-        await page.keyboard.press("ArrowRight")
-        expect(await focusedCard() === 0, `a key outside the timers focuses the first, saw ${await focusedCard()}`)
-        await page.keyboard.press("ArrowRight")
-        expect(await focusedCard() === 1, `ArrowRight to the second, saw ${await focusedCard()}`)
-        await page.keyboard.press("ArrowRight")
-        expect(await focusedCard() === 2, `ArrowRight to the third, saw ${await focusedCard()}`)
-        await page.keyboard.press("ArrowLeft")
-        expect(await focusedCard() === 1, `ArrowLeft back, saw ${await focusedCard()}`)
-        await cards(page).first().locator("input[name=minutes]").focus()
-        await page.keyboard.press("ArrowRight")
-        expect(await focusedCard() === 0, "arrows inside an input stay in the input")
+        let press = async (key, want, why) => {
+            await page.keyboard.press(key)
+            let saw = await focused()
+            expect(saw === want, `${why}: ${key} focuses "${want}", saw "${saw}"`)
+        }
+        await page.locator("header button", { hasText: "Add Timer" }).focus()
+        await press("ArrowRight", "-1 Options for all timers", "the arrows move along the header")
+        await press("ArrowLeft", "-1 Add Timer", "and back")
+        await press("ArrowLeft", "-1 Toggle theme", "to its first button")
+        await press("Tab", "0 Click to start.", "Tab leaves the header for the first timer's clock")
+        await press("ArrowRight", "0 Edit time", "after the clock, the time")
+        await press("ArrowRight", "0 Timer options", "then its options, past the hidden Restart")
+        await press("ArrowRight", "0 Timer options", "and no further")
+        await press("ArrowLeft", "0 Edit time", "back to the time")
+        await press("ArrowLeft", "0 Click to start.", "the clock")
+        await press("ArrowLeft", "0 Delete timer", "before the clock, Delete")
+        await press("ArrowLeft", "0 title", "and the title")
+        await press("Tab", "0 Delete timer", "Tab in an input goes on to the next control")
+        await press("Tab", "1 Click to start.", "a card is one stop for Tab, at its clock")
+        await press("Tab", "2 Click to start.", "the third card")
+        await press("ArrowRight", "2 Edit time", "the third card's time")
+        await press("Shift+Tab", "1 Click to start.", "Shift+Tab goes back a card")
+        await press("Shift+Tab", "0 Click to start.", "landing on its clock, wherever the focus last was")
+        await press("Shift+Tab", "-1 Toggle theme", "and back into the header where it left")
+        await timeOf(cards(page).first()).click()
+        await press("ArrowRight", "0 hours", "the arrows in an input stay in it")
+        await press("ArrowLeft", "0 hours", "either way")
         await context.close()
     },
 
-    async "other keys outside the timers work as usual"(browser, path) {
+    async "Enter on Add Timer adds a timer"(browser, path) {
         let { context, page } = await open(browser, path, data([timer(1)]))
         let addTimer = page.locator("header button", { hasText: "Add Timer" })
-        await addTimer.focus()
-        await page.keyboard.press("Tab")
-        let inHeader = await page.evaluate(() => !!document.activeElement?.closest("header:not(article header)"))
-        expect(inHeader, "Tab from Add Timer moves on along the header")
         await addTimer.focus()
         await page.keyboard.press("Enter")
         await wait(100)

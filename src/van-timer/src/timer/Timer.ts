@@ -5,7 +5,7 @@ import { CountDownTimer, formatClock } from "./CountDownTimer"
 import van from "vanjs-core"
 import type { DialogState } from "../components/Dialog"
 
-let { button, div, fieldset, header, input, label, span } = van.tags
+let { button, fieldset, header, input, label, span } = van.tags
 let { derive, state } = van
 
 export function Timer(id: number) {
@@ -90,21 +90,17 @@ export function Timer(id: number) {
             button({ class: "plain", onclick: () => timerState.val = "deleting", ariaLabel: "Delete timer" }, "❌"),
         ),
 
+        CountDownTimer(id, timer, timerState, timeLeft),
         button({ class: "plain time", onclick: editTime, title: "Edit time", hidden: showEntry },
             span({ "aria-hidden": "true" }, "✎"), " ", () => formatClock(
                 timerState.val === "running" ? timeLeft.val : timerState.val === "alarm" ? 0 : total())),
         $timeEntry,
 
-        div({ class: "flex justify-between" },
-            div({ class: "flex" },
-                CountDownTimer(id, timer, timerState, timeLeft),
-                button({
-                    onclick: () => {timerState.val = "stopped"; setTimeout(() => timerState.val = "running", 1)},
-                    hidden: () => timerState.val === "stopped",
-                    ariaLabel: "Restart" }, "↻"),
-                button({ onclick: () => dialogState.val = "opened", ariaLabel: "Timer options" }, "⚙"),
-            ),
-            () => dialogState.val === "opened" ? TimerSettings(id, dialogState) : "",
-        ),
+        button({
+            onclick: () => {timerState.val = "stopped"; setTimeout(() => timerState.val = "running", 1)},
+            hidden: () => timerState.val === "stopped",
+            ariaLabel: "Restart" }, "↻"),
+        button({ onclick: () => dialogState.val = "opened", ariaLabel: "Timer options" }, "⚙"),
+        () => dialogState.val === "opened" ? TimerSettings(id, dialogState) : "",
     ]
 }

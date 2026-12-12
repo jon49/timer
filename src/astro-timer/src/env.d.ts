@@ -4,6 +4,12 @@ declare namespace astroHTML.JSX {
     interface ButtonHTMLAttributes {
         rel?: string
     }
+    // The focusgroup attributes (Chromium 150), which Astro's types don't
+    // know yet.
+    interface HTMLAttributes {
+        focusgroup?: string
+        focusgroupstart?: boolean | ""
+    }
 }
 
 // The events the components talk to each other through.

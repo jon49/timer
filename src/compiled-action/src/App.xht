@@ -18,7 +18,7 @@
 </script>
 
 <header>
-    <nav>
+    <nav focusgroup="toolbar">
         <ul>
             <li class="pb-0 pt-0">
                 <h1 class="m-0">
@@ -29,7 +29,7 @@
         </ul>
         <ul>
             <li><button class="theme-toggle" aria-label="Toggle theme" title="Toggle theme"></button></li>
-            <li><button @click={addTimer}>Add Timer</button></li>
+            <li><button @click={addTimer} focusgroupstart>Add Timer</button></li>
             <li><button @click={showSettings = true} aria-label="Options for all timers">&#9881;</button></li>
             <li><button @click={downloadData()} aria-label="Download timer data" title="Download timer data">&#11015;</button></li>
             <li><button @click={uploadData()} aria-label="Upload timer data" title="Upload timer data">&#11014;</button></li>

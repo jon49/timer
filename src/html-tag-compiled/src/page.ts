@@ -5,7 +5,7 @@ import { html } from "../compiler/runtime.ts"
 
 document.body.insertAdjacentHTML("afterbegin", html`
   <header>
-    <nav>
+    <nav focusgroup="toolbar">
       <ul>
         <li class="pb-0 pt-0">
           <h1 class="m-0">
@@ -16,7 +16,7 @@ document.body.insertAdjacentHTML("afterbegin", html`
       </ul>
       <ul>
         <li><button class="theme-toggle" aria-label="Toggle theme" title="Toggle theme"></button></li>
-        <li><button _click="addTimer">Add Timer</button></li>
+        <li><button _click="addTimer" focusgroupstart>Add Timer</button></li>
         <li><button _click="openGlobalSettings" aria-label="Options for all timers">&#9881;</button></li>
         <li><button _click="downloadData" aria-label="Download timer data" title="Download timer data">&#11015;</button></li>
         <li><button _click="uploadData" aria-label="Upload timer data" title="Upload timer data">&#11014;</button></li>

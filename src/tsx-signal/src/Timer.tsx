@@ -119,7 +119,7 @@ export default class Timer extends Component<{ id: number, onDelete: () => void 
     }
 
     render() {
-        return <article>
+        return <article focusgroup="toolbar nomemory">
             <header class="timer-title">
                 <label for={`timerTitle${this.props.id}`} aria-label="Timer Title">&#9998;</label>
                 <input id={`timerTitle${this.props.id}`} class="plain" onchange={(_, input) => this.save({ title: input.value })}
@@ -127,6 +127,10 @@ export default class Timer extends Component<{ id: number, onDelete: () => void 
                 <button class="plain" onclick={() => this.props.onDelete()} aria-label="Delete timer">❌</button>
             </header>
 
+            <button ref={this.clock} class="clock" onclick={this.toggle} style="width: 140px;" focusgroupstart
+                title={this.state.value === "alarm" ? this.alarmTitle.value : "Click to stop."}
+                aria-label={this.state.value === "running" ? "Click to stop." : "Click to start."}
+            >{this.state.value === "stopped" ? "Start" : "Stop"}</button>
             <button class="plain time" onclick={this.editTime} title="Edit time" hidden={this.showEntry()}
                 ><span aria-hidden="true">&#9998;</span> {this.time()}</button>
             <fieldset ref={this.timeEntry} class="nc-join time-entry" hidden={!this.showEntry()} onchange={this.setTime}
@@ -136,16 +140,8 @@ export default class Timer extends Component<{ id: number, onDelete: () => void 
                 <input value={formatTime(this.timer.value.seconds)} name="seconds" type="number" placeholder="s" />
             </fieldset>
 
-            <div class="flex justify-between">
-                <div class="flex">
-                    <button ref={this.clock} class="clock" onclick={this.toggle} style="width: 140px;"
-                        title={this.state.value === "alarm" ? this.alarmTitle.value : "Click to stop."}
-                        aria-label={this.state.value === "running" ? "Click to stop." : "Click to start."}
-                    >{this.state.value === "stopped" ? "Start" : "Stop"}</button>
-                    <button onclick={this.start} hidden={this.state.value === "stopped"} aria-label="Restart">&#8635;</button>
-                    <button onclick={() => this.showSettings.value = true} aria-label="Timer options">&#9881;</button>
-                </div>
-            </div>
+            <button onclick={this.start} hidden={this.state.value === "stopped"} aria-label="Restart">&#8635;</button>
+            <button onclick={() => this.showSettings.value = true} aria-label="Timer options">&#9881;</button>
 
             {this.showSettings.value &&
                 <TimerSettings sound={this.timer.value.sound} onSound={sound => this.save({ sound })} onClose={() => this.showSettings.value = false} />}

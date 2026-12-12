@@ -21,26 +21,22 @@ export function timersView() {
 export function timerView(id: number) {
     let t = timerStore.getTimer(id)
     return html`
-<article id="timer-${id}">
+<article id="timer-${id}" focusgroup="toolbar nomemory">
     <header class="timer-title">
         <label for="timer-title-${id}" aria-label="Timer Title">&#9998;</label>
         <input id="timer-title-${id}" class="plain" name="title" type="text" placeholder="Title"
             value="${t.title}" _change="setTitle">
         <button class="plain" _click="deleteTimer" aria-label="Delete timer">❌</button>
     </header>
+    ${clockView(id)}
     ${timeView(id)}
     <fieldset class="nc-join time-entry" _change="setTime" $${when(!showsTimeEntry(id), "hidden")}>
         ${(["hours", "minutes", "seconds"] as const).map(name => html`
         <input name="${name}" type="number" placeholder="${name[0]}"
             value="${formatTime(t[name])}">`)}
     </fieldset>
-    <div class="flex justify-between">
-        <div class="flex">
-            ${clockView(id)}
-            <button _click="start" aria-label="Restart" $${when(!runs.has(id), "hidden")}>&#8635;</button>
-            <button _click="openTimerSettings" aria-label="Timer options">&#9881;</button>
-        </div>
-    </div>
+    <button _click="start" aria-label="Restart" $${when(!runs.has(id), "hidden")}>&#8635;</button>
+    <button _click="openTimerSettings" aria-label="Timer options">&#9881;</button>
 </article>`
 }
 
@@ -62,15 +58,15 @@ export function timeView(id: number) {
 export function clockView(id: number) {
     let run = runs.get(id)
     if (!run) return html`
-<button class="clock" _click="start" style="width: 140px"
+<button class="clock" _click="start" style="width: 140px" focusgroupstart
     title="Click to stop." aria-label="Click to start.">Start</button>`
 
     if (run.state === "running") return html`
-<button class="clock" _click="stop" style="width: 140px"
+<button class="clock" _click="stop" style="width: 140px" focusgroupstart
     title="Click to stop." aria-label="Click to stop.">Stop</button>`
 
     return html`
-<button class="clock" _click="stop" style="width: 140px"
+<button class="clock" _click="stop" style="width: 140px" focusgroupstart
     title="${run.sound?.title ?? ""}" aria-label="Click to start."
     ><span _load="alarm" data-url="${run.sound?.url ?? ""}"
     >Stop</span></button>`

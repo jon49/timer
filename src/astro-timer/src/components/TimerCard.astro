@@ -6,26 +6,22 @@
 ---
 <template id="timer-card">
     <timer-card>
-        <article>
+        <article focusgroup="toolbar nomemory">
             <header class="timer-title">
                 <label aria-label="Timer Title">&#9998;</label>
                 <input class="plain" name="title" type="text" placeholder="Title">
                 <button class="plain delete" aria-label="Delete timer">❌</button>
             </header>
+            <button class="clock" style="width: 140px;" focusgroupstart title="Click to stop."
+                aria-label="Click to start.">Start</button>
             <button class="plain time" title="Edit time"><span aria-hidden="true">&#9998; </span>00:00:00</button>
             <fieldset class="nc-join time-entry" hidden>
                 <input name="hours" type="number" placeholder="h">
                 <input name="minutes" type="number" placeholder="m">
                 <input name="seconds" type="number" placeholder="s">
             </fieldset>
-            <div class="flex justify-between">
-                <div class="flex">
-                    <button class="clock" style="width: 140px;" title="Click to stop."
-                        aria-label="Click to start.">Start</button>
-                    <button class="restart" hidden aria-label="Restart">&#8635;</button>
-                    <button class="options" aria-label="Timer options">&#9881;</button>
-                </div>
-            </div>
+            <button class="restart" hidden aria-label="Restart">&#8635;</button>
+            <button class="options" aria-label="Timer options">&#9881;</button>
         </article>
     </timer-card>
 </template>

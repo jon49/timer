@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type Ref, use, useEffect, useEffectEvent, useImperativeHandle, useRef, useState } from "react"
+import { type KeyboardEvent, use, useEffect, useEffectEvent, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { formatClock, getAlarm, playAlarm } from "../shared/alarm"
 import type { TimerData } from "../shared/types"
@@ -14,15 +14,11 @@ export type Run =
     | { status: "running", seconds: number, startedAt: number }
     | { status: "alarm", sound: { url: string, title: string } | undefined }
 
-export type TimerHandle = { focus(): void }
-
 let stopped: Run = { status: "stopped" }
 
-export function Timer({ ref, timer, allowedSounds, onNavigate }: {
-    ref?: Ref<TimerHandle>
+export function Timer({ timer, allowedSounds }: {
     timer: TimerData
     allowedSounds: string[]
-    onNavigate: (step: -1 | 1) => void
 }) {
     let dispatch = use(TimersDispatch)
     let [run, setRun] = useState<Run>(stopped)
@@ -31,8 +27,6 @@ export function Timer({ ref, timer, allowedSounds, onNavigate }: {
     let secondsLeft = useSecondsLeft(timer.id, run)
     let clock = useRef<HTMLButtonElement>(null)
     let hours = useRef<HTMLInputElement>(null)
-
-    useImperativeHandle(ref, () => ({ focus: () => clock.current?.focus() }), [])
 
     let total = totalSeconds(timer)
     let update = (patch: Partial<TimerData>) => dispatch({ type: "update", id: timer.id, patch })
@@ -84,17 +78,8 @@ export function Timer({ ref, timer, allowedSounds, onNavigate }: {
         else if (e.target instanceof HTMLElement) e.target.blur()
     }
 
-    // Left and right arrows move to the next timer's clock, except in an input.
-    function navigate(e: KeyboardEvent<HTMLElement>) {
-        if (e.target instanceof HTMLInputElement) return
-        let step: -1 | 1 | null = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : null
-        if (!step) return
-        e.preventDefault()
-        onNavigate(step)
-    }
-
     return (
-        <article onKeyDown={navigate}>
+        <article focusgroup="toolbar nomemory">
             <header className="timer-title">
                 <label htmlFor={`timerTitle${timer.id}`} aria-label="Timer Title">&#9998;</label>
                 <input id={`timerTitle${timer.id}`} className="plain" name="title" type="text" placeholder="Title"
@@ -103,6 +88,16 @@ export function Timer({ ref, timer, allowedSounds, onNavigate }: {
                     aria-label="Delete timer">❌</button>
             </header>
 
+            <button
+                ref={clock}
+                className="clock"
+                onClick={run.status === "stopped" ? start : stop}
+                style={{ width: "140px" }}
+                focusgroupstart=""
+                title={run.status === "alarm" ? run.sound?.title ?? "" : "Click to stop."}
+                aria-label={run.status === "running" ? "Click to stop." : "Click to start."}>
+                {run.status === "stopped" ? "Start" : "Stop"}
+            </button>
             <button className="plain time" onClick={editTime} title="Edit time" hidden={showEntry}>
                 <span aria-hidden="true">&#9998;</span> {formatClock(
                     run.status === "running" ? secondsLeft : run.status === "alarm" ? 0 : total)}
@@ -116,25 +111,12 @@ export function Timer({ ref, timer, allowedSounds, onNavigate }: {
                 <TimeInput name="seconds" max={59} value={timer.seconds} onCommit={seconds => update({ seconds })} />
             </fieldset>
 
-            <div className="flex justify-between">
-                <div className="flex">
-                    <button
-                        ref={clock}
-                        className="clock"
-                        onClick={run.status === "stopped" ? start : stop}
-                        style={{ width: "140px" }}
-                        title={run.status === "alarm" ? run.sound?.title ?? "" : "Click to stop."}
-                        aria-label={run.status === "running" ? "Click to stop." : "Click to start."}>
-                        {run.status === "stopped" ? "Start" : "Stop"}
-                    </button>
-                    <button onClick={start} hidden={run.status === "stopped"} aria-label="Restart">&#8635;</button>
-                    <button onClick={() => setSettingsOpen(true)} aria-label="Timer options">&#9881;</button>
-                </div>
-                {settingsOpen && (
-                    <TimerSettings sound={timer.sound} onSoundChange={sound => update({ sound })}
-                        onClose={() => setSettingsOpen(false)} />
-                )}
-            </div>
+            <button onClick={start} hidden={run.status === "stopped"} aria-label="Restart">&#8635;</button>
+            <button onClick={() => setSettingsOpen(true)} aria-label="Timer options">&#9881;</button>
+            {settingsOpen && (
+                <TimerSettings sound={timer.sound} onSoundChange={sound => update({ sound })}
+                    onClose={() => setSettingsOpen(false)} />
+            )}
         </article>
     )
 }

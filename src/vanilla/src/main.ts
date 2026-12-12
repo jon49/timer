@@ -137,12 +137,14 @@ interface TimerTemplate {
 }
 
 const timerTemplate = html`
-<article>
+<article focusgroup="toolbar nomemory">
     <header class=timer-title>
         <label x=titleLabel aria-label="Timer Title">&#9998;</label>
         <input x=title data-action=saveTitle class=plain name=title type=text placeholder=Title>
         <button data-action=deleteTimer class=plain aria-label="Delete timer">❌</button>
     </header>
+    <button x=clock class=clock data-action=toggleTimerState style="width: 140px;" focusgroupstart
+        title="Click to stop." aria-label="Click to start.">Start</button>
     <button x=timeButton data-action=editTime class="plain time" title="Edit time"
         ><span aria-hidden=true>&#9998;</span> <span x=time></span></button>
     <fieldset x=timeEntry class="nc-join time-entry">
@@ -150,14 +152,8 @@ const timerTemplate = html`
         <input x=minutes data-action=saveTime name=minutes type=number placeholder=m>
         <input x=seconds data-action=saveTime name=seconds type=number placeholder=s>
     </fieldset>
-    <div class="flex justify-between">
-        <div class=flex>
-            <button x=clock class=clock data-action=toggleTimerState style="width: 140px;"
-                title="Click to stop." aria-label="Click to start.">Start</button>
-            <button x=restart data-action=start hidden aria-label=Restart>&#8635;</button>
-            <button data-action=openSettings aria-label="Timer options">&#9881;</button>
-        </div>
-    </div>
+    <button x=restart data-action=start hidden aria-label=Restart>&#8635;</button>
+    <button data-action=openSettings aria-label="Timer options">&#9881;</button>
 </article>`
 
 class Timer extends HTMLElement {

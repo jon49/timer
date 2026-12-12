@@ -57,6 +57,10 @@ declare namespace JSX {
         // Attributes whose DOM property is named differently, or that have none.
         popovertarget?: string
         popovertargetaction?: "show" | "hide" | "toggle"
+        // focusgroup (Chromium 150): its DOM properties are focusGroup and
+        // focusGroupStart, which the DOM's types don't have yet.
+        focusgroup?: string
+        focusgroupstart?: boolean
         maxlength?: number | string
         readonly?: boolean
         // The element's HTML, set as it is: an SVG made as a string. Nothing

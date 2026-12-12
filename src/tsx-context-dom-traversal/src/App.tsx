@@ -18,7 +18,7 @@ export default function App() {
 
     return <>
         <header>
-            <nav>
+            <nav focusgroup="toolbar">
                 <ul>
                     <li class="pb-0 pt-0">
                         <h1 class="m-0">
@@ -29,7 +29,7 @@ export default function App() {
                 </ul>
                 <ul>
                     <li><button class="theme-toggle" aria-label="Toggle theme" title="Toggle theme"></button></li>
-                    <li><button onclick={addTimer}>Add Timer</button></li>
+                    <li><button onclick={addTimer} focusgroupstart>Add Timer</button></li>
                     <li><button onclick={() => showSettings = true} aria-label="Options for all timers">&#9881;</button></li>
                     <li><button onclick={downloadData} aria-label="Download timer data" title="Download timer data">&#11015;</button></li>
                     <li><button onclick={uploadData} aria-label="Upload timer data" title="Upload timer data">&#11014;</button></li>

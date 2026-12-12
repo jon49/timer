@@ -186,6 +186,26 @@ nav :where(button) {
     cursor: pointer;
 }
 
+/* A card is a focusgroup: one stop for Tab, which lands on the clock, and the
+ * arrows go through it in the markup's order: the title and Delete to the
+ * left of the clock, the time (or its inputs), Restart and Options to its
+ * right. So the time comes after the clock in the markup, and the grid shows
+ * it above, across the card. (reading-flow could order them instead, but
+ * Chromium's focusgroup then loses its start and the header's controls.) */
+article:has(> .timer-title) {
+    display: grid;
+    grid-template-columns: auto auto auto 1fr;
+    column-gap: 1ch;
+}
+
+article > :is(.timer-title, .time, .time-entry) {
+    grid-column: 1 / -1;
+}
+
+article > :is(.time, .time-entry) {
+    grid-row: 2;
+}
+
 /* The time, and the inputs that replace it while it's being edited. */
 .time,
 .time-entry {
@@ -273,16 +293,6 @@ button[rel="prev"]::before {
 
 .inline {
     display: inline;
-}
-
-.flex {
-    display: flex;
-    column-gap: 1ch;
-    min-width: min-content;
-}
-
-.justify-between {
-    justify-content: space-between;
 }
 
 .m-0 {

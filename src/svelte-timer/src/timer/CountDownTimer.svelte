@@ -69,6 +69,7 @@
 <button
     bind:this={button}
     class="clock"
+    focusgroupstart
     onclick={toggle}
     style="width: 140px"
     title={timerState === "alarm" ? alarmTitle : "Click to stop."}

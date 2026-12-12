@@ -71,6 +71,7 @@
     <button class="plain" onclick={onDelete} aria-label="Delete timer">❌</button>
 </header>
 
+<CountDownTimer {id} sound={timer.sound} {startedAt} bind:timerState bind:timeLeft onStart={start} />
 <button class="plain time" onclick={editTime} title="Edit time" hidden={showEntry}>
     <span aria-hidden="true">&#9998;</span> {formatClock(
         timerState === "running" ? timeLeft : timerState === "alarm" ? 0 : total)}
@@ -82,13 +83,8 @@
     <input onchange={setValue("seconds")} value={formatTime(timer.seconds)} name="seconds" type="number" placeholder="s">
 </fieldset>
 
-<div class="flex justify-between">
-    <div class="flex">
-        <CountDownTimer {id} sound={timer.sound} {startedAt} bind:timerState bind:timeLeft onStart={start} />
-        <button onclick={start} hidden={timerState === "stopped"} aria-label="Restart">&#8635;</button>
-        <button onclick={() => settingsOpen = true} aria-label="Timer options">&#9881;</button>
-    </div>
-    {#if settingsOpen}
-        <TimerSettings bind:sound={timer.sound} onClose={() => settingsOpen = false} />
-    {/if}
-</div>
+<button onclick={start} hidden={timerState === "stopped"} aria-label="Restart">&#8635;</button>
+<button onclick={() => settingsOpen = true} aria-label="Timer options">&#9881;</button>
+{#if settingsOpen}
+    <TimerSettings bind:sound={timer.sound} onClose={() => settingsOpen = false} />
+{/if}

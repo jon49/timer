@@ -9,7 +9,7 @@ import { Timer } from "./timer/timer"
     imports: [GlobalSettings, Timer],
     template: `
         <header>
-            <nav>
+            <nav focusgroup="toolbar">
                 <ul>
                     <li class="pb-0 pt-0">
                         <h1 class="m-0">
@@ -20,7 +20,7 @@ import { Timer } from "./timer/timer"
                 </ul>
                 <ul>
                     <li><button class="theme-toggle" aria-label="Toggle theme" title="Toggle theme"></button></li>
-                    <li><button (click)="addTimer()">Add Timer</button></li>
+                    <li><button (click)="addTimer()" focusgroupstart>Add Timer</button></li>
                     <li app-global-settings></li>
                     <li><button (click)="downloadData()" aria-label="Download timer data" title="Download timer data">&#11015;</button></li>
                     <li><button (click)="uploadData()" aria-label="Upload timer data" title="Upload timer data">&#11014;</button></li>
@@ -31,7 +31,7 @@ import { Timer } from "./timer/timer"
         <main id="timer">
             <section class="grid timer-cards">
                 @for (id of timerIds(); track id) {
-                    <article app-timer [timerId]="id" (deleted)="removeTimer(id)"></article>
+                    <article app-timer focusgroup="toolbar nomemory" [timerId]="id" (deleted)="removeTimer(id)"></article>
                 }
             </section>
         </main>
